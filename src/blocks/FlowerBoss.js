@@ -83,7 +83,6 @@ export default class FlowerBoss extends FalldownBlock {
         if (this.headanimatetimer > 0) {
             this.headanimatetimer--;
             this.clearhead();
-            this.flowerhead2.setVisible(true);
             if (this.headanimatetimer === 3) {
                 this.flowerhead1.setVisible(true);
             } else if (this.headanimatetimer === 2) {
@@ -175,6 +174,11 @@ export default class FlowerBoss extends FalldownBlock {
             return FalldownBlock.guyhit(g);
         }
         return false;
+    }
+
+    removeFromMemory() {
+        this.particlesarray = [];
+        super.removeFromMemory();
     }
 
     type() {

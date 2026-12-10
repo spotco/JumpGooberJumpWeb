@@ -12,15 +12,22 @@ export default class ActivateTrackWall extends TrackWall {
     constructor(scene, parentContainer, x, y, w, h) {
         super(scene, parentContainer, x, y, w, h);
 
-        // Animation frames: the AS3 uses mech1.png/mech2.png (not preloaded
-        // yet); use placeholder visuals and toggle them.
-        this.animframe1 = scene.add.rectangle(0, 0, this.w, this.h, 0x45a4c4, 0.3)
-            .setOrigin(0, 0)
-            .setStrokeStyle(2, 0xb7efff, 0.9);
-        this.animframe2 = scene.add.rectangle(0, 0, this.w, this.h, 0x5ac8e0, 0.45)
-            .setOrigin(0, 0)
-            .setStrokeStyle(2, 0xe0f7ff, 0.9)
-            .setVisible(false);
+        // Animation frames: mech1.png / mech2.png tiled over the block.
+        if (scene.textures.exists('mech1_img') && scene.textures.exists('mech2_img')) {
+            this.animframe1 = scene.add.tileSprite(0, 0, this.w, this.h, 'mech1_img')
+                .setOrigin(0, 0);
+            this.animframe2 = scene.add.tileSprite(0, 0, this.w, this.h, 'mech2_img')
+                .setOrigin(0, 0)
+                .setVisible(false);
+        } else {
+            this.animframe1 = scene.add.rectangle(0, 0, this.w, this.h, 0x45a4c4, 0.3)
+                .setOrigin(0, 0)
+                .setStrokeStyle(2, 0xb7efff, 0.9);
+            this.animframe2 = scene.add.rectangle(0, 0, this.w, this.h, 0x5ac8e0, 0.45)
+                .setOrigin(0, 0)
+                .setStrokeStyle(2, 0xe0f7ff, 0.9)
+                .setVisible(false);
+        }
         this.container.add([this.animframe1, this.animframe2]);
 
         this.isactive = false;

@@ -47,6 +47,7 @@ export default class LaserLauncher extends RocketLauncher {
             p.alpha -= 0.2;
             if (p.alpha <= 0) {
                 this.particletrail.splice(i, 1);
+                this.container.remove(p);
                 p.clear();
                 p.alpha = 1;
                 if (g.particlesreuse) {
@@ -90,7 +91,10 @@ export default class LaserLauncher extends RocketLauncher {
         const dist = Math.sqrt(Math.pow(cx - this.x, 2) + Math.pow(cy - this.y, 2));
         if (dist > 45) {
             this.laserSight.lineStyle(4, 0xff0000, 1);
+            this.laserSight.beginPath();
+            this.laserSight.moveTo(0, 0);
             this.laserSight.lineTo(0, dist);
+            this.laserSight.strokePath();
         }
         return false;
     }

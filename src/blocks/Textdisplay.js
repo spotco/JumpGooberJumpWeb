@@ -40,8 +40,21 @@ export default class Textdisplay extends BaseBlock {
         }
     }
 
-    update(_gameEngine) {
+    update(gameEngine) {
         this.animate();
+        // Mirrors Textdisplay.as: fade speech bubble when the player is near/overlapping
+        // so tutorial text does not obscure the player.
+        const guy = gameEngine ? gameEngine.testguy : null;
+        if (guy && guy.hitbox && this.textcontainer) {
+            const bubbleRect = new Phaser.Geom.Rectangle(this.x, this.y, this.w, this.h);
+            const overlapping = Phaser.Geom.Intersects.RectangleToRectangle(guy.hitbox, bubbleRect);
+            const targetAlpha = overlapping ? 0.25 : 1;
+            if (this.textcontainer.alpha > targetAlpha) {
+                this.textcontainer.setAlpha(Math.max(targetAlpha, this.textcontainer.alpha - 0.1));
+            } else if (this.textcontainer.alpha < targetAlpha) {
+                this.textcontainer.setAlpha(Math.min(targetAlpha, this.textcontainer.alpha + 0.1));
+            }
+        }
         return false;
     }
 

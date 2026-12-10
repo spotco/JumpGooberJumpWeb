@@ -108,7 +108,7 @@ export default class Rocket extends FalldownBlock {
         }
 
         for (const b of g.deathwall) {
-            if (b instanceof RocketBoss && this.circleHitsBoss(b)) {
+            if (b instanceof RocketBoss && b.deathanimcounter <= 0 && this.circleHitsBoss(b)) {
                 b.hitByRocket();
                 this.playSound('rocketexplode');
                 return this.explode(g);
@@ -129,6 +129,9 @@ export default class Rocket extends FalldownBlock {
         newp.graphics.fillStyle(0xcc6666, 1);
         newp.graphics.fillCircle(0, 0, Math.random() * 4);
         newp.activate();
+        if (newp.container && newp.container.parentContainer !== this.parentContainer && this.parentContainer) {
+            this.parentContainer.add(newp.container);
+        }
         g.particles.push(newp);
         return false;
     }
@@ -152,6 +155,9 @@ export default class Rocket extends FalldownBlock {
             particle.vy = Math.cos(i * (Math.PI / 12)) * randSpd;
             particle.ay = 0.5;
             particle.activate();
+            if (particle.container && particle.container.parentContainer !== this.parentContainer && this.parentContainer) {
+                this.parentContainer.add(particle.container);
+            }
             g.particles.push(particle);
         }
         this.removeFromDeathwall(g);
@@ -180,31 +186,17 @@ export default class Rocket extends FalldownBlock {
 
     // Source-mapped from RocketLauncher.rotDir in RocketLauncher.as.
     // Returns -1, 0, or 1: the shortest rotation direction from cur to tar.
+    // Rounds angles to avoid infinite loops from Phaser's radian/degree float jitter.
     static rotDir(cur, tar) {
-        let cwtestcount = 0;
-        let testcur = cur;
-        while (testcur !== tar) {
-            testcur++;
-            cwtestcount++;
-            if (testcur > 180) {
-                testcur = -180;
-            }
-        }
-        let ccwtestcount = 0;
-        testcur = cur;
-        while (testcur !== tar) {
-            testcur--;
-            ccwtestcount++;
-            if (testcur < -180) {
-                testcur = 180;
-            }
-        }
-        if (cur === tar) {
+        const c = Math.round(cur);
+        const t = Math.round(tar);
+        if (c === t) {
             return 0;
-        } else if (cwtestcount > ccwtestcount) {
-            return -1;
-        } else {
-            return 1;
         }
+        const diff = ((t - c) % 360 + 540) % 360 - 180;
+        if (diff === 0) {
+            return 0;
+        }
+        return diff > 0 ? 1 : -1;
     }
 }

@@ -144,6 +144,10 @@ export default class LevelEditor extends CurrentFunction {
 
     onPointerDown(pointer) {
         if (this.ingame) return;
+        if (pointer.y > CANVAS_H || this.hitButtonMessage(pointer.x, pointer.y)) {
+            this.keydown = false;
+            return;
+        }
         this.cboxx = pointer.x;
         this.cboxy = pointer.y;
         this.ststo = pointer.y + this.currenty;
@@ -162,7 +166,11 @@ export default class LevelEditor extends CurrentFunction {
     onPointerUp(pointer) {
         if (this.ingame) return;
         this.previewgfx.clear();
+        const wasDown = this.keydown;
         this.keydown = false;
+        if (!wasDown || pointer.y > CANVAS_H || this.hitButtonMessage(pointer.x, pointer.y)) {
+            return;
+        }
         this.createAtPointer(pointer.x, pointer.y);
         // AS3 refreshes the ui after every placement.
         this.unmakeui();
@@ -215,7 +223,7 @@ export default class LevelEditor extends CurrentFunction {
                 this.addBlock(new TrackBlade(this.scene, this.blocklayer, this.cboxx, this.cboxy),
                     `<trackblade x="${this.cboxx}" y="${this.ststo}"></trackblade>`);
             } else if (t === LevelEditor.FLOWERBOSS) {
-                this.addBlock(new FlowerBoss(this.scene, this.blocklayer, this.cboxy),
+                this.addBlock(new FlowerBoss(this.scene, this.blocklayer, 0, this.cboxy),
                     `<flowerboss y="${this.ststo}"></flowerboss>`);
             } else if (t === LevelEditor.CLOUDBOSS) {
                 this.addBlock(new CloudBoss(this.scene, this.blocklayer),
@@ -365,10 +373,13 @@ export default class LevelEditor extends CurrentFunction {
     startLevel() {
         // Mirrors LevelEditor.as startLevel(): builds the XML and runs a
         // GameEngine in the SAME scene. The engine's menu button is rerouted
-        // to nextLevel(false) so playtesting returns to the editor (remake).
+        // to nextLevel(false) so playtesting returns to the editor (remake),
+        // and reload() restarts playtest in place without restarting MenuScene.
+        this.clearButtonMessage();
         this.clearEditorDisplay();
         this.numdeath += 1;
         this.ingame = true;
+        this.starttime = Date.now();
         this.main.stop();
         this.main.playSpecific(this.main.onlineMusic ? this.main.onlineMusic : MUSIC.SONG1);
         this.currentgame = new GameEngine(this.scene, {
@@ -379,10 +390,17 @@ export default class LevelEditor extends CurrentFunction {
             hasskip: true,
             deathcount: Math.max(0, this.numdeath),
             curfunction: this,
-            sceneData: {},
+            sceneData: null,
         });
         this.currentgame.handleMenuButton = () => {
             this.currentgame.loadnextlevel(false);
+        };
+        this.currentgame.reload = () => {
+            if (this.currentgame && !this.currentgame.cleared) {
+                this.currentgame.clear();
+            }
+            this.currentgame = null;
+            this.startLevel();
         };
     }
 
@@ -410,6 +428,10 @@ export default class LevelEditor extends CurrentFunction {
     }
 
     nextLevel(hitgoal) {
+        if (this.currentgame && !this.currentgame.cleared) {
+            this.currentgame.clear();
+        }
+        this.currentgame = null;
         this.numdeath = -1;
         if (!hitgoal) {
             this.remake();
@@ -428,6 +450,13 @@ export default class LevelEditor extends CurrentFunction {
             b.on('pointerdown', onclick);
             return b;
         };
+        const popupBtn = (key, x, onclick) => {
+            const holder = this.add(this.scene.add.container(x, TOOLBAR_Y));
+            const img = this.scene.add.image(0, 0, key).setOrigin(0.5, 0.5).setInteractive({ useHandCursor: true });
+            holder.add(img);
+            img.on('pointerdown', onclick);
+            return holder;
+        };
         this.menubutton = btn('btn_menu', 458, () => this.destroy());
         this.playbutton = btn('btn_play', 410, () => this.startLevel());
         this.undobutton = btn('btn_undo', 362, () => this.undo());
@@ -444,23 +473,20 @@ export default class LevelEditor extends CurrentFunction {
             this.selectorMessage = msg;
         });
 
-        this.infobutton = btn('btn_info', 48, () => {
+        this.infobutton = popupBtn('btn_info', 48, () => {
             this.clearButtonMessage();
             const msg = new ButtonMessage(this.scene, 'info', this);
-            this.infobutton.parentContainer.add(msg.container);
-            msg.container.setPosition(1, TOOLBAR_Y - 113);
+            this.infobutton.add(msg.container);
         });
-        this.helpbutton = btn('btn_help', 96, () => {
+        this.helpbutton = popupBtn('btn_help', 96, () => {
             this.clearButtonMessage();
             const msg = new ButtonMessage(this.scene, 'help', this, 0);
-            this.helpbutton.parentContainer.add(msg.container);
-            msg.container.setPosition(1, TOOLBAR_Y - 113);
+            this.helpbutton.add(msg.container);
         });
-        this.bgbutton = btn('btn_bg', 144, () => {
+        this.bgbutton = popupBtn('btn_bg', 144, () => {
             this.clearButtonMessage();
             const msg = new ButtonMessage(this.scene, 'bg', this);
-            this.bgbutton.parentContainer.add(msg.container);
-            msg.container.setPosition(96, TOOLBAR_Y - 113);
+            this.bgbutton.add(msg.container);
         });
     }
 
@@ -478,11 +504,12 @@ export default class LevelEditor extends CurrentFunction {
     }
 
     clearButtonMessage() {
-        for (const k of ['selectorbutton', 'infobutton', 'helpbutton']) {
+        for (const k of ['selectorbutton', 'infobutton', 'helpbutton', 'bgbutton']) {
             const s = this[k];
-            if (s && s.list && s.list.length > 1) {
-                const msg = s.list[s.list.length - 1];
-                if (msg !== s.list[0]) {
+            if (s && s.list) {
+                const baseCount = k === 'selectorbutton' ? 2 : 1;
+                while (s.list.length > baseCount) {
+                    const msg = s.list[s.list.length - 1];
                     s.remove(msg);
                     msg.destroy();
                 }
@@ -495,10 +522,12 @@ export default class LevelEditor extends CurrentFunction {
 
     hitButtonMessage(px, py) {
         // True if the pointer is over an open ButtonMessage popup.
-        for (const k of ['selectorbutton', 'infobutton', 'helpbutton']) {
+        for (const k of ['selectorbutton', 'infobutton', 'helpbutton', 'bgbutton']) {
             const s = this[k];
             if (s && s.list) {
-                for (const child of s.list) {
+                const baseCount = k === 'selectorbutton' ? 2 : 1;
+                for (let i = baseCount; i < s.list.length; i += 1) {
+                    const child = s.list[i];
                     if (child.getBounds && child.getBounds().contains(px, py)) {
                         return true;
                     }

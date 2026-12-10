@@ -1,14 +1,9 @@
 // RocketBoss.js - World 3 rocket boss.
 // Mirrors blocks/RocketBoss.as.
 //
-// ASSET NOTE (for BootScene.js preload; BootScene.js is intentionally not
-// modified here):
-//   'rocketboss_img'        <- img/boss/rocketboss.png         (NOT preloaded yet)
-//   'rocketboss2_img'       <- img/boss/rocketboss2.png        (NOT preloaded yet)
-//   'rocketpropeller1_img'  <- img/boss/rocketpropeller1.png   (NOT preloaded yet)
-//   'rocketpropeller2_img'  <- img/boss/rocketpropeller2.png   (NOT preloaded yet)
-//   'rocketpropeller3_img'  <- img/boss/rocketpropeller3.png   (NOT preloaded yet)
-// Visuals are skipped when their texture is missing; boss logic runs regardless.
+// Uses preloaded textures from BootScene.js:
+//   'rocketboss_img', 'rocketboss2_img',
+//   'rocketpropeller1_img', 'rocketpropeller2_img', 'rocketpropeller3_img'.
 
 import FalldownBlock from './FalldownBlock.js';
 import RocketParticle from './RocketParticle.js';
@@ -197,13 +192,13 @@ export default class RocketBoss extends FalldownBlock {
             this.deathanimcounter = 1;
             this.bossbody.angle = 0;
             this.y -= 7;
+            this.syncPosition();
             if (this.y < -50) {
                 const idx = g.deathwall.indexOf(this);
                 if (idx !== -1) {
                     g.deathwall.splice(idx, 1);
                 }
                 this.removeFromMemory();
-                // BossActivate.addShowAfter is not ported yet (first-pass stub).
                 if (this.activatecontroller &&
                     typeof this.activatecontroller.addShowAfter === 'function') {
                     this.activatecontroller.addShowAfter(g);
@@ -230,6 +225,9 @@ export default class RocketBoss extends FalldownBlock {
             particle.vx = Math.sin(i * (Math.PI / 3)) * randSpd;
             particle.vy = Math.cos(i * (Math.PI / 3)) * randSpd;
             particle.activate();
+            if (particle.container && particle.container.parentContainer !== this.parentContainer && this.parentContainer) {
+                this.parentContainer.add(particle.container);
+            }
             g.particles.push(particle);
         }
         if (this.deathanimcounter === 0) {
@@ -251,6 +249,9 @@ export default class RocketBoss extends FalldownBlock {
                 particle.vy = Math.cos(i * (Math.PI / 12)) * randSpd;
                 particle.ay = 0.25;
                 particle.activate();
+                if (particle.container && particle.container.parentContainer !== this.parentContainer && this.parentContainer) {
+                    this.parentContainer.add(particle.container);
+                }
                 g.particles.push(particle);
             }
             const idx = g.deathwall.indexOf(this);
@@ -258,7 +259,6 @@ export default class RocketBoss extends FalldownBlock {
                 g.deathwall.splice(idx, 1);
             }
             this.removeFromMemory();
-            // BossActivate.addShowAfter is not ported yet (first-pass stub).
             if (this.activatecontroller &&
                 typeof this.activatecontroller.addShowAfter === 'function') {
                 this.activatecontroller.addShowAfter(g);
@@ -273,7 +273,6 @@ export default class RocketBoss extends FalldownBlock {
     hitByRocket() {
         this.flashtimer = 10;
         this.flashcount = 0;
-        // BossActivate.hit is not ported yet (first-pass stub).
         if (this.activatecontroller &&
             typeof this.activatecontroller.hit === 'function') {
             this.activatecontroller.hit();
@@ -324,6 +323,9 @@ export default class RocketBoss extends FalldownBlock {
         newp.graphics.fillStyle(0xcc6666, 1);
         newp.graphics.fillCircle(0, 0, Math.random() * 4);
         newp.activate();
+        if (newp.container && newp.container.parentContainer !== this.parentContainer && this.parentContainer) {
+            this.parentContainer.add(newp.container);
+        }
         g.particles.push(newp);
     }
 

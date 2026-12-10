@@ -13,6 +13,7 @@ const SUPPORTED_TYPES = new Set([
     'textfield',
     'goal',
     'laserlauncher',
+    'rocketboss',
     'rocketlauncher',
     'track',
     'trackblade',

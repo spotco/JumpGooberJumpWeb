@@ -1,8 +1,8 @@
 // CloudBoss.js - Cloud boss that tracks the player and strikes lightning.
 // Mirrors blocks/CloudBoss.as.
 //
-// The AS3 extends FalldownBlock. Boss images (cloud1.png etc.) are not
-// preloaded yet; placeholders are used until the textures exist.
+// The AS3 extends FalldownBlock. Uses preloaded cloud1_img, cloud2_img,
+// cloud3_img, and cloudthunder_img textures with geometric fallbacks.
 
 import FalldownBlock from './FalldownBlock.js';
 import Particle from '../misc/Particle.js';
@@ -24,7 +24,12 @@ export default class CloudBoss extends FalldownBlock {
         // Thunder hitbox: rect (0,0,28,520) in cloud-container coordinates.
         // Thunder body visual, hidden until the strike.
         this.thunderbody = scene.add.container(-25, 25);
-        this.thunderimg = scene.add.rectangle(14, 260, 28, 520, 0xfff176, 0.9);
+        if (scene.textures.exists('cloudthunder_img')) {
+            this.thunderimg = scene.add.image(0, 0, 'cloudthunder_img')
+                .setOrigin(0, 0);
+        } else {
+            this.thunderimg = scene.add.rectangle(14, 260, 28, 520, 0xfff176, 0.9);
+        }
         this.thunderbody.add(this.thunderimg);
         this.thunderbody.setVisible(false);
         this.thunderbody.setAlpha(0);
@@ -32,14 +37,22 @@ export default class CloudBoss extends FalldownBlock {
 
         // Cloud body with three flash frames.
         this.cloudbody = scene.add.container(-144, -75);
-        this.cloud1 = scene.add.ellipse(72, 37, 144, 75, 0xd7edf8, 0.95)
-            .setStrokeStyle(3, 0x8bb6ca, 1);
-        this.cloud2 = scene.add.ellipse(72, 37, 144, 75, 0xbfe0f2, 0.95)
-            .setStrokeStyle(3, 0x8bb6ca, 1)
-            .setVisible(false);
-        this.cloud3 = scene.add.ellipse(72, 37, 144, 75, 0x9ecfe8, 0.95)
-            .setStrokeStyle(3, 0x8bb6ca, 1)
-            .setVisible(false);
+        if (scene.textures.exists('cloud1_img') &&
+            scene.textures.exists('cloud2_img') &&
+            scene.textures.exists('cloud3_img')) {
+            this.cloud1 = scene.add.image(0, 0, 'cloud1_img').setOrigin(0, 0);
+            this.cloud2 = scene.add.image(0, 0, 'cloud2_img').setOrigin(0, 0).setVisible(false);
+            this.cloud3 = scene.add.image(0, 0, 'cloud3_img').setOrigin(0, 0).setVisible(false);
+        } else {
+            this.cloud1 = scene.add.ellipse(72, 37, 144, 75, 0xd7edf8, 0.95)
+                .setStrokeStyle(3, 0x8bb6ca, 1);
+            this.cloud2 = scene.add.ellipse(72, 37, 144, 75, 0xbfe0f2, 0.95)
+                .setStrokeStyle(3, 0x8bb6ca, 1)
+                .setVisible(false);
+            this.cloud3 = scene.add.ellipse(72, 37, 144, 75, 0x9ecfe8, 0.95)
+                .setStrokeStyle(3, 0x8bb6ca, 1)
+                .setVisible(false);
+        }
         this.cloudbody.add([this.cloud1, this.cloud2, this.cloud3]);
         this.cloudcontainer.add(this.cloudbody);
         this.container.add(this.cloudcontainer);
@@ -217,6 +230,16 @@ export default class CloudBoss extends FalldownBlock {
     gameScroll(scroll_spd) {
         // The AS3 overrides gameScroll as a no-op; the boss stays fixed.
         return;
+    }
+
+    removeFromMemory() {
+        for (const p of this.particlesarray) {
+            if (p && typeof p.destroy === 'function') {
+                p.destroy();
+            }
+        }
+        this.particlesarray = [];
+        super.removeFromMemory();
     }
 
     type() {

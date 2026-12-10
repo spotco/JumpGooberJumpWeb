@@ -52,6 +52,11 @@ export default class RocketParticle extends FalldownBlock {
             g.particles.splice(idx, 1);
         }
         this.graphics.clear();
+        this.vx = 0;
+        this.vy = 0;
+        this.ax = 0;
+        this.ay = 0;
+        this.alphaspd = 0.1;
         this.container.setAlpha(1);
         this.container.setVisible(false);
         this.activated = false;

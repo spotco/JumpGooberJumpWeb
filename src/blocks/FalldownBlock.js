@@ -1,15 +1,8 @@
 // FalldownBlock.js - Red death wall block.
 // Mirrors blocks/FalldownBlock.as.
 //
-// ASSET NOTE (for BootScene.js preload; BootScene.js is intentionally not
-// modified here):
-//   'redblock'        <- img/block/redblock.png        (already preloaded)
-//   'red_top'         <- img/block/red/top.png         (NOT preloaded yet)
-//   'red_left'        <- img/block/red/left.png        (NOT preloaded yet)
-//   'red_bottom'      <- img/block/red/bottom.png      (NOT preloaded yet)
-//   'red_right'       <- img/block/red/right.png       (NOT preloaded yet)
-// Edge strips are drawn only when their texture exists; the death behavior
-// works regardless.
+// Uses preloaded textures from BootScene.js:
+//   'redblock', 'red_top', 'red_left', 'red_bottom', 'red_right'.
 
 import BaseBlock from './BaseBlock.js';
 
@@ -69,17 +62,23 @@ export default class FalldownBlock extends BaseBlock {
     }
 
     static guyhit(g) {
+        if (g.kill || (g.testguy && g.testguy.exploded)) {
+            return true;
+        }
         g.moveUiToFront();
         g.kill = true;
-        const main = window.jumpDieCreateMain;
-        if (main && typeof main.playsfx === 'function') {
-            main.playsfx('explode');
-        }
-        // Flash: g.timer.stop() then a one-shot Timer(1200, 1) calls g.reload().
-        // Port: Guy.explode() plays the explosion animation and calls
-        // gameEngine.queueReload() when it finishes.
+        // Flash: g.timer.stop(), play explode sound once, run Guy.explode(),
+        // then reload after 1200ms (36 ticks). GameEngine.tick() freezes the
+        // world while g.kill is true and steps Guy.updateExplosion() until
+        // it calls g.queueReload().
         if (g.testguy && typeof g.testguy.explode === 'function') {
             g.testguy.explode();
+        } else {
+            const main = window.jumpDieCreateMain;
+            if (main && typeof main.playsfx === 'function') {
+                main.playsfx('explode');
+            }
+            g.queueReload();
         }
         return true;
     }

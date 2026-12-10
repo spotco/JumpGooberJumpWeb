@@ -1,5 +1,5 @@
 // Track.js - Moving track guide.
-// Mirrors blocks/Track.as at first-pass XML/runtime coverage.
+// Mirrors blocks/Track.as.
 
 import BaseBlock from './BaseBlock.js';
 
@@ -8,35 +8,50 @@ export default class Track extends BaseBlock {
     static VERT = false;
 
     constructor(scene, parentContainer, x, y, w, h) {
-        // Mirrors blocks/Track.as: normalize negative dimensions.
-        if (w < 0) {
-            x += w;
-            w = -w;
-        }
-        if (h < 0) {
-            y += h;
-            h = -h;
-        }
+        // BaseBlock.normalizeBounds normalizes negative w/h.
         super(scene, parentContainer, x, y, w, h);
 
         // Mirrors Track.as: direction is HORIZ if w > h, else VERT.
         // start/end are the track endpoints for followers.
-        if (w > h) {
+        if (this.w > this.h) {
             this.direction = Track.HORIZ;
-            this.start = x;
-            this.end = x + w;
+            this.start = this.x;
+            this.end = this.x + this.w;
         } else {
             this.direction = Track.VERT;
-            this.start = y;
-            this.end = y + h;
+            this.start = this.y;
+            this.end = this.y + this.h;
         }
 
-        this.rail = scene.add.rectangle(0, 0, this.w, this.h, 0x6d7f94, 0.45)
-            .setOrigin(0, 0);
-        this.outline = scene.add.rectangle(0, 0, this.w, this.h)
-            .setOrigin(0, 0)
-            .setStrokeStyle(2, 0xd8e6f2, 0.8);
-        this.container.add([this.rail, this.outline]);
+        // Rail line and endpoint trackballs, mirroring blocks/Track.as.
+        this.railGraphics = scene.add.graphics();
+        this.railGraphics.lineStyle(3, 0x333333, 0.85);
+        let startX, startY, endX, endY;
+        if (this.direction === Track.HORIZ) {
+            startX = 0;
+            startY = this.h / 2;
+            endX = this.w;
+            endY = this.h / 2;
+        } else {
+            startX = this.w / 2;
+            startY = 0;
+            endX = this.w / 2;
+            endY = this.h;
+        }
+        this.railGraphics.beginPath();
+        this.railGraphics.moveTo(startX, startY);
+        this.railGraphics.lineTo(endX, endY);
+        this.railGraphics.strokePath();
+        this.container.add(this.railGraphics);
+
+        if (scene.textures.exists('trackball_img')) {
+            this.startBall = scene.add.image(startX, startY, 'trackball_img').setOrigin(0.5, 0.5);
+            this.endBall = scene.add.image(endX, endY, 'trackball_img').setOrigin(0.5, 0.5);
+        } else {
+            this.startBall = scene.add.circle(startX, startY, 5, 0xd8e6f2, 0.9);
+            this.endBall = scene.add.circle(endX, endY, 5, 0xd8e6f2, 0.9);
+        }
+        this.container.add([this.startBall, this.endBall]);
     }
 
     type() {

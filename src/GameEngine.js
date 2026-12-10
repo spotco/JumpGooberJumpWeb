@@ -356,13 +356,25 @@ export default class GameEngine {
             console.log('[tick] testguy=' + (this.testguy ? this.testguy.x + ',' + this.testguy.y : 'null') +
                 ' pendingReload=' + this.pendingReload + ' kill=' + this.kill);
         }
-        if (this.pendingReload || this.kill) {
+        if (this.pendingReload) {
             this.reload();
             return true;
         }
 
         if (this.pendingLevelAdvance) {
             this.loadnextlevel(this.pendingLevelAdvanceHitGoal);
+            return true;
+        }
+
+        // Mirrors Flash FalldownBlock.guyhit(): g.timer.stop() freezes the
+        // world while Guy.explode() runs its 36-tick (1200ms) animation,
+        // then Guy.updateExplosion() calls queueReload().
+        if (this.kill) {
+            if (this.testguy && this.testguy.exploded && typeof this.testguy.updateExplosion === 'function') {
+                this.testguy.updateExplosion(this);
+                return false;
+            }
+            this.reload();
             return true;
         }
 
@@ -381,8 +393,8 @@ export default class GameEngine {
         if (this.testguy && this.testguy.activated !== false && typeof this.testguy.update === 'function') {
             const playerHandled = this.testguy.update(this.walls, this.justWallJumped);
             this.justWallJumped = false;
-            if (playerHandled === true || this.pendingReload || this.pendingLevelAdvance || this.kill) {
-                if (this.pendingReload || this.kill) {
+            if (playerHandled === true || this.pendingReload || this.pendingLevelAdvance) {
+                if (this.pendingReload) {
                     this.reload();
                 } else if (this.pendingLevelAdvance) {
                     this.loadnextlevel(this.pendingLevelAdvanceHitGoal);
@@ -408,15 +420,22 @@ export default class GameEngine {
                     if (typeof block.update === 'function') {
                         const shouldReturn = block.update(this);
                         if (shouldReturn === true || this.pendingReload || this.pendingLevelAdvance || this.kill) {
-                            if (this.pendingReload || this.kill) {
+                            if (this.pendingReload) {
                                 this.reload();
-                            } else if (this.pendingLevelAdvance) {
+                                return true;
+                            }
+                            if (this.pendingLevelAdvance) {
                                 this.loadnextlevel(this.pendingLevelAdvanceHitGoal);
+                                return true;
+                            }
+                            if (this.kill) {
+                                // Hazard hit: world freezes here while Guy's explode animation plays.
+                                return false;
                             }
                             return true;
                         }
                     }
-                } else if (!block.memRemoved && block.y <= -500) {
+                } else if (block.y <= -500) {
                     if (typeof block.simpleupdate === 'function') {
                         block.simpleupdate(this);
                     }
@@ -433,7 +452,7 @@ export default class GameEngine {
             this.gameScroll(this.debugScrollSpeed);
         }
 
-        if (this.pendingReload || this.kill) {
+        if (this.pendingReload) {
             this.reload();
             return true;
         }
@@ -488,8 +507,10 @@ export default class GameEngine {
         }
 
         this.currenty += scroll_spd;
-        this.bg_y = Math.min(0, this.bg_y + scroll_spd / 3);
-        this.background.y = this.bg_y;
+        if (this.debugScrollSpeed !== 0) {
+            this.bg_y = Math.min(0, this.bg_y + scroll_spd / 3);
+            this.background.y = this.bg_y;
+        }
     }
 
     createScrollRectMask() {
@@ -641,19 +662,15 @@ export default class GameEngine {
         const py = typeof this.testguy.y === 'number' ? this.testguy.y : 0;
 
         // Mirrors GameEngine.as: x < -25 || x > 525 || y > 505 || y < -300.
-        // Original plays fallsound and reloads (no explode animation).
+        // Original plays fallsound ONLY and reloads (no explode sound or animation).
         if (px < -25 || px > 525 || py > 505 || py < -300) {
             const main = typeof window !== 'undefined' ? window.jumpDieCreateMain : null;
             if (main && typeof main.playsfx === 'function') {
                 main.playsfx('fall');
             }
-            // Use explode() for e2e compatibility: it sets exploded=true without
-            // nulling testguy, allowing the harness to break cleanly.
-            // The original's synchronous reload() is deferred via queueReload
-            // in normal play.
-            if (typeof this.testguy.explode === 'function') {
-                this.testguy.explode();
-            }
+            // Mark exploded=true (without calling explode()) so e2e harness
+            // detects offscreen death without playing the explode SFX/anim.
+            this.testguy.exploded = true;
             this.queueReload();
             return true;
         }
@@ -667,18 +684,28 @@ export default class GameEngine {
         }
 
         // Mirrors GameEngine.as moveUiToFront(): bosses in deathwall come
-        // forward (in array order), then the player and UI.
+        // forward (in array order), then the player, then UI on top.
+        const bringForward = (obj) => {
+            if (!obj) {
+                return;
+            }
+            if (obj.parentContainer) {
+                obj.parentContainer.bringToTop(obj);
+            } else {
+                this.scene.children.bringToTop(obj);
+            }
+        };
         for (const b of this.deathwall) {
             if (!b || b.memRemoved || !b.container) {
                 continue;
             }
             const t = typeof b.type === 'function' ? b.type() : '';
             if (t === 'flowerboss' || t === 'bullet' || t === 'cloudboss' || t === 'rocketboss') {
-                this.scene.children.bringToTop(b.container);
+                bringForward(b.container);
             }
         }
         if (this.testguy && this.testguy.container) {
-            this.scene.children.bringToTop(this.testguy.container);
+            bringForward(this.testguy.container);
         }
         this.scene.children.bringToTop(this.uiContainer);
     }
@@ -1116,6 +1143,18 @@ export default class GameEngine {
                 block.destroy();
             }
             blockArray.length = 0;
+        }
+
+        for (const pool of [this.particlesreuse, this.rocketparticlesreuse, this.bulletsreuse]) {
+            if (!Array.isArray(pool)) {
+                continue;
+            }
+            for (const item of pool) {
+                if (item && typeof item.destroy === 'function') {
+                    item.destroy();
+                }
+            }
+            pool.length = 0;
         }
 
         if (this.testguy && typeof this.testguy.destroy === 'function' && !this.testguy.memRemoved) {

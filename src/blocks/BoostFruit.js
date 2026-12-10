@@ -102,10 +102,13 @@ export default class BoostFruit extends BaseBlock {
                         this.trailAlpha -= 0.1;
                         if (this.trailAlpha <= 0) {
                             this.trail.clear();
+                            this.trail.setAlpha(1);
                             this.trailAlpha = 1;
                             this.ready = true;
                             this.fadeTimer.remove();
                             this.fadeTimer = null;
+                        } else {
+                            this.trail.setAlpha(this.trailAlpha);
                         }
                         this.updateAnimation();
                     },

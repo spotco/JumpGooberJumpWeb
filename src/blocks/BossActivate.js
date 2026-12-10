@@ -92,18 +92,26 @@ export default class BossActivate extends BaseBlock {
                 this.hpinnerbar.scaleX -= 0.02;
             }
         }
-        if (this.hp === 0 && !this.startbattledoneanim) {
+        if (this.hp <= 0 && !this.startbattledoneanim) {
             this.startbattledoneanim = true;
             this.endbattle(g);
         }
         return false;
     }
 
-    addShowAfter(g) {
+    destroyHpBar() {
         if (this.hpbar) {
             this.hpbar.destroy();
             this.hpbar = null;
         }
+        if (this.hpinnerbar) {
+            this.hpinnerbar.destroy();
+            this.hpinnerbar = null;
+        }
+    }
+
+    addShowAfter(g) {
+        this.destroyHpBar();
         for (const bf of this.showafter) {
             if (!bf || bf.memRemoved) {
                 continue;
@@ -147,11 +155,14 @@ export default class BossActivate extends BaseBlock {
     }
 
     hit() {
-        this.hp--;
+        if (this.hp > 0) {
+            this.hp--;
+        }
     }
 
     initbattle(g) {
-        // HP bar frame.
+        // HP bar frame (attached to uiContainer when available so it stays on top
+        // and cleans up with the game UI).
         this.hpbar = this.scene.add.graphics();
         this.hpbar.lineStyle(3, 0xff0000, 0.7);
         this.hpbar.moveTo(25, 15);
@@ -164,6 +175,9 @@ export default class BossActivate extends BaseBlock {
         this.hpinnerbar = this.scene.add.rectangle(30, 20, 440, 25, 0xff0000, 0.7)
             .setOrigin(0, 0);
         this.hpinnerbar.scaleX = 0;
+        if (g && g.uiContainer) {
+            g.uiContainer.add([this.hpbar, this.hpinnerbar]);
+        }
         this.initialfillcounter = 70;
 
         this.theboss = new RocketBoss(this.scene, this.parentContainer, -99, 250);
@@ -187,6 +201,10 @@ export default class BossActivate extends BaseBlock {
     }
 
     ingameinit(g) {
+        // Hide editor preview zone during gameplay.
+        if (this.zone) {
+            this.zone.setVisible(false);
+        }
         for (const b of g.deathwall) {
             if (b && !b.memRemoved && b.type() === 'rocketlauncher' && this.zoneHitsBlock(b)) {
                 this.battlelaunchers.push(b);
@@ -203,6 +221,11 @@ export default class BossActivate extends BaseBlock {
                 }
             }
         }
+    }
+
+    removeFromMemory() {
+        this.destroyHpBar();
+        super.removeFromMemory();
     }
 
     type() {

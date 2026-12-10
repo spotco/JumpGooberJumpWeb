@@ -11,4 +11,12 @@ export default class MenuScene extends Phaser.Scene {
             window.jumpDieCreateMain.showMenu();
         }
     }
+
+    update(time, delta) {
+        const main = window.jumpDieCreateMain;
+        const cur = main && main.curfunction;
+        if (cur && cur.currentgame && !cur.currentgame.cleared && typeof cur.currentgame.update === 'function') {
+            cur.currentgame.update(time, delta);
+        }
+    }
 }

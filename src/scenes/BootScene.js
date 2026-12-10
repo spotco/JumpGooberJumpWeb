@@ -100,6 +100,10 @@ export default class BootScene extends Phaser.Scene {
         this.load.image('wall_blue', 'img/block/blueblock.png');
         this.load.image('wall_blue_tall', 'img/block/blueblocktall.png');
         this.load.image('wall_blue_top', 'img/block/blue/top.png');
+        this.load.image('mech1_img', 'img/block/blue/mech1.png');
+        this.load.image('mech2_img', 'img/block/blue/mech2.png');
+        this.load.image('trackbolt_img', 'img/block/blue/trackbolt.png');
+        this.load.image('trackball_img', 'img/block/track/trackball.png');
         this.load.image('goal_green_1', 'img/block/greenblock.png');
         this.load.image('goal_green_2', 'img/block/greenblock2.png');
         this.load.image('goal_green_top', 'img/block/green/top.png');
@@ -114,6 +118,10 @@ export default class BootScene extends Phaser.Scene {
             this.load.image('yellowblock' + i, 'img/block/yellowblock' + i + '.png');
         }
         this.load.image('redblock', 'img/block/redblock.png');
+        this.load.image('red_top', 'img/block/red/top.png');
+        this.load.image('red_left', 'img/block/red/left.png');
+        this.load.image('red_bottom', 'img/block/red/bottom.png');
+        this.load.image('red_right', 'img/block/red/right.png');
         this.load.image('launcher1_img', 'img/block/red/launcher1.png');
         this.load.image('launcherbase_img', 'img/block/red/launcherbase.png');
         this.load.image('rocket_img', 'img/block/red/rocket.png');
@@ -123,6 +131,15 @@ export default class BootScene extends Phaser.Scene {
         this.load.image('flowerhead2', 'img/boss/flowerhead2.png');
         this.load.image('flowerhead3', 'img/boss/flowerhead3.png');
         this.load.image('flowerstem', 'img/boss/flowerstem.png');
+        this.load.image('cloud1_img', 'img/boss/cloud1.png');
+        this.load.image('cloud2_img', 'img/boss/cloud2.png');
+        this.load.image('cloud3_img', 'img/boss/cloud3.png');
+        this.load.image('cloudthunder_img', 'img/boss/cloudthunder.png');
+        this.load.image('rocketboss_img', 'img/boss/rocketboss.png');
+        this.load.image('rocketboss2_img', 'img/boss/rocketboss2.png');
+        this.load.image('rocketpropeller1_img', 'img/boss/rocketpropeller1.png');
+        this.load.image('rocketpropeller2_img', 'img/boss/rocketpropeller2.png');
+        this.load.image('rocketpropeller3_img', 'img/boss/rocketpropeller3.png');
         // WinAnimation frames (misc/WinAnimation.as)
         for (let i = 1; i <= 9; i += 1) {
             this.load.image('guywin_' + i, 'img/guywin/' + i + '.png');

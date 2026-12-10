@@ -83,8 +83,13 @@ export default class Bullet extends FalldownBlock {
         // Note: the AS3 only checks y < -100 (no upper bound); mirrored here.
         if (this.x < -100 || this.x > 600 || this.y < -100) {
             this.deactivate(g);
+            return false;
         }
 
         return super.update(g);
+    }
+
+    type() {
+        return 'bullet';
     }
 }

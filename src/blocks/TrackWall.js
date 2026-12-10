@@ -24,9 +24,14 @@ export default class TrackWall extends Wall {
         // Used to detect the guy standing on top.
         this.frictionbox = { x: 0, y: -1, w: this.w, h: this.h / 2 };
 
-        // Bolt visual (the stub's bolt, kept).
-        this.bolt = scene.add.rectangle(this.w / 2, this.h / 2, 10, 10, 0xd9e7f4, 0.95)
-            .setStrokeStyle(2, 0x5e7387, 1);
+        // Bolt visual: mirrors blocks/TrackWall.as trackbolt.png at center.
+        if (scene.textures.exists('trackbolt_img')) {
+            this.bolt = scene.add.image(this.w / 2, this.h / 2, 'trackbolt_img')
+                .setOrigin(0.5, 0.5);
+        } else {
+            this.bolt = scene.add.rectangle(this.w / 2, this.h / 2, 10, 10, 0xd9e7f4, 0.95)
+                .setStrokeStyle(2, 0x5e7387, 1);
+        }
         this.container.add(this.bolt);
 
         this.syncPosition();
@@ -268,8 +273,9 @@ export default class TrackWall extends Wall {
         if (!g.tracks) {
             return;
         }
+        // Include tracks hidden above y=-500 by clearAbove; their logical bounds remain valid.
         for (const t of g.tracks) {
-            if (!t || t.memRemoved) {
+            if (!t) {
                 continue;
             }
             if (this.rectsOverlap(this.blockRect(), { x: t.x, y: t.y, w: t.w, h: t.h })) {

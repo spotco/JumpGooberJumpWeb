@@ -231,13 +231,6 @@ export default class Guy {
         this.vx *= 0.99; // friction
         this.vy *= 0.99;
 
-        // Port bridge: the original triggers explode from FalldownBlock's
-        // update; until that block is wired, the death check lives here.
-        if (this.checkDeathCollision()) {
-            this.explode();
-            return false;
-        }
-
         return false;
     }
 
@@ -816,7 +809,7 @@ export default class Guy {
         }
     }
 
-    updateExplosion() {
+    updateExplosion(gameEngine = null) {
         // Mirrors Guy.as animupdate (Timer(30)): vx=vy=0, frames 0..3 one per
         // tick, then a 24-particle green burst with gravity 0.25.
         this.vx = 0;
@@ -849,8 +842,9 @@ export default class Guy {
         }
 
         this.explodecounter += 1;
-        if (this.explodecounter >= this.explodereload && this.scene && this.scene.gameEngine) {
-            this.scene.gameEngine.queueReload();
+        const engine = gameEngine || (this.scene && this.scene.gameEngine);
+        if (this.explodecounter >= this.explodereload && engine) {
+            engine.queueReload();
         }
     }
 

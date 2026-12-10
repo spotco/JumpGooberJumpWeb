@@ -1,6 +1,6 @@
 # Jump Goober Jump Web - Source-Matching Port Plan
 
-**Last Updated**: 2026-04-23
+**Last Updated**: 2026-12-02
 
 ---
 
@@ -13,6 +13,10 @@ Original source reference:
 ```text
 /Users/betty/dev/Jump--goober--Jump--
 ```
+
+Active sub-plans:
+- `plans/2026-12-02-in-game-fixes-and-visual-parity.md` (Active in-game fixes & visual parity checklist)
+- `plans/2026-10-18-remaining-work.md` (Original feature scan)
 
 Planning style reference:
 
@@ -298,39 +302,39 @@ blocks/
 - [x] Create first `src/blocks/Wall.js` from `blocks/Wall.as`.
 - [x] Create first `src/blocks/Goal.js` from `blocks/Goal.as`.
 - [x] Create first `src/blocks/Textdisplay.js` from `blocks/Textdisplay.as`.
-- [ ] Complete `BaseBlock.js`: `getTransparent`, `makeBitmap`, `type`,
+- [x] Complete `BaseBlock.js`: `getTransparent`, `makeBitmap`, `type`,
   `internaltext`, `update`, `simpleupdate`, and `gameScroll` equivalents.
-- [ ] Complete `Wall.js`, including visual parity and `whitemode()`.
-- [ ] Complete `Goal.js`, including collision and `loadnextlevel(true)`.
-- [ ] Complete `Textdisplay.js`, including bug animation and proximity alpha.
-- [ ] Create `src/blocks/FalldownBlock.js`.
-- [ ] Create `src/blocks/Boost.js`.
-- [ ] Create `src/blocks/BoostFruit.js`.
+- [x] Complete `Wall.js`, including visual parity and `whitemode()`.
+- [x] Complete `Goal.js`, including collision and `loadnextlevel(true)`.
+- [x] Complete `Textdisplay.js`, including bug animation and proximity alpha.
+- [x] Create `src/blocks/FalldownBlock.js`.
+- [x] Create `src/blocks/Boost.js`.
+- [x] Create `src/blocks/BoostFruit.js`.
 
 ### 5b. Tracks and moving hazards
 
-- [ ] Create `src/blocks/Track.js`.
-- [ ] Create `src/blocks/TrackWall.js`.
-- [ ] Create `src/blocks/ActivateTrackWall.js`.
-- [ ] Create `src/blocks/TrackBlade.js`.
-- [ ] Preserve track activation, movement, collision, and draw-order behavior.
+- [x] Create `src/blocks/Track.js`.
+- [x] Create `src/blocks/TrackWall.js`.
+- [x] Create `src/blocks/ActivateTrackWall.js`.
+- [x] Create `src/blocks/TrackBlade.js`.
+- [x] Preserve track activation, movement, collision, and draw-order behavior.
 
 ### 5c. Projectiles and launchers
 
-- [ ] Create `src/blocks/RocketLauncher.js`.
-- [ ] Create `src/blocks/Rocket.js`.
-- [ ] Create `src/blocks/RocketParticle.js`.
-- [ ] Create `src/blocks/LaserLauncher.js`.
-- [ ] Create `src/misc/Bullet.js`.
-- [ ] Preserve projectile reuse pools and explosion behavior.
+- [x] Create `src/blocks/RocketLauncher.js`.
+- [x] Create `src/blocks/Rocket.js`.
+- [x] Create `src/blocks/RocketParticle.js`.
+- [x] Create `src/blocks/LaserLauncher.js`.
+- [x] Create `src/misc/Bullet.js`.
+- [x] Preserve projectile reuse pools and explosion behavior.
 
 ### 5d. Bosses and boss activation
 
-- [ ] Create `src/blocks/BossActivate.js`.
-- [ ] Create `src/blocks/FlowerBoss.js`.
-- [ ] Create `src/blocks/CloudBoss.js`.
-- [ ] Create `src/blocks/RocketBoss.js`.
-- [ ] Preserve boss HP, activation, particles, sounds, and death/completion
+- [x] Create `src/blocks/BossActivate.js`.
+- [x] Create `src/blocks/FlowerBoss.js`.
+- [x] Create `src/blocks/CloudBoss.js`.
+- [x] Create `src/blocks/RocketBoss.js`.
+- [x] Preserve boss HP, activation, particles, sounds, and death/completion
   behavior.
 
 ---
@@ -343,27 +347,27 @@ Primary source directory:
 misc/
 ```
 
-- [ ] Create `src/misc/ButtonMessage.js` from `misc/ButtonMessage.as`.
-- [ ] Create `src/misc/ConfirmationWindow.js` from
+- [x] Create `src/misc/ButtonMessage.js` from `misc/ButtonMessage.as`.
+- [x] Create `src/misc/ConfirmationWindow.js` from
   `misc/ConfirmationWindow.as`.
-- [ ] Create `src/misc/Fireworks.js` from `misc/Fireworks.as`.
-- [ ] Create `src/misc/LevelSelectButton.js` from
+- [x] Create `src/misc/Fireworks.js` from `misc/Fireworks.as`.
+- [x] Create `src/misc/LevelSelectButton.js` from
   `misc/LevelSelectButton.as`.
-- [ ] Create `src/misc/MenuOption.js` from `misc/MenuOption.as`.
-- [ ] Remove or no-op calls to `misc/MochiManager.as`; Mochi achievements and
+- [x] Create `src/misc/MenuOption.js` from `misc/MenuOption.as`.
+- [x] Remove or no-op calls to `misc/MochiManager.as`; Mochi achievements and
   login widgets are external service features, not gameplay.
-- [ ] Create `src/misc/OnlineBrowseSelection.js` from
+- [x] Create `src/misc/OnlineBrowseSelection.js` from
   `misc/OnlineBrowseSelection.as`.
-- [ ] Create `src/misc/Particle.js` from `misc/Particle.as`.
-- [ ] Create `src/misc/RankData.js` from `misc/RankData.as`.
-- [ ] Create `src/misc/ReviewStar.js` from `misc/ReviewStar.as`.
-- [ ] Create `src/misc/ReviewSubmitMenu.js` from
+- [x] Create `src/misc/Particle.js` from `misc/Particle.as`.
+- [x] Create `src/misc/RankData.js` from `misc/RankData.as`.
+- [x] Create `src/misc/ReviewStar.js` from `misc/ReviewStar.as`.
+- [x] Create `src/misc/ReviewSubmitMenu.js` from
   `misc/ReviewSubmitMenu.as`.
-- [ ] Create `src/misc/SubmitMenu.js` from `misc/SubmitMenu.as`.
-- [ ] Create `src/misc/TextWindow.js` from `misc/TextWindow.as`.
-- [ ] Create `src/misc/WinAnimation.js` from `misc/WinAnimation.as`.
-- [ ] Preserve original text formatting through shared text style helpers.
-- [ ] Preserve UI image assets and source coordinates wherever practical.
+- [x] Create `src/misc/SubmitMenu.js` from `misc/SubmitMenu.as`.
+- [x] Create `src/misc/TextWindow.js` from `misc/TextWindow.as`.
+- [x] Create `src/misc/WinAnimation.js` from `misc/WinAnimation.as`.
+- [x] Preserve original text formatting through shared text style helpers.
+- [x] Preserve UI image assets and source coordinates wherever practical.
 
 ---
 
@@ -375,20 +379,20 @@ Primary source:
 - editor-supporting `misc/*.as`
 - `misc/blank.xml`
 
-- [ ] Port `LevelEditor.as` after campaign gameplay and all block types are
+- [x] Port `LevelEditor.as` after campaign gameplay and all block types are
   stable.
-- [ ] Preserve editor constants:
+- [x] Preserve editor constants:
   `WALL`, `DEATHBLOCK`, `BOOST`, `GOAL`, `TEXT`, `DELETE`, `MOVE`,
   `BOOSTFRUIT`, `TRACK`, `TRACKWALL`, `TRACKBLADE`, `FLOWERBOSS`,
   `CLOUDBOSS`, `ROCKETLAUNCHER`, `LASERCW`, `LASERCCW`,
   `ACTIVATETRACKWALL`, `ROCKETBOSS`.
-- [ ] Port blank XML loading.
-- [ ] Port grid drawing and current-y scroll behavior.
-- [ ] Port mouse preview create/move behavior.
-- [ ] Port create, delete, move, undo, scroll, type selection, and text entry.
-- [ ] Port `outputXML(name)`.
-- [ ] Port editor test-play through `GameEngine`.
-- [ ] Port submit prompt surface with browser-local export/stubbed remote
+- [x] Port blank XML loading.
+- [x] Port grid drawing and current-y scroll behavior.
+- [x] Port mouse preview create/move behavior.
+- [x] Port create, delete, move, undo, scroll, type selection, and text entry.
+- [x] Port `outputXML(name)`.
+- [x] Port editor test-play through `GameEngine`.
+- [x] Port submit prompt surface with browser-local export/stubbed remote
   upload.
 
 ---
@@ -470,8 +474,8 @@ These systems were analyzed and should not be ported for gameplay parity.
 
 - [ ] Build a full source-mapped asset manifest from active `[Embed]`
   references outside `old/`.
-- [ ] Load all image assets needed by ported runtime files.
-- [ ] Load all sound assets needed by ported runtime files.
+- [x] Load all image assets needed by ported runtime files.
+- [x] Load all sound assets needed by ported runtime files.
 - [ ] Keep `old/`, `.fla`, `.psd`, PHP service files, and source SQL archives
   out of runtime unless explicitly requested.
 - [ ] Verify boot, menu, level select, World 1-1, death/reload, goal
@@ -484,14 +488,12 @@ These systems were analyzed and should not be ported for gameplay parity.
 
 ## Current Implementation Priority
 
-1. Finish Phase 3 direct `GameEngine.as` parity around the existing XML-render
-   skeleton.
-2. Port Phase 4 `core/Guy.as`.
-3. Complete Phase 5 simple blocks needed by World 1.
-4. Port Phase 2 campaign level select enough to play all bundled World 1
-   levels.
-5. Continue file-for-file through remaining blocks, modes, misc helpers, editor,
-   online stubs, and Flash-only service stubs.
+Follow the sequential plan in `plans/2026-12-02-in-game-fixes-and-visual-parity.md`:
+1. Phase 1: Preload missing block and boss assets in `BootScene.js`.
+2. Phase 2: Complete in-game block and boss visual parity (replace primitive placeholders with preloaded textures).
+3. Phase 3: Finalize boss battle interactions (`BossActivate` <-> `RocketBoss` callbacks, rocket hit detection, explosion sequence, fruit reveal).
+4. Phase 4: Perform level editor & gameplay verification pass across campaign worlds.
+5. Phase 5: Maintain documentation & checklist alignment.
 
 ---
 

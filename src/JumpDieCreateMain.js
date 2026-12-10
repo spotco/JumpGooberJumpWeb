@@ -131,6 +131,7 @@ export default class JumpDieCreateMain {
     }
 
     stop() {
+        this.pmenufix = false;
         this.soundManager.stop();
     }
 

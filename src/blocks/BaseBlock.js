@@ -58,6 +58,13 @@ export default class BaseBlock {
         }
     }
 
+    syncPosition() {
+        if (this.container) {
+            this.container.x = this.x;
+            this.container.y = this.y;
+        }
+    }
+
     removeFromMemory() {
         this.memRemoved = true;
         this.activated = false;

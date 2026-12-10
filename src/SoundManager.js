@@ -36,6 +36,7 @@ export const SFX_KEYS = {
     rocketbossdie: 'rocketbossdie',
     pause: 'pause',
     unpause: 'unpause',
+    beep: 'beep',
 };
 
 export default class SoundManager {
@@ -56,6 +57,7 @@ export default class SoundManager {
         this.muted = muted;
         if (this.currentMusic) {
             this.currentMusic.setMute(muted);
+            this.currentMusic.setVolume(muted ? 0 : 1);
         }
     }
 

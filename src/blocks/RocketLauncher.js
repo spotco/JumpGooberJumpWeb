@@ -12,6 +12,9 @@ export default class RocketLauncher extends FalldownBlock {
     constructor(scene, parentContainer, x, y) {
         // noedge=true: the AS3 draws its own launcher images, not red edges.
         super(scene, parentContainer, x, y, 20, 20, true);
+        if (this.fill) {
+            this.fill.setVisible(false);
+        }
 
         this.reattack = 125;
         this.range = 450;

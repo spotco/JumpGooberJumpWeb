@@ -16,6 +16,9 @@ export default class TrackBlade extends FalldownBlock {
     constructor(scene, parentContainer, x, y, w = 50, h = 55) {
         // noedge=true: the AS3 clears the red-block graphics.
         super(scene, parentContainer, x, y, w, h, true);
+        if (this.fill) {
+            this.fill.setVisible(false);
+        }
 
         this.direction = null;
         this.start = 0;
@@ -25,8 +28,9 @@ export default class TrackBlade extends FalldownBlock {
         this.directiontoggle = false; // t left/up, f right/down
         this.speed = 0;
 
-        // Spinning blade wrapper, mirrors the AS3 wrapper Sprite.
-        this.wrapper = scene.add.container(this.w / 2, this.h / 2);
+        // Spinning blade wrapper centered on (this.x, this.y), matching the
+        // AS3 TrackBlade.as origin and the 22px-radius hitbox circle.
+        this.wrapper = scene.add.container(0, 0);
         if (scene.textures.exists('trackblade_img')) {
             this.bladeimg = scene.add.image(0, 0, 'trackblade_img')
                 .setOrigin(0.5, 0.5);
@@ -120,13 +124,15 @@ export default class TrackBlade extends FalldownBlock {
         if (!g.tracks) {
             return;
         }
+        // Blade is centered at (this.x, this.y); test its centered display bounds
+        // against all tracks (including tracks hidden above y=-500 by clearAbove).
+        const bx = this.x - this.w / 2;
+        const by = this.y - this.h / 2;
         for (const t of g.tracks) {
-            if (!t || t.memRemoved) {
+            if (!t) {
                 continue;
             }
-            if (this.rectsOverlap(this.x, this.y, this.w, this.h, t.x, t.y, t.w, t.h)) {
-                // The port's Track.js is first-pass and may not expose
-                // direction/start/end yet; only adopt them when present.
+            if (this.rectsOverlap(bx, by, this.w, this.h, t.x, t.y, t.w, t.h)) {
                 if (t.direction !== undefined && t.start !== undefined && t.end !== undefined) {
                     this.direction = t.direction;
                     this.start = t.start;
