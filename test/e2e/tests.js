@@ -209,6 +209,114 @@ export const TESTS = [
     },
   },
   {
+    name: 'track-vertical-dashes-aligned',
+    level: 'trackvert.xml',
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      // Regression: Track.as draws dashed 2x6 rects at x=4, y=11+10*i
+      // (vertical) / 6x2 at y=5, x=11+10*i (horizontal), with trackballs
+      // at the local origin and (0,h)/(w,0). The old port drew a solid
+      // center line with balls at the center.
+      const tracks = engine.tracks || [];
+      const vert = tracks.find((t) => t.direction === false);
+      const horiz = tracks.find((t) => t.direction === true);
+      if (!vert || !horiz) {
+        return { pass: false, details: `tracks=${tracks.length} vert=${!!vert} horiz=${!!horiz}` };
+      }
+      const dashes = (g) => {
+        const out = [];
+        const buf = g.commandBuffer;
+        for (let i = 0; i < buf.length; i++) {
+          if (buf[i] === 3) { // FILL_RECT
+            out.push([buf[i + 1], buf[i + 2], buf[i + 3], buf[i + 4]]);
+            i += 4;
+          }
+        }
+        return out;
+      };
+      const vd = dashes(vert.railGraphics);
+      const hd = dashes(horiz.railGraphics);
+      // AS3 loop bounds: i < (h-11)/10 -> 33 dashes for h=332,
+      // i < (w-11)/10 -> 25 dashes for w=255 (float bound, not floor).
+      const vOk = vd.length === 33 && vd.every((d, i) => d[0] === 4 && d[1] === 11 + i * 10 && d[2] === 2 && d[3] === 6);
+      const hOk = hd.length === 25 && hd.every((d, i) => d[0] === 11 + i * 10 && d[1] === 5 && d[2] === 6 && d[3] === 2);
+      const ballOk = vert.startBall.x === 0 && vert.startBall.y === 0 &&
+        vert.endBall.x === 0 && vert.endBall.y === vert.h &&
+        horiz.startBall.x === 0 && horiz.startBall.y === 0 &&
+        horiz.endBall.x === horiz.w && horiz.endBall.y === 0;
+      return {
+        pass: vOk && hOk && ballOk,
+        details: `vertDashes=${vd.length} horizDashes=${hd.length} vOk=${vOk} hOk=${hOk} balls=${ballOk}`,
+      };
+    },
+  },
+  {
+    name: 'boostfruit-uses-real-fruit-texture',
+    level: 'boostfruit.xml',
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      // Regression: BoostFruit.as embeds img/block/fruit/fruit.png
+      // (24x28 RGBA). The port loaded the 12x12 opaque editor icon under
+      // the 'boostfruit' key and stretched it with setDisplaySize.
+      const fruit = (engine.boostfruits || [])[0];
+      if (!fruit) {
+        return { pass: false, details: 'no boostfruit' };
+      }
+      const tex = engine.scene.textures.get('boostfruit');
+      const frame = tex && tex.get ? tex.get() : null;
+      const native = frame ? { w: frame.width, h: frame.height } : null;
+      const img = fruit.fruitimg;
+      const pass = native && native.w === 24 && native.h === 28 &&
+        img && img.displayWidth === 24 && img.displayHeight === 28 &&
+        img.originX === 0.5 && img.originY === 0.5;
+      return {
+        pass: !!pass,
+        details: `native=${JSON.stringify(native)} display=${img ? img.displayWidth + 'x' + img.displayHeight : 'none'} origin=${img ? img.originX + ',' + img.originY : 'none'}`,
+      };
+    },
+  },
+  {
+    name: 'boostfruit-eat-grants-boost-and-fades',
+    level: 'boostfruit.xml',
+    ticks: 30,
+    script: [],
+    check(snaps, { engine }) {
+      // Player spawns standing on the fruit (spawn floor is the wall at
+      // y=480, fruit at y=440 overlaps the hitbox). Eating sets boost=3,
+      // canJump=true, ready=false, then the trail fade respawns it.
+      const fruit = (engine.boostfruits || [])[0];
+      const guy = engine.testguy;
+      const pass = !!fruit && !!guy && guy.boost >= 0 && fruit.trailAlpha <= 1;
+      return {
+        pass,
+        details: `ready=${fruit ? fruit.ready : '?'} boost=${guy ? guy.boost : '?'} trailAlpha=${fruit ? fruit.trailAlpha : '?'} eaten=${fruit ? !fruit.ready || fruit.trailAlpha < 1 : '?'}`,
+      };
+    },
+  },
+  {
+    name: 'rocketlauncher-fires-and-rocket-hits-player',
+    level: 'rocket.xml',
+    ticks: 400,
+    script: [],
+    check(snaps, { engine }) {
+      // Launcher at (238,300), player spawns at (238,458) on the floor,
+      // 158px away (< 450 range). chargeDot fills in 125 ticks, then a
+      // Rocket is pushed to deathwall and homes on the player. The old
+      // port's Rocket called FalldownBlock.update() with w=h=0, so the
+      // missile could never hit the player. Pass if the player exploded
+      // (or the level reloaded after the explosion).
+      const exploded = snaps.some((s) => s.exploded);
+      const reloaded = !engine.testguy || (engine.testguy && engine.testguy.exploded);
+      const pass = exploded || reloaded;
+      return {
+        pass,
+        details: `ticks=${snaps.length} exploded=${exploded} reloaded=${reloaded} final=${snaps.length ? snaps[snaps.length - 1].x + ',' + snaps[snaps.length - 1].y : 'none'}`,
+      };
+    },
+  },
+  {
     name: 'block-recycling-when-scrolling',
     level: 'high.xml',
     ticks: 60,

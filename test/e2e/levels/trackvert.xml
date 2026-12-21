@@ -1,0 +1,5 @@
+<level name="e2e-trackvert">
+  <wall x="0" y="480" width="500" height="40"/>
+  <track x="100" y="100" width="27" height="332" text=""/>
+  <track x="300" y="100" width="255" height="33" text=""/>
+</level>

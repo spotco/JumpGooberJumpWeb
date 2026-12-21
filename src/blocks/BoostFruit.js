@@ -15,13 +15,21 @@ export default class BoostFruit extends BaseBlock {
         super(scene, parentContainer, x, y, w, h);
 
         // hitbox: rotates for the sway animation; centered on the block.
+        // AS3: fruit.x = -.5*hitbox.width, fruit.y = -.5*hitbox.height, so
+        // the fruit image is centered on the hitbox origin. The previous
+        // port used setDisplaySize(w,h) on the 12x12 editor icon, which
+        // stretched it and dropped its alpha; the real fruit.png is
+        // already 24x28, so use it at native size.
         this.hitbox = scene.add.container(this.w / 2, this.h / 2);
         this.fruitimg = scene.add.image(0, 0, 'boostfruit')
-            .setDisplaySize(this.w, this.h);
+            .setOrigin(0.5, 0.5);
         this.hitbox.add(this.fruitimg);
         this.container.add(this.hitbox);
 
         // trailbox: draws the yellow player trail (does not rotate).
+        // trailbox: AS3 starts at alpha 1 and fades via a 40ms Timer
+        // (roundDec(alpha,1) then -0.1 per tick). The port's fadeTimer
+        // drives trailAlpha; keep the graphics alpha in sync with it.
         this.trail = scene.add.graphics();
         this.container.add(this.trail);
 
@@ -99,7 +107,9 @@ export default class BoostFruit extends BaseBlock {
                             this.fadeTimer = null;
                             return;
                         }
-                        this.trailAlpha -= 0.1;
+                        // AS3: trailbox.alpha = roundDec(trailbox.alpha, 1);
+                        // trailbox.alpha -= 0.1; (per 40ms Timer tick).
+                        this.trailAlpha = Math.round(this.trailAlpha * 10) / 10 - 0.1;
                         if (this.trailAlpha <= 0) {
                             this.trail.clear();
                             this.trail.setAlpha(1);

@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Phaser resolves load.image/load.audio paths against the document
+       base URL. Without this, assets resolve under /test/e2e/ and 404,
+       leaving Phaser's 32x32 placeholder texture in place. -->
+  <base href="/" />
   <title>JumpGooberJump e2e</title>
   <style>
     html, body { margin: 0; background: #000; }
@@ -15,8 +19,8 @@
 <body>
   <div id="game-container"></div>
   <div id="e2e-results">PENDING</div>
-  <script src="../../lib/phaser.min.js"></script>
-  <script type="module" src="../../src/Main.js"></script>
-  <script type="module" src="./harness.js"></script>
+  <script src="/lib/phaser.min.js"></script>
+  <script type="module" src="/src/Main.js"></script>
+  <script type="module" src="/test/e2e/harness.js"></script>
 </body>
 </html>

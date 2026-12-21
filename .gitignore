@@ -4,6 +4,7 @@ Thumbs.db
 .vscode/
 .claude/
 node_modules/
+test-results/
 dist/
 coverage/
 *.swp

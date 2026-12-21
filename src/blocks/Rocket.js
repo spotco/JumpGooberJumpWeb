@@ -1,11 +1,7 @@
 // Rocket.js - Homing rocket projectile.
 // Mirrors blocks/Rocket.as.
 //
-// ASSET NOTE (for BootScene.js preload; BootScene.js is intentionally not
-// modified here):
-//   'rocket_img' <- img/block/red/rocket.png (NOT preloaded yet)
-// The rocket still flies and collides without the image; only the visual is
-// skipped until the texture is preloaded.
+// 'rocket_img' <- img/block/red/rocket.png (preloaded in BootScene.js).
 //
 // PORT NOTE: the homing math (getTarAngle / rotDir) is source-mapped from
 // RocketLauncher.as. It lives here as Rocket.getTarAngle / Rocket.rotDir
@@ -56,8 +52,12 @@ export default class Rocket extends FalldownBlock {
     }
 
     circleHitsRect(rect) {
-        const nearestX = Math.max(rect.x, Math.min(this.x, rect.x + rect.w));
-        const nearestY = Math.max(rect.y, Math.min(this.y, rect.y + rect.h));
+        // Accepts either a {x, y, w, h} block or a Phaser.Geom.Rectangle
+        // (the player's innerhitbox uses width/height).
+        const rw = rect.w !== undefined ? rect.w : rect.width;
+        const rh = rect.h !== undefined ? rect.h : rect.height;
+        const nearestX = Math.max(rect.x, Math.min(this.x, rect.x + rw));
+        const nearestY = Math.max(rect.y, Math.min(this.y, rect.y + rh));
         const dx = this.x - nearestX;
         const dy = this.y - nearestY;
         return dx * dx + dy * dy <= this.hitRadius * this.hitRadius;
@@ -96,8 +96,16 @@ export default class Rocket extends FalldownBlock {
             return false;
         }
 
-        if (super.update(g)) {
-            return true;
+        // Player collision: AS3 Rocket.update() calls super.update(g)
+        // (FalldownBlock.update), which tests g.testguy.innerhitbox
+        // against the rocket's hitbox circle (radius 25/2). The port's
+        // FalldownBlock.update() tests a (this.x, this.y, this.w, this.h)
+        // rect, but Rocket is constructed with w=h=0, so that test could
+        // never fire and missiles flew through the player. Test the
+        // 25px-diameter hitbox circle against the player's inner hitbox
+        // directly, mirroring the AS3 hitbox.
+        if (g.testguy && !g.testguy.exploded && this.circleHitsRect(g.testguy.innerhitbox)) {
+            return FalldownBlock.guyhit(g);
         }
 
         for (const w of g.walls) {

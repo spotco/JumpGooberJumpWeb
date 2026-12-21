@@ -146,7 +146,10 @@ export default class BootScene extends Phaser.Scene {
         }
         this.load.image('guywin_blink1', 'img/guywin/blink1.png');
         this.load.image('guywin_blink2', 'img/guywin/blink2.png');
-        this.load.image('boostfruit', 'img/editoricon/boostfruit.png');
+        // BoostFruit.as embeds img/block/fruit/fruit.png (24x28, RGBA).
+        // The previous key pointed at the 12x12 opaque editor icon, which
+        // lost the fruit's alpha and rendered at the wrong size.
+        this.load.image('boostfruit', 'img/block/fruit/fruit.png');
 
         this.load.image('playbutton_preloader', 'img/playbutton.png');
 

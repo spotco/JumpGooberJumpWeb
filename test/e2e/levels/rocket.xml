@@ -1,0 +1,4 @@
+<level name="e2e-rocket">
+  <wall x="0" y="480" width="500" height="40"/>
+  <rocketlauncher x="238" y="300" width="0" height="0" text=""/>
+</level>

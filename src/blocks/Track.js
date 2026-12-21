@@ -23,25 +23,33 @@ export default class Track extends BaseBlock {
             this.end = this.y + this.h;
         }
 
-        // Rail line and endpoint trackballs, mirroring blocks/Track.as.
+        // Rail dashes and endpoint trackballs, mirroring blocks/Track.as.
+        // The AS3 draws NO continuous line: it fills 0x5f95b1 dashes of
+        // 6x2 (horizontal) / 2x6 (vertical) every 10px, starting at offset
+        // 11, and places the start trackball at the local origin (0,0) and
+        // the end trackball at (w,0) / (0,h). The previous port drew a
+        // solid center line with balls at the center, which misaligned
+        // vertical tracks (e.g. World 2) against their followers.
         this.railGraphics = scene.add.graphics();
-        this.railGraphics.lineStyle(3, 0x333333, 0.85);
+        this.railGraphics.fillStyle(0x5f95b1, 1);
         let startX, startY, endX, endY;
         if (this.direction === Track.HORIZ) {
+            for (let i = 0; i < (this.w - 11) / 10; i++) {
+                this.railGraphics.fillRect((i * 10) + 11, 5, 6, 2);
+            }
             startX = 0;
-            startY = this.h / 2;
-            endX = this.w;
-            endY = this.h / 2;
-        } else {
-            startX = this.w / 2;
             startY = 0;
-            endX = this.w / 2;
+            endX = this.w;
+            endY = 0;
+        } else {
+            for (let i = 0; i < (this.h - 11) / 10; i++) {
+                this.railGraphics.fillRect(4, (i * 10) + 11, 2, 6);
+            }
+            startX = 0;
+            startY = 0;
+            endX = 0;
             endY = this.h;
         }
-        this.railGraphics.beginPath();
-        this.railGraphics.moveTo(startX, startY);
-        this.railGraphics.lineTo(endX, endY);
-        this.railGraphics.strokePath();
         this.container.add(this.railGraphics);
 
         if (scene.textures.exists('trackball_img')) {

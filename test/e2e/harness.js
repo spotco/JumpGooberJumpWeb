@@ -66,7 +66,9 @@ function snapshot(engine, tick) {
 }
 
 async function runTest(game, test) {
-  const xml = await (await fetch('./levels/' + test.level)).text();
+  // Absolute path: harness.html sets <base href="/"> so Phaser assets
+  // resolve from the site root; relative fetches would resolve to /levels/.
+  const xml = await (await fetch('/test/e2e/levels/' + test.level)).text();
 
   const oldScene = game.scene.getScene('GameScene');
   if (oldScene && oldScene.gameEngine && typeof oldScene.gameEngine.clear === 'function') {
@@ -160,7 +162,7 @@ async function runTest(game, test) {
 async function loadRecording(name) {
   // Loads a human-recorded input session from test/e2e/recordings/.
   // Returns a test object compatible with runTest().
-  const resp = await fetch('./recordings/' + name);
+  const resp = await fetch('/test/e2e/recordings/' + name);
   if (!resp.ok) {
     throw new Error('Recording not found: ' + name);
   }
