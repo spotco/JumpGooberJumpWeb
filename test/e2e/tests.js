@@ -317,6 +317,79 @@ export const TESTS = [
     },
   },
   {
+    name: 'trackwall-four-corner-bolts',
+    level: 'trackwall-bolts.xml',
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      // Regression: TrackWall.as makebolts() places four trackbolt.png
+      // corners at (1,1), (w-8,2), (1,h-8), (w-8,h-8) with top-left
+      // origin. The old port drew a single centered bolt.
+      const wall = (engine.walls || []).find((b) => b && b.type && b.type() === 'trackwall');
+      if (!wall) {
+        return { pass: false, details: 'no trackwall' };
+      }
+      const expected = [[1, 1], [wall.w - 8, 2], [1, wall.h - 8], [wall.w - 8, wall.h - 8]];
+      const bolts = wall.bolts || [];
+      const ok = bolts.length === 4 && bolts.every((b, i) =>
+        b.x === expected[i][0] && b.y === expected[i][1] && b.originX === 0 && b.originY === 0);
+      return {
+        pass: ok,
+        details: `bolts=${bolts.map((b) => `${b.x},${b.y}@${b.originX},${b.originY}`).join(' ')} expected=${expected.map((p) => p.join(',')).join(' ')}`,
+      };
+    },
+  },
+  {
+    name: 'background-from-xml-bg-attribute',
+    level: 'bg2.xml',
+    world: -1,
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      // Regression: GameEngine.as selects bg2 when useBg == 2 OR the
+      // level XML's bg attribute == 2. With useBg -1 (editor/challenge
+      // style), only the XML attribute can select bg2.
+      const key = engine.background && engine.background.texture ? engine.background.texture.key : null;
+      return { pass: key === 'bg2', details: `texture=${key} useBg=${engine.useBg} levelBg=${engine.levelData && engine.levelData.bg}` };
+    },
+  },
+  {
+    name: 'background-from-xml-bg-attribute-3',
+    level: 'bg3.xml',
+    world: -1,
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      const key = engine.background && engine.background.texture ? engine.background.texture.key : null;
+      return { pass: key === 'bg3', details: `texture=${key} useBg=${engine.useBg} levelBg=${engine.levelData && engine.levelData.bg}` };
+    },
+  },
+  {
+    name: 'background-usebg-beats-xml-bg',
+    level: 'bg2.xml',
+    world: 1,
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      // AS3 if/else-if chain: useBg == 1 matches before the XML bg
+      // check, so useBg 1 wins over bg="2" (same as the original).
+      const key = engine.background && engine.background.texture ? engine.background.texture.key : null;
+      return { pass: key === 'bg1', details: `texture=${key} useBg=${engine.useBg} levelBg=${engine.levelData && engine.levelData.bg}` };
+    },
+  },
+  {
+    name: 'background-defaults-to-bg1',
+    level: 'flat.xml',
+    world: -1,
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      // No bg attribute and useBg -1 -> bg1 (AS3 fallback).
+      const key = engine.background && engine.background.texture ? engine.background.texture.key : null;
+      return { pass: key === 'bg1', details: `texture=${key} useBg=${engine.useBg} levelBg=${engine.levelData && engine.levelData.bg}` };
+    },
+  },
+  {
     name: 'block-recycling-when-scrolling',
     level: 'high.xml',
     ticks: 60,

@@ -24,17 +24,29 @@ export default class TrackWall extends Wall {
         // Used to detect the guy standing on top.
         this.frictionbox = { x: 0, y: -1, w: this.w, h: this.h / 2 };
 
-        // Bolt visual: mirrors blocks/TrackWall.as trackbolt.png at center.
-        if (scene.textures.exists('trackbolt_img')) {
-            this.bolt = scene.add.image(this.w / 2, this.h / 2, 'trackbolt_img')
-                .setOrigin(0.5, 0.5);
-        } else {
-            this.bolt = scene.add.rectangle(this.w / 2, this.h / 2, 10, 10, 0xd9e7f4, 0.95)
-                .setStrokeStyle(2, 0x5e7387, 1);
-        }
-        this.container.add(this.bolt);
+        // Bolt visuals: mirrors blocks/TrackWall.as makebolts() - four
+        // trackbolt.png corners at (1,1), (w-8,2), (1,h-8), (w-8,h-8)
+        // (top-left origin, matching the AS3 Bitmap placement).
+        this.makebolts();
 
         this.syncPosition();
+    }
+
+    makebolts() {
+        const positions = [
+            [1, 1],
+            [this.w - 8, 2],
+            [1, this.h - 8],
+            [this.w - 8, this.h - 8],
+        ];
+        this.bolts = positions.map(([bx, by]) => {
+            if (this.scene.textures.exists('trackbolt_img')) {
+                return this.scene.add.image(bx, by, 'trackbolt_img').setOrigin(0, 0);
+            }
+            return this.scene.add.rectangle(bx + 3.5, by + 3.5, 7, 7, 0xd9e7f4, 0.95)
+                .setStrokeStyle(1, 0x5e7387, 1);
+        });
+        this.container.add(this.bolts);
     }
 
     syncPosition() {

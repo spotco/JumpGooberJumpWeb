@@ -16,6 +16,11 @@ const FIX_NAMES = [
   "boostfruit-uses-real-fruit-texture",
   "boostfruit-eat-grants-boost-and-fades",
   "rocketlauncher-fires-and-rocket-hits-player",
+  "trackwall-four-corner-bolts",
+  "background-from-xml-bg-attribute",
+  "background-from-xml-bg-attribute-3",
+  "background-usebg-beats-xml-bg",
+  "background-defaults-to-bg1",
 ];
 
 async function runHarness(page) {

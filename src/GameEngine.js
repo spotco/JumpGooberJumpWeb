@@ -106,7 +106,11 @@ export default class GameEngine {
         this.parser = new LevelXmlParser();
 
         this.rootContainer = scene.add.container(0, 0);
-        this.background = scene.add.image(0, this.bg_y, 'bg1').setOrigin(0, 0);
+        // Mirrors GameEngine.as: useBg == N or the level XML's bg attribute
+        // == N selects bgN; anything else (including useBg -1) falls back
+        // to bg1. The XML attribute is only known after parsing, so the
+        // texture is resolved in loadfromXML() once parsedLevel.bg is read.
+        this.background = scene.add.image(0, this.bg_y, this._backgroundKey()).setOrigin(0, 0);
         this.worldContainer = scene.add.container(0, 0);
         this.rootContainer.add([this.background, this.worldContainer]);
         this.createScrollRectMask();
@@ -118,12 +122,32 @@ export default class GameEngine {
         this.registerInputListeners();
     }
 
+    // Background selection mirroring GameEngine.as: useBg == N or the
+    // level XML's bg attribute == N selects bgN; otherwise bg1.
+    _backgroundKey() {
+        if (this.useBg === 1 || this.levelData?.bg === 1) {
+            return 'bg1';
+        }
+        if (this.useBg === 2 || this.levelData?.bg === 2) {
+            return 'bg2';
+        }
+        if (this.useBg === 3 || this.levelData?.bg === 3) {
+            return 'bg3';
+        }
+        return 'bg1';
+    }
+
     loadfromXML(clvlxml) {
         // GameEngine continues to consume the original level XML directly.
         const sourceName = this.displayname || 'unknown';
         const parsedLevel = this.parser.parse(clvlxml, sourceName);
         this.levelData = parsedLevel;
         this.displayname = parsedLevel.name;
+        // Re-resolve now that the XML bg attribute is known (the
+        // constructor's first guess only had useBg).
+        if (this.background) {
+            this.background.setTexture(this._backgroundKey());
+        }
 
         if (parsedLevel.unsupported.length > 0) {
             console.warn(`[LevelXmlParser] Unsupported nodes in ${parsedLevel.sourceName}:`, parsedLevel.unsupportedCounts);

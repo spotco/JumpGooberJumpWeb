@@ -88,7 +88,9 @@ async function runTest(game, test) {
     name: 'e2e-' + test.name,
     usebackbutton: false,
     hasskip: false,
-    world: 1,
+    // GameScene maps world -> GameEngine useBg. Tests may override world
+    // (e.g. -1) to exercise the XML bg attribute / useBg precedence.
+    world: test.world !== undefined ? test.world : 1,
     level: 1,
     cacheKey: 'e2e_' + test.name,
   });

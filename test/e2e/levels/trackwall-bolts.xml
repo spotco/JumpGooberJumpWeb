@@ -1,0 +1,5 @@
+<level name="e2e-trackwall-bolts">
+  <wall x="0" y="480" width="500" height="40"/>
+  <track x="100" y="100" width="27" height="332" text=""/>
+  <trackwall x="40" y="141" width="93" height="66" text=""/>
+</level>

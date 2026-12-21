@@ -41,6 +41,10 @@ Finalize inter-class mechanics for boss battles:
 ---
 
 ## Still Broken / Follow-Up Fixes (2026-12-10)
-- [ ] World 2 moving tracks (vertical): rendering of the dashed line is not aligned (and currently renders a solid line instead of a dashed line).
-- [ ] Boost fruit: missing alpha.
-- [ ] World 3 turret enemy (`RocketLauncher` / `Rocket`): broken; missile has no collision.
+- [x] World 2 moving tracks (vertical): rendering of the dashed line is not aligned (and currently renders a solid line instead of a dashed line). Fixed in d673a8d (Track.js dashes/trackballs per Track.as).
+- [x] Boost fruit: missing alpha. Fixed in d673a8d (real 24x28 fruit.png texture).
+- [x] World 3 turret enemy (`RocketLauncher` / `Rocket`): broken; missile has no collision. Fixed in d673a8d (25px hitbox circle vs player inner hitbox).
+
+## Follow-Up Fixes (2026-12-20)
+- [x] `TrackWall` bolts: port drew one centered bolt; AS3 `makebolts()` draws four corner bolts at (1,1), (w-8,2), (1,h-8), (w-8,h-8). Fixed in `src/blocks/TrackWall.js` (`makebolts()`), e2e `trackwall-four-corner-bolts`.
+- [x] Background selection: `GameEngine` hardcoded `'bg1'`, ignoring `useBg` and the level XML `bg` attribute. Fixed in `src/GameEngine.js` (`_backgroundKey()` mirroring the AS3 if/else-if chain, re-resolved in `loadfromXML()`), e2e `background-from-xml-bg-attribute`, `background-from-xml-bg-attribute-3`, `background-usebg-beats-xml-bg`, `background-defaults-to-bg1`.
