@@ -27,9 +27,6 @@ export default class TutorialGame extends CurrentFunction {
         this.makeLevelArray();
         this.getsave();
         this.levelSelect();
-        if (this.maxlvl >= 12) {
-            this.add(this.scene.add.text(20, 15, 'World Complete!', this.main.getTextFormat(60, 2)));
-        }
     }
 
     getsave() {
@@ -77,21 +74,49 @@ export default class TutorialGame extends CurrentFunction {
         if (!target) {
             return;
         }
-        const rightColumn = this.clvl >= 6 && this.clvl <= 10;
-        this.selector.setPosition(target.x + (rightColumn ? 99 : -26), target.y);
-        this.besttimebubble.setPosition(rightColumn ? 20 : 0, -50);
+        for (const button of this.buttonarray) {
+            button.drawState(button === target);
+        }
+        // Goober sits in the reserved cursor area inside the button.
+        this.selector.setPosition(target.x + 8, target.y + 4);
+        this.updateRecordPanel();
+    }
+
+    // Stationary record panel (72,348,356,64): never moves with the
+    // selector, and never carries a previous level's time/rank forward.
+    updateRecordPanel() {
+        if (!this.recordLabel) {
+            return;
+        }
+        if (this.clvl === -1) {
+            this.recordLabel.setText('Return to the main menu');
+            this.recordLabel.setOrigin(0.5, 0.5);
+            this.recordLabel.setPosition(250, 380);
+            this.recordTime.setText('');
+            this.recordRank.setVisible(false);
+            this.recordRankText.setVisible(false);
+            return;
+        }
+        this.recordLabel.setOrigin(0, 0.5);
+        this.recordLabel.setPosition(88, 364);
+        this.recordLabel.setText(`Level ${this.clvl} best time`);
         const stostr = `${this.thisworld}-${this.clvl}`;
-        if (this.main.localdata.data[stostr]) {
+        const saved = this.main.localdata.data[stostr];
+        if (saved) {
             const rank = TutorialGame.parserank(
-                TutorialGame.parsetime(this.main.localdata.data[stostr]),
+                TutorialGame.parsetime(saved),
                 this.thisworld,
                 this.clvl,
                 this.main.rankdata,
             );
-            this.besttimeText.setText(`Best time:\n${this.main.localdata.data[stostr]} Rank:${rank}`);
-            this.besttimebubble.setVisible(true);
+            this.recordTime.setText(saved);
+            this.recordRankText.setText(`RANK ${rank}`);
+            this.recordRank.setVisible(true);
+            this.recordRankText.setVisible(true);
         } else {
-            this.besttimebubble.setVisible(false);
+            this.recordTime.setText('No time yet');
+            this.recordRank.setVisible(false);
+            this.recordRankText.setVisible(false);
         }
     }
 
@@ -103,49 +128,125 @@ export default class TutorialGame extends CurrentFunction {
         const bg = this.add(this.scene.add.tileSprite(250, 260, 500, 520, this.getScrollingBg()));
         this.scene.tweens.add({ targets: bg, tilePositionY: -1050, duration: 42000, repeat: -1 });
         this.add(this.scene.add.image(250, 260, 'transparentmenu').setAlpha(0.85));
-        this.add(JumpDieCreateMenu.getTextBubble(this.scene));
-        this.add(this.scene.add.text(215, 131, this.thisnametext, this.main.getTextFormat(16)));
 
-        for (let i = 1; i <= 11; i += 1) {
-            let x;
-            let y;
-            if (i <= 5) {
-                x = 140;
-                y = 159 + 28 * (i - 1);
-            } else if (i <= 10) {
-                x = 268;
-                y = 159 + 28 * (i - 6);
-            } else {
-                x = 168;
-                y = 303;
-            }
+        // Centered cream panel (48,40,404,440) replacing the oversized
+        // speech-bubble panel. All twelve controls live inside it.
+        const panel = this.scene.add.graphics();
+        panel.fillStyle(0xfff9e9, 1);
+        panel.fillRoundedRect(48, 40, 404, 440, 20);
+        panel.lineStyle(2, 0x202440, 1);
+        panel.strokeRoundedRect(49, 41, 402, 438, 19);
+        this.add(panel);
+        this.add(this.scene.add.text(250, 72, this.thisnametext, {
+            fontFamily: 'Bienvenu, Arial, sans-serif',
+            fontSize: '28px',
+            color: '#202440',
+        }).setOrigin(0.5, 0.5));
+
+        const rowTops = [104, 144, 184, 224, 264];
+        for (let i = 1; i <= 10; i += 1) {
+            const x = i <= 5 ? 72 : 256;
+            const y = rowTops[(i - 1) % 5];
             this.createLevelButton(x, y, i, `Level ${i}`, i > this.maxlvl);
         }
+        this.createLevelButton(164, 304, 11, 'Level 11 (boss)', 11 > this.maxlvl);
+        this.createLevelButton(164, 424, -1, 'Back', false);
 
-        this.createLevelButton(227, 349, -1, 'Back', false);
-        this.selector = this.add(this.scene.add.container(0, 0));
-        this.selector.add(this.scene.add.image(0, 0, 'guy_stand').setScale(0.8));
-        this.besttimebubble = this.scene.add.container(0, -50);
-        this.besttimebubble.add(this.scene.add.image(-40, 0, 'text_speechbubble').setScale(0.55).setAlpha(0.9));
-        this.besttimeText = this.scene.add.text(-104, -24, '', this.main.getTextFormat(10)).setWordWrapWidth(120);
-        this.besttimebubble.add(this.besttimeText);
-        this.selector.add(this.besttimebubble);
+        // Stationary record panel (72,348,356,64).
+        const recordBg = this.scene.add.graphics();
+        recordBg.fillStyle(0x202440, 1);
+        recordBg.fillRoundedRect(72, 348, 356, 64, 8);
+        recordBg.lineStyle(2, 0xffe339, 1);
+        recordBg.strokeRoundedRect(73, 349, 354, 62, 7);
+        this.add(recordBg);
+        this.recordLabel = this.scene.add.text(88, 364, '', {
+            fontFamily: 'Arial, sans-serif', fontSize: '13px', fontStyle: 'bold', color: '#ffffff',
+        }).setOrigin(0, 0.5);
+        this.recordTime = this.scene.add.text(88, 388, '', {
+            fontFamily: 'Courier New, monospace', fontSize: '17px', color: '#8be6cf',
+        }).setOrigin(0, 0.5);
+        this.recordRank = this.scene.add.rectangle(364, 380, 96, 36, 0x8be6cf, 1)
+            .setStrokeStyle(2, 0x202440, 1);
+        this.recordRankText = this.scene.add.text(364, 380, '', {
+            fontFamily: 'Arial, sans-serif', fontSize: '13px', fontStyle: 'bold', color: '#202440',
+        }).setOrigin(0.5, 0.5);
+        this.add(this.recordLabel);
+        this.add(this.recordTime);
+        this.add(this.recordRank);
+        this.add(this.recordRankText);
+        // Rank badge is a container-like pair; keep visibility in sync.
+        this.recordRank.setVisible(false);
+        this.recordRankText.setVisible(false);
+
+        this.selector = this.add(this.scene.add.container(0, 0).setDepth(30));
+        // Origin (0,0) so (x+8, y+4) is the sprite's top-left corner,
+        // fully inside the button's reserved cursor area.
+        this.selector.add(this.scene.add.image(0, 0, 'guy_stand').setOrigin(0, 0));
         this.makeKbListeners();
         this.moveclvl();
+        // The record panel is built after the buttons; re-run so the
+        // initial selection paints its record correctly.
+        this.updateRecordPanel();
     }
 
     createLevelButton(x, y, clvl, text, locked) {
         const container = this.add(this.scene.add.container(x, y));
-        const bg = this.scene.add.rectangle(0, 0, 104, 23, 0xffffff, locked ? 0.22 : 0.75)
-            .setStrokeStyle(1, 0x222222, locked ? 0.25 : 0.8)
-            .setInteractive({ useHandCursor: !locked });
-        const label = this.scene.add.text(-42, -9, text, this.main.getTextFormat(12));
+        const bg = this.scene.add.graphics();
+        // Centered in the reserved label area (38..134, 4..28): center
+        // (86, 16). Shrink long labels (e.g. "Level 11 (boss)") so they
+        // stay inside that area and clear the cursor zone.
+        const label = this.scene.add.text(86, 16, text, {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: '#202440',
+        }).setOrigin(0.5, 0.5);
+        if (label.width > 96) {
+            label.setFontSize(13);
+        }
+        if (label.width > 96) {
+            label.setFontSize(12);
+        }
         container.add([bg, label]);
         container.clvl = clvl;
         container.x = x;
         container.y = y;
+        container.locked = locked;
+        container.drawState = (selected) => {
+            bg.clear();
+            if (locked) {
+                bg.fillStyle(0xdde1ee, 1);
+                bg.fillRoundedRect(0, 0, 172, 32, 8);
+                bg.lineStyle(2, 0x4b536d, 1);
+                bg.strokeRoundedRect(1, 1, 170, 30, 7);
+                label.setColor('#4b536d');
+                // Padlock in the reserved (140,6,20,20) area.
+                bg.fillStyle(0x4b536d, 1);
+                bg.fillRoundedRect(144, 14, 12, 9, 2);
+                bg.lineStyle(2, 0x4b536d, 1);
+                bg.strokeRoundedRect(146, 8, 8, 7, 4);
+            } else if (selected) {
+                bg.fillStyle(0x202440, 1);
+                bg.fillRoundedRect(0, 0, 172, 32, 8);
+                bg.lineStyle(2, 0xffe339, 1);
+                bg.strokeRoundedRect(1, 1, 170, 30, 7);
+                label.setColor('#ffe339');
+            } else {
+                bg.fillStyle(0xffffff, 1);
+                bg.fillRoundedRect(0, 0, 172, 32, 8);
+                bg.lineStyle(2, 0x202440, 1);
+                bg.strokeRoundedRect(1, 1, 170, 30, 7);
+                label.setColor('#202440');
+            }
+        };
+        container.drawState(false);
         this.buttonarray.push(container);
         if (!locked) {
+            bg.setInteractive(
+                new Phaser.Geom.Rectangle(0, 0, 172, 32),
+                Phaser.Geom.Rectangle.Contains,
+            );
+            bg.input.useHandCursor = true;
             bg.on('pointerover', () => {
                 this.clvl = clvl;
                 this.moveclvl();
