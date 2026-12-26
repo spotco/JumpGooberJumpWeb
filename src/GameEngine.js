@@ -151,30 +151,207 @@ export default class GameEngine {
         });
     }
 
-    // Cohesive paper/brass tint on the exact Flash HUD layout in 3D Diorama mode,
-    // restoring untouched Flash yellow buttons whenever swapped back to 2D Classic.
+    // Dedicated 3D-mode Paper & Brass HUD textures (Codex Spec 3.11) matching exact
+    // Flash button dimensions & hitboxes, restoring unmodified yellow Flash HUD in 2D!
+    _ensure3dHudTextures() {
+        const tm = this.scene && this.scene.textures;
+        if (!tm || tm.exists('hud3d_menu')) {
+            return;
+        }
+        const getDims = (key, defW, defH) => {
+            if (tm.exists(key)) {
+                const src = tm.get(key).getSourceImage();
+                if (src && src.width && src.height) return { w: src.width, h: src.height };
+            }
+            return { w: defW, h: defH };
+        };
+        const makePaperCard = (outKey, srcKey, defW, defH, drawContent) => {
+            const { w, h } = getDims(srcKey, defW, defH);
+            const ct = tm.createCanvas(outKey, w, h);
+            const ctx = ct.getContext();
+            ctx.clearRect(0, 0, w, h);
+
+            // Chamfered cream cardstock (#F3E9D9 -> #DED0BF) with 1px plum ink edge & brass pin accent
+            const ch = Math.min(3, Math.floor(h * 0.2));
+            const x0 = 0.5, y0 = 0.5, bw = w - 2, bh = h - 2;
+            ctx.save();
+            ctx.shadowColor = 'rgba(73, 54, 78, 0.35)';
+            ctx.shadowBlur = 1.5;
+            ctx.shadowOffsetX = 0.8;
+            ctx.shadowOffsetY = 1.0;
+
+            ctx.beginPath();
+            ctx.moveTo(x0 + ch, y0);
+            ctx.lineTo(x0 + bw - ch, y0);
+            ctx.lineTo(x0 + bw, y0 + ch);
+            ctx.lineTo(x0 + bw, y0 + bh - ch);
+            ctx.lineTo(x0 + bw - ch, y0 + bh);
+            ctx.lineTo(x0 + ch, y0 + bh);
+            ctx.lineTo(x0, y0 + bh - ch);
+            ctx.lineTo(x0, y0 + ch);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, y0, 0, y0 + bh);
+            grad.addColorStop(0, '#F6EEE0');
+            grad.addColorStop(0.75, '#EDE1CF');
+            grad.addColorStop(1, '#DED0BF');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.restore();
+
+            // Top paper fold highlight + crisp 1px plum ink outline
+            ctx.fillStyle = 'rgba(255, 252, 245, 0.65)';
+            ctx.fillRect(x0 + ch, y0 + 1, Math.max(0, bw - ch * 2), 1.2);
+            ctx.strokeStyle = '#53415A';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x0 + ch, y0);
+            ctx.lineTo(x0 + bw - ch, y0);
+            ctx.lineTo(x0 + bw, y0 + ch);
+            ctx.lineTo(x0 + bw, y0 + bh - ch);
+            ctx.lineTo(x0 + bw - ch, y0 + bh);
+            ctx.lineTo(x0 + ch, y0 + bh);
+            ctx.lineTo(x0, y0 + bh - ch);
+            ctx.lineTo(x0, y0 + ch);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Subtle brass corner tack
+            ctx.fillStyle = '#BC925B';
+            ctx.fillRect(x0 + bw - 3.5, y0 + 2, 1.8, 1.8);
+
+            if (drawContent) {
+                drawContent(ctx, w, h);
+            }
+            ct.refresh();
+        };
+
+        const drawLabel = (ctx, w, h, label) => {
+            ctx.fillStyle = '#332638';
+            ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, w * 0.5 - 0.5, h * 0.5 + 0.5);
+        };
+
+        makePaperCard('hud3d_leveldisplay', 'btn_leveldisplay', 120, 20, null);
+        makePaperCard('hud3d_menu', 'btn_menu', 45, 20, (ctx, w, h) => drawLabel(ctx, w, h, 'MENU'));
+        makePaperCard('hud3d_skip', 'btn_skip', 45, 20, (ctx, w, h) => drawLabel(ctx, w, h, 'SKIP'));
+        makePaperCard('hud3d_back', 'btn_back', 45, 20, (ctx, w, h) => drawLabel(ctx, w, h, 'BACK'));
+
+        // Cut-paper plum pause bars
+        makePaperCard('hud3d_pause', 'btn_pause', 45, 20, (ctx, w, h) => {
+            const cx = w * 0.5 - 0.5;
+            const cy = h * 0.5;
+            ctx.fillStyle = '#332638';
+            ctx.fillRect(cx - 5, cy - 4.5, 3.2, 9);
+            ctx.fillRect(cx + 1.8, cy - 4.5, 3.2, 9);
+            ctx.fillStyle = '#BC925B';
+            ctx.fillRect(cx - 5, cy - 4.5, 3.2, 1.2);
+            ctx.fillRect(cx + 1.8, cy - 4.5, 3.2, 1.2);
+        });
+
+        // Cut-paper plum play/resume triangle
+        makePaperCard('hud3d_unpause', 'btn_unpause', 45, 20, (ctx, w, h) => {
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+            ctx.fillStyle = '#332638';
+            ctx.beginPath();
+            ctx.moveTo(cx - 4, cy - 4.5);
+            ctx.lineTo(cx + 5, cy);
+            ctx.lineTo(cx - 4, cy + 4.5);
+            ctx.closePath();
+            ctx.fill();
+        });
+
+        // Plum speaker silhouette with warm brass sound arcs
+        const drawSpeaker = (ctx, w, h, muted) => {
+            const cx = w * 0.5 - 3;
+            const cy = h * 0.5;
+            ctx.fillStyle = '#332638';
+            ctx.fillRect(cx - 5, cy - 2.2, 3, 4.4);
+            ctx.beginPath();
+            ctx.moveTo(cx - 2, cy - 2.2);
+            ctx.lineTo(cx + 2.5, cy - 5);
+            ctx.lineTo(cx + 2.5, cy + 5);
+            ctx.lineTo(cx - 2, cy + 2.2);
+            ctx.closePath();
+            ctx.fill();
+
+            if (muted) {
+                ctx.strokeStyle = '#A8323B';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(cx + 5, cy - 3.2);
+                ctx.lineTo(cx + 10.5, cy + 3.2);
+                ctx.moveTo(cx + 10.5, cy - 3.2);
+                ctx.lineTo(cx + 5, cy + 3.2);
+                ctx.stroke();
+            } else {
+                ctx.strokeStyle = '#BC925B';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(cx + 3, cy, 3.6, -0.75, 0.75);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx + 3, cy, 6.2, -0.75, 0.75);
+                ctx.stroke();
+            }
+        };
+        makePaperCard('hud3d_soundon', 'btn_soundon', 45, 20, (ctx, w, h) => drawSpeaker(ctx, w, h, false));
+        makePaperCard('hud3d_soundoff', 'btn_soundoff', 45, 20, (ctx, w, h) => drawSpeaker(ctx, w, h, true));
+    }
+
+    _is3dHudActive() {
+        return Boolean(this.gameplayRenderer && this.gameplayRenderer.getMode() === '3d');
+    }
+
     _applyHudTheme(mode) {
         const is3d = mode === '3d';
-        const tint = is3d ? 0xf5ead2 : 0xffffff;
-        for (const btn of [this.leveldisplayimg, this.menubutton, this.pausebutton, this.mutebutton, this.skipbutton]) {
-            if (btn && typeof btn.setTint === 'function') {
-                if (is3d) {
-                    btn.setTint(tint);
-                    btn.setAlpha(0.94);
-                } else {
-                    btn.clearTint();
-                    btn.setAlpha(1);
-                }
-            }
+        if (is3d) {
+            this._ensure3dHudTextures();
+        }
+        const swapBtn = (btn, key2d, key3d) => {
+            if (!btn || typeof btn.setTexture !== 'function') return;
+            const targetKey = is3d && this.scene.textures.exists(key3d) ? key3d : key2d;
+            btn.setTexture(targetKey);
+            btn.clearTint();
+            btn.setAlpha(1);
+        };
+
+        swapBtn(this.leveldisplayimg, 'btn_leveldisplay', 'hud3d_leveldisplay');
+        swapBtn(this.menubutton, 'btn_menu', 'hud3d_menu');
+        swapBtn(this.pausebutton, this.ispaused ? 'btn_unpause' : 'btn_pause', this.ispaused ? 'hud3d_unpause' : 'hud3d_pause');
+        const muted = Boolean(window.jumpDieCreateMain && window.jumpDieCreateMain.mute);
+        swapBtn(this.mutebutton, muted ? 'btn_soundoff' : 'btn_soundon', muted ? 'hud3d_soundoff' : 'hud3d_soundon');
+        if (this.skipbutton) {
+            swapBtn(
+                this.skipbutton,
+                this.usebackbutton ? 'btn_back' : 'btn_skip',
+                this.usebackbutton ? 'hud3d_back' : 'hud3d_skip'
+            );
+        }
+
+        if (this.leveldisplay) {
+            this.leveldisplay.setColor(is3d ? '#332638' : '#000000');
+        }
+        if (this.toprightBg) {
+            this.toprightBg.setVisible(is3d);
         }
         if (this.toprighttext) {
             if (is3d) {
-                this.toprighttext.setColor('#241d2e');
-                this.toprighttext.setShadow(0, 1, 'rgba(255,250,240,0.85)', 2, false, true);
+                this.toprighttext.setColor('#332638');
+                this.toprighttext.setShadow(0, 1, 'rgba(243,233,217,0.85)', 1, false, true);
             } else {
                 this.toprighttext.setColor('#000000');
                 this.toprighttext.setShadow(0, 0, 'rgba(0,0,0,0)', 0, false, false);
             }
+        }
+        if (this.pausedcoverbg) {
+            this.pausedcoverbg.setFillStyle(is3d ? 0x2c1f35 : 0x000000, is3d ? 0.56 : 0.5);
+        }
+        if (this.pausedcovertext) {
+            this.pausedcovertext.setColor(is3d ? '#F3E9D9' : '#ffffff');
         }
     }
 
@@ -356,8 +533,14 @@ export default class GameEngine {
         this.pausedcover.add([this.pausedcoverbg, this.pausedcovertext]);
         this.pausedcover.setVisible(false);
 
+        // Restrained translucent paper backing for top-right timer in 3D mode only!
+        this.toprightBg = this.scene.add.rectangle(386, 1, 113, 30, 0xf3e9d9, 0.72)
+            .setOrigin(0, 0)
+            .setStrokeStyle(1, 0x53415a, 0.45)
+            .setVisible(false);
+
         // Top-right TIME / DEATHS text: mirrors SubmitMenu.maketextdisplay(380,0,...,12,120,60)
-        // right-aligned with no background box.
+        // right-aligned with no background box in Classic mode.
         this.toprighttext = this.scene.add.text(380, 0, 'TIME: 0:00:000\nDEATHS:0', {
             fontFamily: 'Game, Bienvenu, Arial, sans-serif',
             fontSize: '12px',
@@ -405,6 +588,7 @@ export default class GameEngine {
 
         this.uiContainer.add([
             this.pausedcover,
+            this.toprightBg,
             this.toprighttext,
             this.leveldisplayimg,
             this.leveldisplay,
@@ -461,6 +645,13 @@ export default class GameEngine {
         for (const b of this.boostlist) {
             if (b && !b.memRemoved) g.strokeRect(b.x, b.y, b.w, b.h);
         }
+        // BoostFruits (warm amber AABB matching BoostFruit.js overlapsGuy!)
+        g.lineStyle(1.5, 0xffae2b, 0.95);
+        for (const bf of this.boostfruits) {
+            if (bf && !bf.memRemoved && bf.activated !== false && bf.ready) {
+                g.strokeRect(bf.x - 12, bf.y - 14, 24, 28);
+            }
+        }
         // Hazards / Deathwalls (bright red)
         g.lineStyle(1.5, 0xff3b3b, 0.95);
         for (const d of this.deathwall) {
@@ -485,7 +676,8 @@ export default class GameEngine {
                     g.strokeRect(d.x + cx, d.y + cy, 28, 520);
                 }
             } else if (t === 'bullet') {
-                g.strokeCircle(d.x, d.y, 6);
+                // Exact Bullet.overlapsInnerHitbox centered 14x14 rectangle!
+                g.strokeRect(d.x - 7, d.y - 7, 14, 14);
             } else {
                 const rx = d.noedge ? d.x : d.x - 11;
                 const ry = d.noedge ? d.y : d.y - 9;
@@ -846,7 +1038,12 @@ export default class GameEngine {
 
     getMuteButtonTexture() {
         const main = window.jumpDieCreateMain;
-        return main && main.mute ? 'btn_soundoff' : 'btn_soundon';
+        const muted = Boolean(main && main.mute);
+        if (this._is3dHudActive()) {
+            this._ensure3dHudTextures();
+            return muted ? 'hud3d_soundoff' : 'hud3d_soundon';
+        }
+        return muted ? 'btn_soundoff' : 'btn_soundon';
     }
 
     handleMenuButton() {
@@ -883,7 +1080,12 @@ export default class GameEngine {
 
         this.ispaused = nextState;
         this.pausedcover.setVisible(this.ispaused);
-        this.pausebutton.setTexture(this.ispaused ? 'btn_unpause' : 'btn_pause');
+        if (this._is3dHudActive()) {
+            this._ensure3dHudTextures();
+            this.pausebutton.setTexture(this.ispaused ? 'hud3d_unpause' : 'hud3d_pause');
+        } else {
+            this.pausebutton.setTexture(this.ispaused ? 'btn_unpause' : 'btn_pause');
+        }
         if (window.jumpDieCreateMain) {
             window.jumpDieCreateMain.playsfx(this.ispaused ? 'pause' : 'unpause');
         }

@@ -48,7 +48,6 @@ export default class Goal extends BaseBlock {
             return false;
         }
 
-        this.noEdge = Boolean(noEdge);
         this.animationcounter = 0;
         this.animationphase = this.animationphase === 0 ? 1 : 0;
         this.mainfillcontainer.setTexture(this.animationphase === 0 ? 'goal_green_1' : 'goal_green_2');
