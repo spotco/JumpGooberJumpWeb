@@ -19,6 +19,9 @@ import FlowerBoss from './blocks/FlowerBoss.js';
 import CloudBoss from './blocks/CloudBoss.js';
 import RocketBoss from './blocks/RocketBoss.js';
 import Guy from './core/Guy.js';
+import RenderModeManager from './RenderModeManager.js';
+import GameplayRenderer from './render/GameplayRenderer.js';
+import GameplayThreeSurface from './three/GameplayThreeSurface.js';
 
 export default class GameEngine {
     // Fixed logic tick mirroring the original's Timer(30) = 33.3ms.
@@ -84,6 +87,15 @@ export default class GameEngine {
         this.pendingLevelAdvanceHitGoal = false;
         this.debugScrollSpeed = 0;
         this.justWallJumped = false;
+        this.simEvents = [];
+        this.superJumpActive = false;
+        this.superJumpDir = 0;
+        this._pendingWallJumpCheck = 0;
+        this._pendingWallJumpSide = 0;
+        this.showHitboxOverlay = false;
+        this.debugHitboxGraphics = null;
+        this.gameplayRenderer = null;
+        this._unsubscribeRenderMode = null;
         this.testguy = null;
         this.storekey = [];
         this.jumpUnpressed = true;
@@ -119,7 +131,51 @@ export default class GameEngine {
         this.loadfromXML(this.clvlxml);
         this.createPlayer();
         this.makeui();
+        this.initGameplayRenderer();
         this.registerInputListeners();
+    }
+
+    initGameplayRenderer() {
+        this.gameplayRenderer = new GameplayRenderer(
+            this.scene,
+            GameplayThreeSurface.getShared(this.scene)
+        );
+        const mode = RenderModeManager.applySceneMode('GameScene');
+        this.gameplayRenderer.setMode(mode, this);
+        this._applyHudTheme(mode);
+        this._unsubscribeRenderMode = RenderModeManager.subscribe((nextMode) => {
+            if (!this.cleared && this.gameplayRenderer) {
+                this.gameplayRenderer.setMode(nextMode, this);
+                this._applyHudTheme(nextMode);
+            }
+        });
+    }
+
+    // Cohesive paper/brass tint on the exact Flash HUD layout in 3D Diorama mode,
+    // restoring untouched Flash yellow buttons whenever swapped back to 2D Classic.
+    _applyHudTheme(mode) {
+        const is3d = mode === '3d';
+        const tint = is3d ? 0xf5ead2 : 0xffffff;
+        for (const btn of [this.leveldisplayimg, this.menubutton, this.pausebutton, this.mutebutton, this.skipbutton]) {
+            if (btn && typeof btn.setTint === 'function') {
+                if (is3d) {
+                    btn.setTint(tint);
+                    btn.setAlpha(0.94);
+                } else {
+                    btn.clearTint();
+                    btn.setAlpha(1);
+                }
+            }
+        }
+        if (this.toprighttext) {
+            if (is3d) {
+                this.toprighttext.setColor('#241d2e');
+                this.toprighttext.setShadow(0, 1, 'rgba(255,250,240,0.85)', 2, false, true);
+            } else {
+                this.toprighttext.setColor('#000000');
+                this.toprighttext.setShadow(0, 0, 'rgba(0,0,0,0)', 0, false, false);
+            }
+        }
     }
 
     // Background selection mirroring GameEngine.as: useBg == N or the
@@ -359,8 +415,98 @@ export default class GameEngine {
         if (this.skipbutton) {
             this.uiContainer.add(this.skipbutton);
         }
+        this.debugHitboxGraphics = this.scene.add.graphics();
+        this.debugHitboxGraphics.setVisible(false);
+        this.uiContainer.add(this.debugHitboxGraphics);
         this.uiContainer.setDepth(1000);
         this.updateUiText();
+    }
+
+    toggleHitboxOverlay() {
+        this.showHitboxOverlay = !this.showHitboxOverlay;
+        if (this.debugHitboxGraphics) {
+            this.debugHitboxGraphics.setVisible(this.showHitboxOverlay);
+            if (!this.showHitboxOverlay) {
+                this.debugHitboxGraphics.clear();
+            }
+        }
+        return this.showHitboxOverlay;
+    }
+
+    drawHitboxOverlay() {
+        if (!this.debugHitboxGraphics) {
+            return;
+        }
+        if (!this.showHitboxOverlay) {
+            this.debugHitboxGraphics.clear();
+            return;
+        }
+        const g = this.debugHitboxGraphics;
+        g.clear();
+        // Walls (cyan-blue)
+        g.lineStyle(1.5, 0x38c6ff, 0.9);
+        for (const w of this.walls) {
+            if (w && !w.memRemoved) g.strokeRect(w.x, w.y, w.w, w.h);
+        }
+        // Goals (bright lime)
+        g.lineStyle(2, 0x4dff4d, 0.95);
+        for (const goal of this.goals) {
+            if (goal && !goal.memRemoved) {
+                const r = typeof goal.getCollisionRect === 'function' ? goal.getCollisionRect() : { x: goal.x, y: goal.y, width: goal.w, height: goal.h };
+                g.strokeRect(r.x, r.y, r.width, r.height);
+            }
+        }
+        // Boosts (gold)
+        g.lineStyle(1.5, 0xffd23f, 0.95);
+        for (const b of this.boostlist) {
+            if (b && !b.memRemoved) g.strokeRect(b.x, b.y, b.w, b.h);
+        }
+        // Hazards / Deathwalls (bright red)
+        g.lineStyle(1.5, 0xff3b3b, 0.95);
+        for (const d of this.deathwall) {
+            if (!d || d.memRemoved) continue;
+            const t = typeof d.type === 'function' ? d.type() : 'deathwall';
+            if (t === 'trackblade') {
+                g.strokeCircle(d.x, d.y, 22);
+            } else if (t === 'rocket') {
+                g.strokeCircle(d.x, d.y, d.hitRadius || 12.5);
+            } else if (t === 'rocketlauncher' || t === 'laserlauncher') {
+                g.strokeRect(d.x - 30, d.y - 30, 60, 60);
+            } else if (t === 'flowerboss') {
+                g.strokeRect(d.x, d.y, 500, 300);
+                g.strokeRect(d.x + 232, d.y - 40, 32, 40);
+                g.strokeRect(d.x + 218, d.y - 80, 60, 60);
+            } else if (t === 'rocketboss') {
+                g.strokeCircle(d.x + d.hitboxX, d.y + d.hitboxY, 55);
+            } else if (t === 'cloudboss') {
+                if (d.thunderbody && d.thunderbody.visible && d.thunderbody.alpha > 0.3) {
+                    const cx = d.cloudcontainer ? d.cloudcontainer.x : 0;
+                    const cy = d.cloudcontainer ? d.cloudcontainer.y : 0;
+                    g.strokeRect(d.x + cx, d.y + cy, 28, 520);
+                }
+            } else if (t === 'bullet') {
+                g.strokeCircle(d.x, d.y, 6);
+            } else {
+                const rx = d.noedge ? d.x : d.x - 11;
+                const ry = d.noedge ? d.y : d.y - 9;
+                const rw = d.noedge ? d.w : d.w + 19;
+                const rh = d.noedge ? d.h : d.h + 19;
+                g.strokeRect(rx, ry, rw, rh);
+            }
+        }
+        // Player hitboxes (outer lime, inner cyan)
+        if (this.testguy && !this.testguy.exploded) {
+            const hb = this.testguy.hitbox;
+            const ihb = this.testguy.innerhitbox;
+            if (hb) {
+                g.lineStyle(2, 0x00ff66, 1);
+                g.strokeRect(hb.x, hb.y, hb.width, hb.height);
+            }
+            if (ihb) {
+                g.lineStyle(1, 0x00ffff, 0.9);
+                g.strokeRect(ihb.x, ihb.y, ihb.width, ihb.height);
+            }
+        }
     }
 
     update(_time, delta) {
@@ -379,6 +525,10 @@ export default class GameEngine {
 
         if (this.ispaused) {
             this.updateUiText();
+            this.drawHitboxOverlay();
+            if (this.gameplayRenderer) {
+                this.gameplayRenderer.render(this, _time, 0);
+            }
             this.moveUiToFront();
             return;
         }
@@ -388,6 +538,9 @@ export default class GameEngine {
 
         if (this.e2eManualStep) {
             // E2E harness (test/e2e/) drives tick() manually.
+            if (this.gameplayRenderer) {
+                this.gameplayRenderer.render(this, _time, frameDelta);
+            }
             return;
         }
 
@@ -404,6 +557,10 @@ export default class GameEngine {
         }
         if (steps === 5) {
             this.tickAccumulator = 0;
+        }
+        this.drawHitboxOverlay();
+        if (this.gameplayRenderer) {
+            this.gameplayRenderer.render(this, _time, frameDelta);
         }
         this.moveUiToFront();
     }
@@ -452,6 +609,7 @@ export default class GameEngine {
         if (this.testguy && this.testguy.activated !== false && typeof this.testguy.update === 'function') {
             const playerHandled = this.testguy.update(this.walls, this.justWallJumped);
             this.justWallJumped = false;
+            this._updateSuperJumpTelemetry();
             if (playerHandled === true || this.pendingReload || this.pendingLevelAdvance) {
                 if (this.pendingReload) {
                     this.reload();
@@ -879,6 +1037,11 @@ export default class GameEngine {
         this._recordInput(event.code, 'down');
 
         switch (event.code) {
+        case 'F8':
+            if (!event.repeat) {
+                this.toggleHitboxOverlay();
+            }
+            return;
         case 'F9':
             if (!event.repeat) {
                 if (this.inputRecording) {
@@ -1042,11 +1205,63 @@ export default class GameEngine {
                     this.testguy.canJump = false;
                 }
                 if (this.testguy.isslide) { // if sliding side of wall, add additional vx
+                    const slideWallSide = this.testguy.vx >= 0 ? 1 : -1;
                     this.testguy.vx = 10;
                     // if wall is to the right, bounce off and this is to reduce friction-loss for next cycle
                     this.justWallJumped = true;
+                    // Read-only cosmetic telemetry for Wall-Slide Super-Jump VFX
+                    this._pendingWallJumpCheck = 2;
+                    this._pendingWallJumpSide = slideWallSide;
+                    this.simEvents.push({
+                        type: 'wall_jump',
+                        x: this.testguy.x + 13,
+                        y: this.testguy.y + 12,
+                        dir: -slideWallSide,
+                    });
+                } else {
+                    this.simEvents.push({
+                        type: 'jump',
+                        x: this.testguy.x + 13,
+                        y: this.testguy.y + 24,
+                    });
                 }
                 this.playjumpsound();
+            }
+        }
+    }
+
+    // Purely read-only observer of faithful Flash Wall-Slide Super-Jump state.
+    // Never modifies physics or inputs; drives unmistakable paper-starburst &
+    // scalloped streamer animation when the player lets go during a wall-slide jump.
+    _updateSuperJumpTelemetry() {
+        const guy = this.testguy;
+        if (!guy || guy.exploded) {
+            this.superJumpActive = false;
+            this._pendingWallJumpCheck = 0;
+            return;
+        }
+        if (this._pendingWallJumpCheck > 0) {
+            this._pendingWallJumpCheck--;
+            if (Math.abs(guy.vx) > 5.8 && !guy.isslide) {
+                this._pendingWallJumpCheck = 0;
+                this.superJumpActive = true;
+                this.superJumpDir = Math.sign(guy.vx);
+                const wallX = this.superJumpDir > 0 ? guy.x : guy.x + 26;
+                this.simEvents.push({
+                    type: 'super_jump_start',
+                    x: guy.x + 13,
+                    y: guy.y + 12,
+                    wallX,
+                    dir: this.superJumpDir,
+                });
+            }
+        } else if (this.superJumpActive) {
+            // Note: Guy.updateFaithful() leaves canJump=true after wall bounce, so
+            // only end super-jump on real floor landing (vy===0 && hashitwall) or brake!
+            const landedOnFloor = guy.vy === 0 && guy.hashitwall && !guy.isslide;
+            if (landedOnFloor || guy.isslide || Math.abs(guy.vx) <= 5.5) {
+                this.superJumpActive = false;
+                this.simEvents.push({ type: 'super_jump_end' });
             }
         }
     }
@@ -1224,6 +1439,16 @@ export default class GameEngine {
         }
 
         this.cleared = true;
+
+        if (this._unsubscribeRenderMode) {
+            this._unsubscribeRenderMode();
+            this._unsubscribeRenderMode = null;
+        }
+        if (this.gameplayRenderer) {
+            this.gameplayRenderer.shutdown(this);
+            this.gameplayRenderer = null;
+        }
+        this.debugHitboxGraphics = null;
 
         for (const blockArray of this.blocksarrays) {
             for (const block of blockArray) {

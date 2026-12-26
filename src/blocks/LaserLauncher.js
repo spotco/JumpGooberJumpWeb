@@ -20,6 +20,7 @@ export default class LaserLauncher extends RocketLauncher {
 
         this.particletrail = [];
         this.rotspd = Number(dir) || 0;
+        this.laserDist = 0;
     }
 
     pointInRect(px, py, rx, ry, rw, rh) {
@@ -89,6 +90,7 @@ export default class LaserLauncher extends RocketLauncher {
 
         this.laserSight.clear();
         const dist = Math.sqrt(Math.pow(cx - this.x, 2) + Math.pow(cy - this.y, 2));
+        this.laserDist = dist;
         if (dist > 45) {
             this.laserSight.lineStyle(4, 0xff0000, 1);
             this.laserSight.beginPath();

@@ -7,6 +7,7 @@ export default class Goal extends BaseBlock {
     constructor(scene, parentContainer, x, y, w, h, noEdge = false) {
         super(scene, parentContainer, x, y, w, h);
 
+        this.noEdge = Boolean(noEdge);
         this.animationcounter = 0;
         this.animationphase = 0;
         this.mainfillcontainer = scene.add.tileSprite(0, 0, this.w, this.h, 'goal_green_1')
@@ -47,10 +48,18 @@ export default class Goal extends BaseBlock {
             return false;
         }
 
+        this.noEdge = Boolean(noEdge);
         this.animationcounter = 0;
         this.animationphase = this.animationphase === 0 ? 1 : 0;
         this.mainfillcontainer.setTexture(this.animationphase === 0 ? 'goal_green_1' : 'goal_green_2');
         return false;
+    }
+
+    getCollisionRect() {
+        if (!this.noEdge) {
+            return new Phaser.Geom.Rectangle(this.x - 16, this.y - 16, this.w + 33, this.h + 30);
+        }
+        return new Phaser.Geom.Rectangle(this.x, this.y, this.w, this.h);
     }
 
     type() {

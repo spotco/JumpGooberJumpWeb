@@ -73,6 +73,10 @@ export default class Boost extends BaseBlock {
         return false;
     }
 
+    getCollisionRect() {
+        return new Phaser.Geom.Rectangle(this.x, this.y, this.w, this.h);
+    }
+
     type() {
         return 'boost';
     }
