@@ -104,7 +104,14 @@ export default class DioramaEnvironments {
 
         const nearPlane = this._makeDepthPlane(-62, 560, 752, `bg_w${w}_near`, true, 1.0);
         this.nearRoot.add(nearPlane);
-        this.parallaxPlanes.push({ mesh: nearPlane, baseY: -260, factor: 0.155, maxShift: 88 });
+        // Anchor near meadow floor (pink wool felt hills) so it smoothly scrolls downward out of frame as you climb!
+        this.parallaxPlanes.push({
+            mesh: nearPlane,
+            baseY: -260,
+            factor: w === 1 ? 0.55 : 0.155,
+            maxShift: w === 1 ? 620 : 88,
+            useFullParallax: w === 1,
+        });
     }
 
     _buildLiveAccents() {
@@ -162,8 +169,9 @@ export default class DioramaEnvironments {
     update(currentY, dtSec, timeSec) {
         const scroll = currentY || 0;
         for (const p of this.parallaxPlanes) {
-            // Bounded vertical shift strictly within overscan margin (zero top/bottom seams!)
-            const shift = Math.max(-p.maxShift, Math.min(p.maxShift, scroll * p.factor * 0.28));
+            // Bounded vertical shift strictly within overscan margin (near meadow scrolls freely down offscreen as player climbs!)
+            const rawShift = p.useFullParallax ? scroll * p.factor : scroll * p.factor * 0.28;
+            const shift = Math.max(-p.maxShift, Math.min(p.maxShift, rawShift));
             p.mesh.position.y = p.baseY - shift;
         }
         for (const item of this.animatedItems) {

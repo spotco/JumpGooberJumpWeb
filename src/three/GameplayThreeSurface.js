@@ -297,12 +297,12 @@ export default class GameplayThreeSurface {
             toneMapped: false,
         });
 
-        // Codex Spec 3.4: 3 coordinated unlit World 1 stone-paper materials (ZERO emissive crutch!)
+        // Photographic macro-lit layered slate-blue cardstock platform materials
         const makeStoneMat = (fallbackHex) => new THREE.MeshStandardMaterial({
             color: fallbackHex,
-            roughness: 0.84,
+            roughness: 0.90,
             metalness: 0.0,
-            normalScale: new THREE.Vector2(0.72, 0.72),
+            normalScale: new THREE.Vector2(0.32, 0.32),
             emissive: 0x000000,
         });
         this.stoneW1Mats = {
@@ -310,6 +310,19 @@ export default class GameplayThreeSurface {
             vert: makeStoneMat(0x5a728c),
             mass: makeStoneMat(0x607891),
         };
+        // Tactile slate-blue outer cardstock framing border + subtle tile join shadow groove
+        this.wallFrameMat = new THREE.MeshStandardMaterial({
+            color: 0x6f87a0,
+            bumpMap: this.textures.paperBump,
+            bumpScale: 0.18,
+            roughness: 0.88,
+            metalness: 0.0,
+        });
+        this.wallSeamMat = new THREE.MeshStandardMaterial({
+            color: 0x2b3c50,
+            roughness: 0.95,
+            metalness: 0.0,
+        });
         this.stoneOtherMats = {
             2: makeStoneMat(0x6a7896),
             3: makeStoneMat(0x555d73),
@@ -451,12 +464,15 @@ export default class GameplayThreeSurface {
             const nrm = this.assets.getTex(`stone_w1_${variant}_normal`);
             if (alb) {
                 const m = this.stoneW1Mats[variant];
-                // Calibrated matte slate reflectance -> Gate B Y' 95-120 (floating) & 80-105 (tall wall)!
-                m.color.setHex(0xd4dae2);
+                // Preserve photographic layered cardstock micro-relief without crushing dark crevices!
+                m.color.setHex(0xb8c0cc);
                 m.map = alb;
+                m.emissive.setHex(0xffffff);
+                m.emissiveMap = alb;
+                m.emissiveIntensity = 0.26;
                 if (nrm) {
                     m.normalMap = nrm;
-                    m.normalScale = new THREE.Vector2(0.72, 0.72);
+                    m.normalScale = new THREE.Vector2(0.32, 0.32);
                 }
                 m.needsUpdate = true;
             }
@@ -594,9 +610,13 @@ export default class GameplayThreeSurface {
                 if (b.y0 < a.y0 - 0.5 && b.y1 >= a.y0 - 1.5 && b.x1 > a.x0 + 0.5 && b.x0 < a.x1 - 0.5) {
                     topBlockers.push([Math.max(a.x0, b.x0) - a.x0, Math.min(a.x1, b.x1) - a.x0]);
                 }
-                // Coplanar overlap detection for deterministic micro-Z offset (fixes W1-10 z-fighting!)
-                if (j < i && b.x1 > a.x0 + 0.5 && b.x0 < a.x1 - 0.5 && b.y1 > a.y0 + 0.5 && b.y0 < a.y1 - 0.5) {
-                    overlapRank++;
+                // Coplanar overlap detection for deterministic micro-Z offset (fixes W1-10 z-fighting
+                // and lets taller rising cliff columns stand cleanly in front of lower overlapping floor slabs!)
+                if (b.x1 > a.x0 + 0.5 && b.x0 < a.x1 - 0.5 && b.y1 > a.y0 + 0.5 && b.y0 < a.y1 - 0.5) {
+                    const bInFront = (b.y0 < a.y0 - 0.5) || (Math.abs(b.y0 - a.y0) <= 0.5 && j < i);
+                    if (bInFront) {
+                        overlapRank++;
+                    }
                 }
             }
             const exposedTopSpans = subtractIntervals(0, a.x1 - a.x0, topBlockers);
@@ -641,23 +661,24 @@ export default class GameplayThreeSurface {
         const group = new THREE.Group();
         const disposables = [];
 
-        // Select coordinated World 1 stone-paper strata variant + scale-invariant UV repeat span!
+        // Select coordinated World 1 photographic layered slate-paper strata variant + scale!
         let stoneMat = this.stoneOtherMats[this.activeWorld] || this.stoneW1Mats.horiz;
         let tileW = 110;
         let tileH = 110;
         if (this.activeWorld === 1) {
-            if (w >= h * 1.25) {
-                stoneMat = this.stoneW1Mats.horiz;
-                tileW = 100;
-                tileH = 85;
-            } else if (h >= w * 1.25) {
+            if (h >= 96 && h >= w * 0.95) {
+                // Tall risers & cliff columns (including right-side 203x229, 198x368, 94x379, left 46x102!)
                 stoneMat = this.stoneW1Mats.vert;
-                tileW = 85;
-                tileH = 150;
+                tileW = 132;
+                tileH = 175;
+            } else if (w >= h * 1.25) {
+                stoneMat = this.stoneW1Mats.horiz;
+                tileW = 115;
+                tileH = 115;
             } else {
                 stoneMat = this.stoneW1Mats.mass;
-                tileW = 145;
-                tileH = 125;
+                tileW = 148;
+                tileH = 148;
             }
         }
 
@@ -672,18 +693,54 @@ export default class GameplayThreeSurface {
         box.receiveShadow = true;
         group.add(box);
 
-        // Soft laminated backing cardstock sheet (replaces flat wireframe outline!)
-        const backGeom = new THREE.BoxGeometry(w + 0.6, h + 0.6, 2.0);
+        // World 1 Handcrafted Cardstock Architectural Framing Casing (gives each platform physical folded-box craft!)
+        if (this.activeWorld === 1 && w >= 24 && h >= 20) {
+            const ft = 2.0;
+            const fd = 1.4;
+            const addTrim = (tw, th, tx, ty) => {
+                const tg = new THREE.BoxGeometry(tw, th, fd);
+                disposables.push(tg);
+                const tm = new THREE.Mesh(tg, this.wallFrameMat);
+                tm.position.set(tx, ty, 0.25 + zOff);
+                tm.castShadow = true;
+                tm.receiveShadow = true;
+                group.add(tm);
+            };
+            // Left, right, and bottom raised slate cardstock casing strips (top covered by lush snipped fringe)
+            addTrim(ft, h, ft * 0.5, -h * 0.5);
+            addTrim(ft, h, w - ft * 0.5, -h * 0.5);
+            addTrim(w, ft, w * 0.5, -h + ft * 0.5);
+
+            // Subtle vertical modular cardstock tile joints ONLY along exposed (unoccluded) wide ground spans!
+            if (w >= 170 && h <= 115) {
+                const segW = 74;
+                for (const [s0, s1] of layout.exposedTopSpans) {
+                    const firstK = Math.ceil((s0 + 18) / segW);
+                    const lastK = Math.floor((s1 - 18) / segW);
+                    for (let k = firstK; k <= lastK; k++) {
+                        const sx = k * segW;
+                        const sg = new THREE.BoxGeometry(1.0, h - 2, 1.2);
+                        disposables.push(sg);
+                        const sm = new THREE.Mesh(sg, this.wallSeamMat);
+                        sm.position.set(sx, -h * 0.5, 0.22 + zOff);
+                        group.add(sm);
+                    }
+                }
+            }
+        }
+
+        // Soft laminated backing cardstock sheet (depth thickness behind the block)
+        const backGeom = new THREE.BoxGeometry(w + 0.8, h + 0.8, 2.2);
         disposables.push(backGeom);
         const backSheet = new THREE.Mesh(backGeom, this.wallBackingMat);
-        backSheet.position.set(w * 0.5, -h * 0.5, -2.2 + zOff);
+        backSheet.position.set(w * 0.5, -h * 0.5, -2.4 + zOff);
         group.add(backSheet);
 
-        // Exposed top cut-paper ridge + Blender-baked grass/fringe/dandelion strip ONLY on uncovered top spans!
+        // Exposed top cut-paper ridge + photographic hand-snipped pale ice-blue fringe & glowing dandelions!
         const stripKey = this.activeWorld === 3 ? 'snow_w3_strip' : (this.activeWorld === 2 ? 'grass_w2_strip' : 'grass_w1_strip');
         const baseTex = this.assets ? this.assets.getTex(stripKey) : null;
-        const stripH = this.activeWorld === 3 ? 28 : 44;
-        const stripTileW = this.activeWorld === 3 ? 115 : 148;
+        const stripH = this.activeWorld === 3 ? 28 : (this.activeWorld === 1 ? 56 : 44);
+        const stripTileW = this.activeWorld === 3 ? 115 : (this.activeWorld === 1 ? 172 : 148);
         const rimMat = this.wallTopRimMats[this.activeWorld] || this.wallTopRimMats[1];
         const stripMats = [];
 
@@ -692,8 +749,8 @@ export default class GameplayThreeSurface {
             if (sw < 6) continue;
             const cx = (s0 + s1) * 0.5;
 
-            // Crisp pale exposed paper top ridge (1.6u thick, exact standable edge!)
-            const rimH = this.activeWorld === 3 ? 3.2 : 1.7;
+            // Crisp pale exposed paper top ridge (exact standable collision edge!)
+            const rimH = this.activeWorld === 3 ? 3.2 : 1.8;
             const rimGeom = new THREE.BoxGeometry(sw + 0.4, rimH, depth + 0.6);
             disposables.push(rimGeom);
             const rimMesh = new THREE.Mesh(rimGeom, rimMat);
@@ -726,9 +783,10 @@ export default class GameplayThreeSurface {
                 uv.needsUpdate = true;
 
                 const stripMesh = new THREE.Mesh(stripGeom, stripMat);
-                // Align substantial folded fringe cleanly overhanging the exact top edge y = 0!
-                const yOffset = this.activeWorld === 3 ? 2 : 5.5;
-                stripMesh.position.set(cx, yOffset, 0.9 + zOff);
+                // Position baseline cleanly on y = 0 so lush snipped fringe overhangs ~18u down
+                // (leaving ~70% of 57u platform slate strata proudly visible!) and glowing shoots rise ~34u!
+                const yOffset = this.activeWorld === 3 ? 2 : (this.activeWorld === 1 ? 8.5 : 5.5);
+                stripMesh.position.set(cx, yOffset, 1.45 + zOff);
                 group.add(stripMesh);
             }
         }
@@ -1422,12 +1480,21 @@ export default class GameplayThreeSurface {
         fairy.position.set(fx, fy, 11);
         group.add(fairy);
 
+        // Physical cast shadow proxy for the ivory folded-paper speech card onto the forest!
+        const shadowMesh = new THREE.Mesh(this._sharedGeoms.unitPlane, this.shadowMaskMat);
+        shadowMesh.scale.set(logW - 14, logH - 26, 1);
+        this.shadowMaskGroup.add(shadowMesh);
+
         this.worldGroup.add(group);
         return {
             mesh: group,
+            shadowMesh,
             update(b, timeSec) {
                 group.position.set(b.x, -b.y, 0);
-                cardMat.opacity = b.textcontainer ? b.textcontainer.alpha : 1;
+                const cardAlpha = b.textcontainer ? b.textcontainer.alpha : 1;
+                cardMat.opacity = cardAlpha;
+                shadowMesh.visible = cardAlpha > 0.25;
+                shadowMesh.position.set(b.x + 78, -(b.y + 30), 0);
                 fairy.position.y = fy + Math.sin(timeSec * 3.8 + b.x) * 2.1;
             },
             dispose() {
