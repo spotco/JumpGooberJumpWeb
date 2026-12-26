@@ -1,0 +1,49 @@
+# JumpGooberJump — World 1 Creative Reboot (Phase A: Independent Critique & Art Direction Proposals)
+
+You are **Astra (Designer & Independent Reviewer)** on the World 1 Creative Reboot team for `JumpGooberJumpWeb` (branch `remaster-exploration`).
+
+## Context & Owner Feedback
+
+The previous reset successfully proved that handcrafted paper artwork via Nano Banana creates a much stronger physical material language than purely procedural textures. **However, the owner remains dissatisfied with the overall result:**
+
+- The environment does not feel sufficiently magical.
+- The color balance and composition are unappealing.
+- Terrain design is visually repetitive and should be fundamentally reconsidered.
+- The background behaves too much like stationary wallpaper.
+- The scene still feels constructed in 2D.
+
+We are reopening the art direction completely. **Do NOT treat fidelity to the previous World 1 lavender/slate visual mockups as the primary objective.** The previous mockups are only a reference for physical material craftsmanship, NOT for palette, composition, or terrain design.
+
+**Core vision:** A beautiful, magical, real miniature world constructed from handcrafted paper, cardstock, felt, wire, glass, and polymer clay. **Think of the world as a 3D game constructed substantially from 2D paper assets.**
+
+## Artistic References (Principles only — do not copy environments/characters/assets)
+- **Yoshi's Crafted World:** Handcrafted environments, spatial staging, and imaginative terrain construction.
+- **Paper Mario: The Origami King:** Paper silhouettes inhabiting a three-dimensional world.
+- **LittleBigPlanet:** Miniature photography, physical materials, studio lighting, and optical depth.
+- **Tearaway Unfolded:** Creative papercraft construction, organic shapes, and expressive colors.
+- **Ori and the Will of the Wisps:** Magical atmosphere, luminous vegetation, color harmony, and environmental storytelling.
+
+## Attached Visuals
+1. `remaster/concepts_reset/final_review/w1_1_reset_intro_1000x1040.png` — Current W1-1 opening frame (2×).
+2. `remaster/concepts_reset/final_review/w1_1_reset_500x520.png` — Current W1-1 opening frame at actual gameplay scale (500×520).
+3. `remaster/reboot_phase_a/playthrough_contact_sheet.png` — 6 evenly spaced keyframes across the full W1-1 climb playthrough (`0.2s` to `16.5s`, from spawn up to the Goal).
+4. `remaster/baseline/screenshots/01_w1_l1_intro.png` — Original Flash W1-1 reference (for layout, Goober identity, and gameplay readability baseline).
+
+You may also read `src/three/DioramaEnvironments.js`, `src/three/DepthBlurPipeline.js`, and `src/three/GameplayThreeSurface.js` (read-only) to diagnose why the current build feels flat and wallpaper-like in motion.
+
+## Your Task (Concise, High-Impact Designer Brief)
+
+1. **Independent Critique of the Current Playthrough:**
+   - Diagnose the 4–6 root aesthetic and spatial failures visible across the opening frame and climb playthrough (color/light, lack of magic, repetitive boxy terrain, wallpaper parallax, 2D flatness, character/UI/Goal integration). Be blunt and specific.
+2. **Propose 3–4 Genuinely Different Creative Directions for World 1:**
+   - Each direction must be a **complete, original, magical miniature-world identity** — genuinely distinct in:
+     - Color palette, mood, and studio/magical lighting conditions
+     - Terrain construction & organic silhouettes (how solid rectangular collision boxes can be presented as extraordinary handcrafted 3D miniature structures while keeping crystal-clear playable edges!)
+     - Spatial 3D staging (distant scenery, distributed intermediate paper trees/structures in 3D Z-space, near decorations, foreground camera-framing silhouettes, optical DoF, and parallax motion during a 1600-unit vertical climb)
+     - Magical botanical elements & environmental storytelling
+     - Goober's visual relationship with the environment (silhouette pop, warm/cool contrast, scale, charm)
+   - Don't feel constrained to cliché suggestions — surprise us if you have stronger ideas, while ensuring at least 3 truly contrasting lighting/palette moods.
+3. **Nano Banana Concept Prompting Guidance:**
+   - Give concise, high-leverage visual rules for generating comparable W1-1 concept frames in Nano Banana so all concepts can be fairly evaluated side-by-side AND genuinely translate into a 3D Three.js miniature scene made substantially from 2D paper/craft assets.
+
+Keep your response sharp, opinionated, and high-impact — prioritize aesthetic judgment and concrete creative direction over exhaustive engineering specs.

@@ -1,0 +1,21 @@
+# Astra Review — Picking the North Star from the 3 Lanternroot × Moonpetal Hybrids
+
+The owner asked us to generate three Nano Banana references for the **Lanternroot Cathedral × Moonpetal Sanctuary Terrain** hybrid and pick the one we like best as our **Phase B North Star**.
+
+## Attached Renders (All locked to `w1_1_layout_guide.png`)
+1. `remaster/reboot_phase_a/hybridA_warm_moss_lanternroot.png` — **Hybrid A:** Warm olive-eucalyptus felt moss + warm charcoal-slate faceted origami stone (diamond-tapered undersides with roots & mini bracket fungi) + walnut-brown hollow tree arch + glowing glass step lanterns + turquoise misty cathedral depth.
+2. `remaster/reboot_phase_a/hybridB_velvet_jade_lanternroot.png` — **Hybrid B:** Deep twilight-slate origami stone (crisp rectangular facets) + plush velvet emerald-jade wool felt moss + glowing mini curved-wire brass lanterns & ivory lotus buds + walnut hollow tree arch + misty turquoise moonbeams.
+3. `remaster/reboot_phase_a/hybridC_rootbound_amber_origami.png` — **Hybrid C:** Root-bound blue-charcoal rectangular origami monoliths with glowing amber resin fissures (kintsugi-style sap veins) + twisting roots cradling platform undersides + warm honey-ochre wool felt top caps + hanging bell-flowers.
+4. `remaster/reboot_phase_a/hybrids_500x520_strip.png` — All three side-by-side at **actual 500×520 gameplay scale**.
+
+## Your Independent Task (Concise, Decisive North Star Pick)
+
+1. **Rank Hybrid A, Hybrid B, and Hybrid C (#1 to #3)** strictly on what is actually visible at BOTH `1000×1040` and true `500×520` gameplay scale, evaluating:
+   - Magical atmosphere & emotional pull
+   - Color harmony & Goober readability at 500×520
+   - Terrain silhouette, hitbox honesty, and scalability across all W1 XML blocks
+   - World cohesion (tree + stone + moss + light feeling like ONE real miniature world)
+   - Three.js spatial 3D buildability
+2. **Pick ONE clear North Star** and identify any 1–2 small cross-pollinated details from the other two hybrids that should be folded into the final Phase B target (e.g. if Hybrid A wins, should it borrow Hybrid B/C's cleaner rectangular floating-block depth or honey-felt edge warmth? Or if B or C wins, what should it borrow from A?).
+
+Be blunt, decisive, and concise!
