@@ -91,7 +91,8 @@ export default class Guy {
         this.activated = true;
 
         this.container = scene.add.container(this.x, this.y);
-        this.guydisplay = scene.add.image(0, 0, 'guy_stand').setOrigin(0, 0);
+        // Mirrors Guy.as: guydisplay.y = 2 (flush with hitbox bottom).
+        this.guydisplay = scene.add.image(0, 2, 'guy_stand').setOrigin(0, 0);
         this.container.add(this.guydisplay);
         if (parentContainer) {
             parentContainer.add(this.container);
@@ -753,8 +754,16 @@ export default class Guy {
         this.toggle = !this.toggle;
 
         this.vy = -this.vy;
+        this.guydisplay.x = 0;
         if (this.isslide) {
-            this.guydisplay.setTexture(this.vx > 0 ? 'guy_slide_right' : 'guy_slide_left');
+            // Mirrors Guy.as: guyslideleft.x = -1, guyslideright.x = 1.
+            if (this.vx > 0) {
+                this.guydisplay.setTexture('guy_slide_right');
+                this.guydisplay.x = 1;
+            } else {
+                this.guydisplay.setTexture('guy_slide_left');
+                this.guydisplay.x = -1;
+            }
         } else if (this.vx < -2) {
             if (this.vy < -0.5) {
                 this.guydisplay.setTexture('guy_down_left');

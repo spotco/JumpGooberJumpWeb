@@ -10,11 +10,23 @@ import FalldownBlock from './FalldownBlock.js';
 
 export default class TrackWall extends Wall {
     constructor(scene, parentContainer, x, y, w, h) {
-        super(scene, parentContainer, x, y, w, h);
+        // Mirrors TrackWall.as: super(x, y, w, h, true) (nodetails=true, no
+        // blue grass top), clears the blue tile fill, fills with solid
+        // 0x57769c, draws 4 corner bolts, and adds a 1px 0x7788BB frame.
+        super(scene, parentContainer, x, y, w, h, true);
+        if (this.container) {
+            this.container.removeAll(true);
+        }
+
+        this.solidFill = scene.add.rectangle(0, 0, this.w, this.h, 0x57769c, 1)
+            .setOrigin(0, 0);
+        this.container.add(this.solidFill);
 
         this.direction = null;
-        this.start = 0;
-        this.end = 0;
+        // AS3 `public var start:Number;` defaults to NaN so ActivateTrackWall
+        // (which never calls findTrack) never hits bogus 0-boundary reversals.
+        this.start = NaN;
+        this.end = NaN;
         this.hasFoundDirection = false;
 
         this.directiontoggle = false; // t left/up, f right/down
@@ -28,6 +40,12 @@ export default class TrackWall extends Wall {
         // trackbolt.png corners at (1,1), (w-8,2), (1,h-8), (w-8,h-8)
         // (top-left origin, matching the AS3 Bitmap placement).
         this.makebolts();
+
+        // 1px border frame matching TrackWall.as: lineStyle(1, 0x7788BB).
+        this.frame = scene.add.graphics();
+        this.frame.lineStyle(1, 0x7788BB, 1);
+        this.frame.strokeRect(0, 0, this.w, this.h);
+        this.container.add(this.frame);
 
         this.syncPosition();
     }

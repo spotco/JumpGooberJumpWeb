@@ -52,12 +52,15 @@ export default class Track extends BaseBlock {
         }
         this.container.add(this.railGraphics);
 
+        // Mirrors Track.as: strackball/etrackball are 11x11 Bitmaps with
+        // top-left origin at (0,0) and (w,0)/(0,h), centering them on the
+        // dashes at y=5..7 (horiz) and x=4..6 (vert).
         if (scene.textures.exists('trackball_img')) {
-            this.startBall = scene.add.image(startX, startY, 'trackball_img').setOrigin(0.5, 0.5);
-            this.endBall = scene.add.image(endX, endY, 'trackball_img').setOrigin(0.5, 0.5);
+            this.startBall = scene.add.image(startX, startY, 'trackball_img').setOrigin(0, 0);
+            this.endBall = scene.add.image(endX, endY, 'trackball_img').setOrigin(0, 0);
         } else {
-            this.startBall = scene.add.circle(startX, startY, 5, 0xd8e6f2, 0.9);
-            this.endBall = scene.add.circle(endX, endY, 5, 0xd8e6f2, 0.9);
+            this.startBall = scene.add.circle(startX + 5.5, startY + 5.5, 5, 0xd8e6f2, 0.9);
+            this.endBall = scene.add.circle(endX + 5.5, endY + 5.5, 5, 0xd8e6f2, 0.9);
         }
         this.container.add([this.startBall, this.endBall]);
     }

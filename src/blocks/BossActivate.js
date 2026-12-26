@@ -55,7 +55,7 @@ export default class BossActivate extends BaseBlock {
     }
 
     zoneHitsBlock(b) {
-        if (!b || b.memRemoved) {
+        if (!b) {
             return false;
         }
         return this.rectsOverlap(
@@ -120,6 +120,7 @@ export default class BossActivate extends BaseBlock {
             bf.activated = true;
             bf.initgrowth = 20;
             if (bf.container) {
+                bf.container.setScale(0, 0);
                 bf.container.setVisible(true);
             }
         }
@@ -165,6 +166,7 @@ export default class BossActivate extends BaseBlock {
         // and cleans up with the game UI).
         this.hpbar = this.scene.add.graphics();
         this.hpbar.lineStyle(3, 0xff0000, 0.7);
+        this.hpbar.beginPath();
         this.hpbar.moveTo(25, 15);
         this.hpbar.lineTo(475, 15);
         this.hpbar.lineTo(475, 50);
@@ -176,7 +178,9 @@ export default class BossActivate extends BaseBlock {
             .setOrigin(0, 0);
         this.hpinnerbar.scaleX = 0;
         if (g && g.uiContainer) {
-            g.uiContainer.add([this.hpbar, this.hpinnerbar]);
+            // Mirrors GameEngine.as moveUiToFront(): HP bar sits above the
+            // game world, but behind the TIME/DEATHS HUD and pause cover.
+            g.uiContainer.addAt([this.hpbar, this.hpinnerbar], 0);
         }
         this.initialfillcounter = 70;
 
@@ -206,13 +210,13 @@ export default class BossActivate extends BaseBlock {
             this.zone.setVisible(false);
         }
         for (const b of g.deathwall) {
-            if (b && !b.memRemoved && b.type() === 'rocketlauncher' && this.zoneHitsBlock(b)) {
+            if (b && b.type() === 'rocketlauncher' && this.zoneHitsBlock(b)) {
                 this.battlelaunchers.push(b);
                 b.range = 2;
             }
         }
         for (const bf of g.boostfruits) {
-            if (bf && !bf.memRemoved && this.zoneHitsBlock(bf)) {
+            if (bf && this.zoneHitsBlock(bf)) {
                 this.showafter.push(bf);
                 bf.visible = false;
                 bf.activated = false;

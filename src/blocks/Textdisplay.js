@@ -41,36 +41,39 @@ export default class Textdisplay extends BaseBlock {
     }
 
     update(gameEngine) {
-        this.animate();
-        // Mirrors Textdisplay.as: fade speech bubble when the player is near/overlapping
-        // so tutorial text does not obscure the player.
-        const guy = gameEngine ? gameEngine.testguy : null;
-        if (guy && guy.hitbox && this.textcontainer) {
-            const bubbleRect = new Phaser.Geom.Rectangle(this.x, this.y, this.w, this.h);
-            const overlapping = Phaser.Geom.Intersects.RectangleToRectangle(guy.hitbox, bubbleRect);
-            const targetAlpha = overlapping ? 0.25 : 1;
-            if (this.textcontainer.alpha > targetAlpha) {
-                this.textcontainer.setAlpha(Math.max(targetAlpha, this.textcontainer.alpha - 0.1));
-            } else if (this.textcontainer.alpha < targetAlpha) {
-                this.textcontainer.setAlpha(Math.min(targetAlpha, this.textcontainer.alpha + 0.1));
-            }
+        this.animate(gameEngine);
+        // Mirrors Textdisplay.as: keep speech bubbles in front of walls/blocks.
+        if (this.container && this.container.parentContainer) {
+            this.container.parentContainer.bringToTop(this.container);
         }
         return false;
     }
 
-    animate() {
+    animate(gameEngine) {
         if (this.y < -200 || this.y > 700) {
             return false;
         }
 
         this.buganimationtimer++;
-        if (this.buganimationtimer <= 5) {
-            return false;
+        if (this.buganimationtimer > 5) {
+            this.buganimationtimer = 0;
+            this.buganimationphase = this.buganimationphase === 0 ? 1 : 0;
+            this.bug.setTexture(this.buganimationphase === 0 ? 'text_bug_1' : 'text_bug_2');
         }
 
-        this.buganimationtimer = 0;
-        this.buganimationphase = this.buganimationphase === 0 ? 1 : 0;
-        this.bug.setTexture(this.buganimationphase === 0 ? 'text_bug_1' : 'text_bug_2');
+        // Mirrors Textdisplay.as lines 118-126: fade smoothly by distance
+        // from speech bubble center (x+78, y+35) to player (guy.x, guy.y).
+        const guy = gameEngine ? gameEngine.testguy : null;
+        if (guy && this.textcontainer) {
+            const cx = this.x + (156 / 2);
+            const cy = this.y + (70 / 2);
+            const dist = Math.sqrt(Math.pow(cx - guy.x, 2) + Math.pow(cy - guy.y, 2));
+            if (dist < 110) {
+                this.textcontainer.setAlpha(dist / 110);
+            } else {
+                this.textcontainer.setAlpha(1);
+            }
+        }
         return false;
     }
 

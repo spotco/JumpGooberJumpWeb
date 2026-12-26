@@ -42,8 +42,9 @@ export default class RocketLauncher extends FalldownBlock {
                 .setOrigin(0.5, 0.5);
             this.launcherContainer.add(this.nozzle);
         }
-        // Charge dot: mirrors chargeDot (red circle, alpha 0..1).
-        this.chargeDot = scene.add.circle(8, -6, 3, 0xff0000, 1)
+        // Charge dot: mirrors RocketLauncher.as chargeDot at
+        // (19 - 75/2 + 18.5, 32 - 68/2 - 9) = (0, -11), red circle alpha 0..1.
+        this.chargeDot = scene.add.circle(0, -11, 3, 0xff0000, 1)
             .setAlpha(0);
         this.launcherContainer.add(this.chargeDot);
         this.container.add(this.launcherContainer);

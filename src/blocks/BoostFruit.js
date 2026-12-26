@@ -14,13 +14,10 @@ export default class BoostFruit extends BaseBlock {
     constructor(scene, parentContainer, x, y, w = 24, h = 28) {
         super(scene, parentContainer, x, y, w, h);
 
-        // hitbox: rotates for the sway animation; centered on the block.
-        // AS3: fruit.x = -.5*hitbox.width, fruit.y = -.5*hitbox.height, so
-        // the fruit image is centered on the hitbox origin. The previous
-        // port used setDisplaySize(w,h) on the 12x12 editor icon, which
-        // stretched it and dropped its alpha; the real fruit.png is
-        // already 24x28, so use it at native size.
-        this.hitbox = scene.add.container(this.w / 2, this.h / 2);
+        // hitbox: rotates for the sway animation; centered on (this.x, this.y).
+        // AS3: fruit.x = -.5*hitbox.width, fruit.y = -.5*hitbox.height with
+        // hitbox at (0, 0), so (this.x, this.y) is the fruit's center.
+        this.hitbox = scene.add.container(0, 0);
         this.fruitimg = scene.add.image(0, 0, 'boostfruit')
             .setOrigin(0.5, 0.5);
         this.hitbox.add(this.fruitimg);
@@ -65,7 +62,7 @@ export default class BoostFruit extends BaseBlock {
             return false;
         }
         const guy = gameEngine ? gameEngine.testguy : null;
-        if (this.ready && guy && typeof guy.hitTestObject === 'function' && guy.hitTestObject(this)) {
+        if (this.ready && guy && this.hitboxHitsGuy(guy)) {
             // AS3 only plays the fruit sound if trailbox.alpha == 1 (fresh).
             if (this.trailAlpha === 1) {
                 const main = typeof window !== 'undefined' ? window.jumpDieCreateMain : null;
@@ -78,6 +75,29 @@ export default class BoostFruit extends BaseBlock {
             this.eat(gameEngine);
         }
         return false;
+    }
+
+    hitboxHitsGuy(guy) {
+        if (!guy || !guy.hitbox) {
+            return false;
+        }
+        if (this.fruitimg && typeof this.fruitimg.getBounds === 'function') {
+            const b = this.fruitimg.getBounds();
+            if (b && b.width > 0 && b.height > 0) {
+                return Phaser.Geom.Intersects.RectangleToRectangle(
+                    guy.hitbox,
+                    new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height)
+                );
+            }
+        }
+        const sx = this.hitbox ? Math.abs(this.hitbox.scaleX) : 1;
+        const sy = this.hitbox ? Math.abs(this.hitbox.scaleY) : 1;
+        const hw = (this.w * sx) / 2;
+        const hh = (this.h * sy) / 2;
+        return Phaser.Geom.Intersects.RectangleToRectangle(
+            guy.hitbox,
+            new Phaser.Geom.Rectangle(this.x - hw, this.y - hh, hw * 2, hh * 2)
+        );
     }
 
     animate(gameEngine) {
@@ -95,8 +115,12 @@ export default class BoostFruit extends BaseBlock {
                 this.trail.fillCircle(lx, ly, r);
             }
             if ((guy.boost === 0 || guy.jumpCounter >= this.eatAtCounter + 3) && this.fadeTimer == null) {
-                // Start the fade: trail alpha drops, then the trail clears
-                // and the fruit becomes ready (respawns).
+                // Mirrors BoostFruit.as: immediately nudge alpha off 1 so
+                // trail drawing stops, then each 40ms tick marks ready=true
+                // (so the fruit grows back in via scale = 1 - trailAlpha
+                // while the trail fades out) until trailAlpha <= 0.
+                this.trailAlpha -= 0.001;
+                this.trail.setAlpha(this.trailAlpha);
                 this.fadeTimer = this.scene.time.addEvent({
                     delay: 40,
                     loop: true,
@@ -107,6 +131,7 @@ export default class BoostFruit extends BaseBlock {
                             this.fadeTimer = null;
                             return;
                         }
+                        this.ready = true;
                         // AS3: trailbox.alpha = roundDec(trailbox.alpha, 1);
                         // trailbox.alpha -= 0.1; (per 40ms Timer tick).
                         this.trailAlpha = Math.round(this.trailAlpha * 10) / 10 - 0.1;
@@ -114,7 +139,6 @@ export default class BoostFruit extends BaseBlock {
                             this.trail.clear();
                             this.trail.setAlpha(1);
                             this.trailAlpha = 1;
-                            this.ready = true;
                             this.fadeTimer.remove();
                             this.fadeTimer = null;
                         } else {

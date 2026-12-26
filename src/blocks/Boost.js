@@ -14,12 +14,13 @@ export default class Boost extends BaseBlock {
         this.animslowtimer = 0;
         this.fill = scene.add.tileSprite(0, 0, this.w, this.h, this.animarray[0])
             .setOrigin(0, 0);
-        this.fill.setAlpha(0.8);
         this.container.add(this.fill);
         this.frame = scene.add.graphics();
         this.frame.lineStyle(2, 0xFFAA33);
         this.frame.strokeRect(0, 0, this.w, this.h);
         this.container.add(this.frame);
+        // AS3 sets this.alpha = 0.8 on the whole Boost sprite (fill + frame).
+        this.container.setAlpha(0.8);
 
         this.playstatus = false;
         this.playcooldown = 0;
@@ -43,8 +44,12 @@ export default class Boost extends BaseBlock {
     }
 
     update(gameEngine) {
-        // Mirrors blocks/Boost.as update(): on guy touch, vy -= 3
-        // (clamped), boost sound with 35-tick cooldown, jumpCounter += 4.
+        // Mirrors blocks/Boost.as update(): send behind walls (just above bg),
+        // animate fill, and on guy touch apply vy -= 3 (clamped), boost sound
+        // at 0.5 volume with 35-tick cooldown, jumpCounter += 4.
+        if (this.container && this.container.parentContainer) {
+            this.container.parentContainer.sendToBack(this.container);
+        }
         this.updateAnimation();
         if (this.playcooldown > 0) {
             this.playcooldown--;
@@ -55,7 +60,7 @@ export default class Boost extends BaseBlock {
             if (!this.playstatus && this.playcooldown === 0) {
                 const main = typeof window !== 'undefined' ? window.jumpDieCreateMain : null;
                 if (main && typeof main.playsfx === 'function') {
-                    main.playsfx('boost');
+                    main.playsfx('boost', 0.5);
                 }
                 this.playcooldown = 35;
             }

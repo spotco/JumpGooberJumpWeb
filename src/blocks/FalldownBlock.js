@@ -9,6 +9,7 @@ import BaseBlock from './BaseBlock.js';
 export default class FalldownBlock extends BaseBlock {
     constructor(scene, parentContainer, x, y, w, h, noedge = false) {
         super(scene, parentContainer, x, y, w, h);
+        this.noedge = Boolean(noedge);
 
         // noedge=true: the AS3 drew invisible zero-size red strips here.
         // Do NOT create the fill at all: Phaser's TileSprite falls back to
@@ -61,10 +62,13 @@ export default class FalldownBlock extends BaseBlock {
         if (!guy.innerhitbox) {
             return false;
         }
-        return Phaser.Geom.Intersects.RectangleToRectangle(
-            guy.innerhitbox,
-            new Phaser.Geom.Rectangle(this.x, this.y, this.w, this.h)
-        );
+        // Mirrors FalldownBlock.as: innerhitbox.hitTestObject(this) tests
+        // against the full display bounds including the red edge strips
+        // (left -11, top -9, right +8, bottom +10) when edges are present.
+        const rect = this.noedge
+            ? new Phaser.Geom.Rectangle(this.x, this.y, this.w, this.h)
+            : new Phaser.Geom.Rectangle(this.x - 11, this.y - 9, this.w + 19, this.h + 19);
+        return Phaser.Geom.Intersects.RectangleToRectangle(guy.innerhitbox, rect);
     }
 
     static guyhit(g) {

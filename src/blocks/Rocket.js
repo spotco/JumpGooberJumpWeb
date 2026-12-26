@@ -96,6 +96,12 @@ export default class Rocket extends FalldownBlock {
             return false;
         }
 
+        // Mirrors FalldownBlock.update() called via super.update(g) in
+        // Rocket.as: keep rockets rendered in front of walls/launchers.
+        if (this.container && this.container.parentContainer) {
+            this.container.parentContainer.bringToTop(this.container);
+        }
+
         // Player collision: AS3 Rocket.update() calls super.update(g)
         // (FalldownBlock.update), which tests g.testguy.innerhitbox
         // against the rocket's hitbox circle (radius 25/2). The port's

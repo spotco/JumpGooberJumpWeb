@@ -65,12 +65,15 @@ export default class RocketBoss extends FalldownBlock {
             this.rp3.setVisible(false);
         }
 
-        // Center the rotation container on the body, mirroring
-        // rotatecontainer.x = -.5 * bossbody.width.
+        // Center the rotation container on the full boss body + propeller,
+        // mirroring RocketBoss.as: rotatecontainer.x = -.5 * bossbody.width,
+        // rotatecontainer.y = -.5 * bossbody.height (body 105x108 + rp1 at y=104, h=40 -> 144).
         const bodyW = this.bodyimg ? this.bodyimg.width : 0;
         const bodyH = this.bodyimg ? this.bodyimg.height : 0;
+        const propBottom = this.rp1 ? 104 + this.rp1.height : bodyH;
+        const totalH = Math.max(bodyH, propBottom);
         this.rotatecontainer.x = -0.5 * bodyW;
-        this.rotatecontainer.y = -0.5 * bodyH;
+        this.rotatecontainer.y = -0.5 * totalH;
         this.bossbody.add(this.rotatecontainer);
         this.container.add(this.bossbody);
 
@@ -218,7 +221,7 @@ export default class RocketBoss extends FalldownBlock {
 
             const randSpd = Math.random() * 10;
             particle.graphics.fillStyle(0xcc6666, 1);
-            particle.graphics.fillCircle(0, 0, Math.random() * 4);
+            particle.graphics.fillCircle(0, 0, 3 * Math.random());
             particle.alphaspd = 0.05;
             particle.x = this.x + Math.random() * 105 - 50;
             particle.y = this.y + Math.random() * 105 - 50;

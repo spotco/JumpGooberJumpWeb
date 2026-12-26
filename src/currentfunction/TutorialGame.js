@@ -283,12 +283,19 @@ export default class TutorialGame extends CurrentFunction {
         this.currentGame = null;
         if (this.switchsong) {
             this.getsong();
+            // Mirrors TutorialGame.as: start music at volume 0.01 so
+            // GameEngine.soundfadein() fades it in cleanly.
+            if (!this.main.mute && this.main.soundManager && this.main.soundManager.currentMusic) {
+                this.main.soundManager.currentMusic.setVolume(0.01);
+            }
             this.switchsong = false;
         }
+        const hasskip = this.clvl < this.maxlvl;
         this.scene.scene.start('GameScene', {
             mode: this.main.currentMode,
             world: this.thisworld,
             level: this.clvl,
+            hasskip,
             currentfunction: this.constructor.name,
         });
     }
@@ -311,7 +318,13 @@ export default class TutorialGame extends CurrentFunction {
                 }
             }
         };
-        this.scene.input.keyboard.on('keyup', handler);
+        // Mirrors TutorialGame.as: wait 400ms before attaching Space-to-continue
+        // so releasing Space from the boss level cannot accidentally skip it.
+        this.scene.time.delayedCall(400, () => {
+            if (this.scene && this.scene.input && this.scene.input.keyboard) {
+                this.scene.input.keyboard.on('keyup', handler);
+            }
+        });
     }
 
     credits() {
@@ -334,7 +347,13 @@ export default class TutorialGame extends CurrentFunction {
                 this.destroy();
             }
         };
-        this.scene.input.keyboard.on('keyup', handler);
+        // Mirrors TutorialGame.as: wait 400ms before attaching Space-to-continue
+        // so releasing Space from the boss level cannot accidentally skip it.
+        this.scene.time.delayedCall(400, () => {
+            if (this.scene && this.scene.input && this.scene.input.keyboard) {
+                this.scene.input.keyboard.on('keyup', handler);
+            }
+        });
     }
 
     getsong() {
@@ -417,7 +436,12 @@ export default class TutorialGame extends CurrentFunction {
         // it requires a NEW Space press (down, then up) to continue.
         const baseText = `Time: ${displaytime}\nRank: ${rank}\n\nTotal Time: ${totaldisplaytime}\nDeaths: ${this.numDeath}`;
         const promptText = baseText + '\n\nPress Space\nto Continue';
-        const displayText = this.scene.add.text(127, 210, baseText, this.main.getTextFormat(17)).setAlign('center');
+        // Mirrors TutorialGame.as: width=230 at x=127, centered within that box.
+        const displayText = this.scene.add.text(127, 210, baseText, {
+            ...this.main.getTextFormat(17),
+            fixedWidth: 230,
+            align: 'center',
+        });
         this.add(displayText);
 
         this.main.stop();

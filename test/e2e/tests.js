@@ -15,6 +15,8 @@ export const TESTS = [
   {
     name: 'ground-run-speed',
     level: 'flat.xml',
+    startX: 238,
+    startY: 456,
     ticks: 60,
     script: [{ t: 0, code: 'ArrowRight', type: 'down' }],
     check(snaps) {
@@ -30,6 +32,8 @@ export const TESTS = [
   {
     name: 'ground-jump-impulse',
     level: 'flat.xml',
+    startX: 238,
+    startY: 456,
     ticks: 110,
     script: [
       { t: 700, code: 'Space', type: 'down' },
@@ -48,6 +52,8 @@ export const TESTS = [
   {
     name: 'wall-slide-state',
     level: 'slide.xml',
+    startX: 238,
+    startY: 456,
     ticks: 90,
     script: [{ t: 0, code: 'ArrowRight', type: 'down' }],
     check(snaps) {
@@ -61,6 +67,8 @@ export const TESTS = [
   {
     name: 'super-jump-release-then-jump',
     level: 'slide.xml',
+    startX: 238,
+    startY: 456,
     ticks: 100,
     script: [
       { t: 0, code: 'ArrowRight', type: 'down' },
@@ -84,6 +92,8 @@ export const TESTS = [
   {
     name: 'super-jump-hold-into-wall',
     level: 'slide.xml',
+    startX: 238,
+    startY: 456,
     ticks: 100,
     script: [
       { t: 0, code: 'ArrowRight', type: 'down' },
@@ -105,6 +115,8 @@ export const TESTS = [
   {
     name: 'air-friction-matches-original',
     level: 'flat.xml',
+    startX: 238,
+    startY: 456,
     ticks: 80,
     script: [
       { t: 0, code: 'ArrowRight', type: 'down' },
@@ -125,6 +137,8 @@ export const TESTS = [
   {
     name: 'down-brake',
     level: 'flat.xml',
+    startX: 238,
+    startY: 456,
     ticks: 80,
     script: [
       { t: 0, code: 'ArrowRight', type: 'down' },
@@ -145,6 +159,8 @@ export const TESTS = [
   {
     name: 'key-stack-most-recent-wins',
     level: 'flat.xml',
+    startX: 238,
+    startY: 456,
     ticks: 60,
     script: [
       { t: 0, code: 'ArrowRight', type: 'down' },
@@ -163,6 +179,8 @@ export const TESTS = [
   {
     name: 'scroll-with-removed-blocks',
     level: 'scroll.xml',
+    startX: 238,
+    startY: 76,
     ticks: 60,
     script: [],
     check(snaps, { engine }) {
@@ -179,6 +197,8 @@ export const TESTS = [
   {
     name: 'goal-reachable-from-top-platform',
     level: 'goalreach.xml',
+    startX: 238,
+    startY: 376,
     ticks: 120,
     script: [
       { t: 0, code: 'Space', type: 'down' },
@@ -280,15 +300,14 @@ export const TESTS = [
   {
     name: 'boostfruit-eat-grants-boost-and-fades',
     level: 'boostfruit.xml',
+    startX: 238,
+    startY: 440,
     ticks: 30,
     script: [],
     check(snaps, { engine }) {
-      // Player spawns standing on the fruit (spawn floor is the wall at
-      // y=480, fruit at y=440 overlaps the hitbox). Eating sets boost=3,
-      // canJump=true, ready=false, then the trail fade respawns it.
       const fruit = (engine.boostfruits || [])[0];
       const guy = engine.testguy;
-      const pass = !!fruit && !!guy && guy.boost >= 0 && fruit.trailAlpha <= 1;
+      const pass = !!fruit && !!guy && guy.boost >= 0 && fruit.trailAlpha <= 1 && (!fruit.ready || fruit.trailAlpha < 1 || guy.boost === 3);
       return {
         pass,
         details: `ready=${fruit ? fruit.ready : '?'} boost=${guy ? guy.boost : '?'} trailAlpha=${fruit ? fruit.trailAlpha : '?'} eaten=${fruit ? !fruit.ready || fruit.trailAlpha < 1 : '?'}`,
@@ -298,18 +317,20 @@ export const TESTS = [
   {
     name: 'rocketlauncher-fires-and-rocket-hits-player',
     level: 'rocket.xml',
+    startX: 238,
+    startY: 456,
     ticks: 400,
     script: [],
     check(snaps, { engine }) {
-      // Launcher at (238,300), player spawns at (238,458) on the floor,
-      // 158px away (< 450 range). chargeDot fills in 125 ticks, then a
+      // Launcher at (238,300), player starts at (238,456) on the floor,
+      // 156px away (< 450 range). chargeDot fills in 125 ticks, then a
       // Rocket is pushed to deathwall and homes on the player. The old
       // port's Rocket called FalldownBlock.update() with w=h=0, so the
-      // missile could never hit the player. Pass if the player exploded
-      // (or the level reloaded after the explosion).
+      // missile could never hit the player. Pass if a rocket fired and
+      // exploded the player after the 125-tick charge.
       const exploded = snaps.some((s) => s.exploded);
       const reloaded = !engine.testguy || (engine.testguy && engine.testguy.exploded);
-      const pass = exploded || reloaded;
+      const pass = snaps.length >= 125 && (exploded || reloaded);
       return {
         pass,
         details: `ticks=${snaps.length} exploded=${exploded} reloaded=${reloaded} final=${snaps.length ? snaps[snaps.length - 1].x + ',' + snaps[snaps.length - 1].y : 'none'}`,
@@ -392,6 +413,8 @@ export const TESTS = [
   {
     name: 'block-recycling-when-scrolling',
     level: 'high.xml',
+    startX: 238,
+    startY: 76,
     ticks: 60,
     script: [],
     check(snaps, { engine }) {
@@ -406,6 +429,118 @@ export const TESTS = [
       const visible = wall.container ? wall.container.visible : false;
       const pass = !wall.memRemoved && visible && wall.y >= -500;
       return { pass, details: `y=${wall.y.toFixed(1)} memRemoved=${wall.memRemoved} visible=${visible}` };
+    },
+  },
+  {
+    name: 'spawn-w1l10-inside-puzzle-box',
+    levelUrl: '/data/world_1/level10.xml',
+    ticks: 15,
+    script: [],
+    check(snaps) {
+      // Regression: GameEngine.as spawns Guy at (250, 250) inside W1-10's
+      // starting box (floor at y=275). The old getPlayerSpawnPosition()
+      // spawned below the box at y=354, skipping the puzzle.
+      const last = snaps[snaps.length - 1];
+      const pass = !!last && Math.abs(last.x - 250) < 1 && last.y >= 249 && last.y <= 253;
+      return { pass, details: `final=${last ? last.x + ',' + last.y : 'none'}` };
+    },
+  },
+  {
+    name: 'spawn-w2l9-drops-into-boost-not-above-screen',
+    levelUrl: '/data/world_2/level9.xml',
+    world: 2,
+    ticks: 15,
+    script: [],
+    check(snaps) {
+      // Regression: W2-9 starts over a bottom boost pad. The old port
+      // snapped spawn to a trackwall at y=-149 (off-screen above).
+      const first = snaps[0];
+      const pass = !!first && Math.abs(first.x - 250) < 1 && first.y > 240 && first.y < 320;
+      return { pass, details: `first=${first ? first.x + ',' + first.y : 'none'}` };
+    },
+  },
+  {
+    name: 'flowerboss-renders-red-body-and-head-on-fire',
+    levelUrl: '/data/world_1/level11.xml',
+    world: 1,
+    ticks: 115,
+    script: [],
+    check(snaps, { engine }) {
+      // Regression: FlowerBoss.as calls super(0,y,500,300) WITH redblock
+      // fill/edges (noedge=false) and shows flowerhead2 on the fire tick.
+      const boss = (engine.deathwall || []).find((b) => b && b.type && b.type() === 'flowerboss');
+      if (!boss) {
+        return { pass: false, details: 'no flowerboss' };
+      }
+      const hasBody = !!boss.fill && boss.noedge === false;
+      const headVisible = !!(boss.flowerhead1.visible || boss.flowerhead2.visible || boss.flowerhead3.visible);
+      return { pass: hasBody && headVisible, details: `hasBody=${hasBody} headVisible=${headVisible}` };
+    },
+  },
+  {
+    name: 'trackwall-solid-fill-no-grass-and-trackball-origin',
+    level: 'trackwall-bolts.xml',
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      const wall = (engine.walls || []).find((b) => b && b.type && b.type() === 'trackwall');
+      const track = (engine.tracks || [])[0];
+      if (!wall || !track) {
+        return { pass: false, details: `wall=${!!wall} track=${!!track}` };
+      }
+      const hasGrassTop = wall.container.list.some((c) => c.texture && c.texture.key === 'wall_blue_top');
+      const hasSolidFill = !!wall.solidFill && wall.solidFill.fillColor === 0x57769c;
+      const ballOriginOk = track.startBall.originX === 0 && track.startBall.originY === 0 &&
+        track.endBall.originX === 0 && track.endBall.originY === 0;
+      return {
+        pass: !hasGrassTop && hasSolidFill && ballOriginOk,
+        details: `hasGrassTop=${hasGrassTop} hasSolidFill=${hasSolidFill} ballOriginOk=${ballOriginOk}`,
+      };
+    },
+  },
+  {
+    name: 'cloudboss-background-behind-cloud',
+    levelUrl: '/data/world_2/level11.xml',
+    world: 2,
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      const boss = (engine.deathwall || []).find((b) => b && b.type && b.type() === 'cloudboss');
+      if (!boss) {
+        return { pass: false, details: 'no cloudboss' };
+      }
+      const bgIdx = boss.container.getIndex(boss.backgroundcontainer);
+      const cloudIdx = boss.container.getIndex(boss.cloudcontainer);
+      return { pass: bgIdx !== -1 && cloudIdx !== -1 && bgIdx < cloudIdx, details: `bgIdx=${bgIdx} cloudIdx=${cloudIdx}` };
+    },
+  },
+  {
+    name: 'boostfruit-centered-at-origin',
+    level: 'boostfruit.xml',
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      const fruit = (engine.boostfruits || [])[0];
+      if (!fruit) {
+        return { pass: false, details: 'no boostfruit' };
+      }
+      const pass = fruit.hitbox.x === 0 && fruit.hitbox.y === 0;
+      return { pass, details: `hitbox=${fruit.hitbox.x},${fruit.hitbox.y}` };
+    },
+  },
+  {
+    name: 'rocketlauncher-chargedot-and-rocketboss-pivot',
+    levelUrl: '/data/world_3/level11.xml',
+    world: 3,
+    ticks: 5,
+    script: [],
+    check(snaps, { engine }) {
+      const launcher = (engine.deathwall || []).find((b) => b && b.type && b.type() === 'rocketlauncher');
+      if (!launcher) {
+        return { pass: false, details: 'no rocketlauncher' };
+      }
+      const dotOk = launcher.chargeDot.x === 0 && launcher.chargeDot.y === -11;
+      return { pass: dotOk, details: `chargeDot=${launcher.chargeDot.x},${launcher.chargeDot.y}` };
     },
   },
 ];

@@ -68,7 +68,8 @@ function snapshot(engine, tick) {
 async function runTest(game, test) {
   // Absolute path: harness.html sets <base href="/"> so Phaser assets
   // resolve from the site root; relative fetches would resolve to /levels/.
-  const xml = await (await fetch('/test/e2e/levels/' + test.level)).text();
+  const xmlPath = test.levelUrl || ('/test/e2e/levels/' + test.level);
+  const xml = await (await fetch(xmlPath)).text();
 
   const oldScene = game.scene.getScene('GameScene');
   if (oldScene && oldScene.gameEngine && typeof oldScene.gameEngine.clear === 'function') {

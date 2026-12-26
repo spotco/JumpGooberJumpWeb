@@ -10,8 +10,10 @@ import Particle from '../misc/Particle.js';
 
 export default class FlowerBoss extends FalldownBlock {
     constructor(scene, parentContainer, x, y) {
-        // The AS3 hardcodes x=0 (super(0,y,500,300)); the XML has no x.
-        super(scene, parentContainer, 0, y, 500, 300, true);
+        // The AS3 hardcodes x=0 and calls super(0,y,500,300) WITH redblock
+        // fill and red edge strips (noedge=false). Passing noedge=true hid
+        // the entire 500x300 red boss body beneath the stem and head.
+        super(scene, parentContainer, 0, y, 500, 300, false);
 
         this.bulletcounter = -50;
         this.bulletspeed = 60;
@@ -149,6 +151,7 @@ export default class FlowerBoss extends FalldownBlock {
             g.deathwall.push(newbullet);
 
             this.clearhead();
+            this.flowerhead2.setVisible(true);
             this.headanimatetimer = 4;
         }
 

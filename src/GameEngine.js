@@ -30,8 +30,8 @@ export default class GameEngine {
     static OFFSCREEN_RIGHT = 564;
     static OFFSCREEN_TOP = -220;
     static OFFSCREEN_BOTTOM = 620;
-    static DEFAULT_PLAYER_X = 238;
-    static DEFAULT_PLAYER_Y = 400;
+    static DEFAULT_PLAYER_X = 250;
+    static DEFAULT_PLAYER_Y = 250;
 
     constructor(scene, options) {
         this.scene = scene;
@@ -153,10 +153,43 @@ export default class GameEngine {
             console.warn(`[LevelXmlParser] Unsupported nodes in ${parsedLevel.sourceName}:`, parsedLevel.unsupportedCounts);
         }
 
+        // Mirrors GameEngine.as loadfromXML(): construct blocks by type in
+        // source order so initial display z-order matches Flash (boosts at
+        // bottom, walls above, then goals/text/fruits/tracks/bosses).
+        const typeOrder = [
+            'boost',
+            'deathwall',
+            'wall',
+            'goal',
+            'textfield',
+            'boostfruit',
+            'trackwall',
+            'trackblade',
+            'activatetrackwall',
+            'flowerboss',
+            'track',
+            'cloudboss',
+            'rocketlauncher',
+            'laserlauncher',
+            'rocketboss',
+            'bossactivate',
+        ];
+        const byType = new Map();
         for (const record of parsedLevel.objects) {
-            const block = this._createBlockFromRecord(record);
-            if (!block) {
+            let list = byType.get(record.type);
+            if (!list) {
+                list = [];
+                byType.set(record.type, list);
+            }
+            list.push(record);
+        }
+        for (const t of typeOrder) {
+            const list = byType.get(t);
+            if (!list) {
                 continue;
+            }
+            for (const record of list) {
+                this._createBlockFromRecord(record);
             }
         }
     }
@@ -249,110 +282,79 @@ export default class GameEngine {
     }
 
     makeui() {
-        // HUD redesign (Astra spec section 4): two dark surfaces — a
-        // top-right statistics panel and a bottom control bar — with a
-        // centered pause card. All callbacks/behavior are unchanged.
+        // Exact port of core/GameEngine.as makeui() layout:
+        // top-right transparent TIME/DEATHS text, compact bottom-edge
+        // leveldisplayimg + buttons at y=503, and a 0.5-alpha pause cover.
         this.uiContainer = this.scene.add.container(0, 0);
 
-        // Pause dimmer + card, built first so every control stays above it.
+        // Pause cover (0,0,500,520, black 0.5 alpha, white "PAUSED" text at 0,0).
+        // Added first so HUD controls stay above it (mirrors moveUiToFront).
         this.pausedcover = this.scene.add.container(0, 0);
-        this.pausedcoverbg = this.scene.add.rectangle(250, 260, 500, 520, 0x15172a, 0.62);
-        const pauseCard = this.scene.add.graphics();
-        pauseCard.fillStyle(0xfff9e9, 1);
-        pauseCard.fillRoundedRect(92, 200, 316, 120, 20);
-        pauseCard.lineStyle(2, 0x202440, 1);
-        pauseCard.strokeRoundedRect(93, 201, 314, 118, 19);
-        this.pausedcovertext = this.scene.add.text(250, 234, 'PAUSED', {
-            fontFamily: 'Bienvenu, Arial, sans-serif',
-            fontSize: '32px',
-            color: '#202440',
-        }).setOrigin(0.5, 0.5);
-        this.pausedcoverhelp = this.scene.add.text(250, 276, 'Press P or Esc to resume', {
-            fontFamily: 'Arial, sans-serif',
-            fontSize: '15px',
-            fontStyle: 'bold',
-            color: '#202440',
-        }).setOrigin(0.5, 0.5);
-        this.pausedcoverhelp2 = this.scene.add.text(250, 298, 'or click the play button below.', {
-            fontFamily: 'Arial, sans-serif',
+        this.pausedcoverbg = this.scene.add.rectangle(0, 0, 500, 520, 0x000000, 0.5)
+            .setOrigin(0, 0);
+        this.pausedcovertext = this.scene.add.text(0, 0, 'PAUSED', {
+            fontFamily: 'Game, Bienvenu, Arial, sans-serif',
             fontSize: '14px',
-            color: '#4b536d',
-        }).setOrigin(0.5, 0.5);
-        this.pausedcover.add([this.pausedcoverbg, pauseCard, this.pausedcovertext, this.pausedcoverhelp, this.pausedcoverhelp2]);
+            color: '#ffffff',
+        }).setOrigin(0, 0);
+        this.pausedcover.add([this.pausedcoverbg, this.pausedcovertext]);
         this.pausedcover.setVisible(false);
 
-        // Statistics panel (236,8,256,24): separate label/value objects
-        // so digits never shift the labels.
-        const statsBg = this.scene.add.graphics();
-        statsBg.fillStyle(0x202440, 1);
-        statsBg.fillRoundedRect(236, 8, 256, 24, 8);
-        statsBg.lineStyle(2, 0xffe339, 1);
-        statsBg.strokeRoundedRect(237, 9, 254, 22, 7);
-        this.statsBg = statsBg;
-        this.timeLabel = this.scene.add.text(244, 20, 'TIME', {
-            fontFamily: 'Arial, sans-serif', fontSize: '12px', fontStyle: 'bold', color: '#8be6cf',
-        }).setOrigin(0, 0.5);
-        this.timeValue = this.scene.add.text(372, 20, '0:00:000', {
-            fontFamily: 'Courier New, monospace', fontSize: '14px', color: '#ffffff',
-        }).setOrigin(1, 0.5);
-        this.statsDivider = this.scene.add.rectangle(380, 20, 2, 16, 0xffffff, 0.3);
-        this.deathsLabel = this.scene.add.text(388, 20, 'DEATHS', {
-            fontFamily: 'Arial, sans-serif', fontSize: '12px', fontStyle: 'bold', color: '#8be6cf',
-        }).setOrigin(0, 0.5);
-        this.deathsValue = this.scene.add.text(484, 20, '0', {
-            fontFamily: 'Courier New, monospace', fontSize: '14px', color: '#ffffff',
-        }).setOrigin(1, 0.5);
-        // Back-compat alias used by updateUiText() callers/tests.
-        this.toprighttext = this.timeValue;
-
-        // Bottom control bar (8,464,484,32).
-        const barBg = this.scene.add.graphics();
-        barBg.fillStyle(0x202440, 1);
-        barBg.fillRoundedRect(8, 464, 484, 32, 8);
-        barBg.lineStyle(2, 0xffe339, 1);
-        barBg.strokeRoundedRect(9, 465, 482, 30, 7);
-        this.leveldisplay = this.scene.add.text(16, 480, this.displayname, {
-            fontFamily: 'Arial, sans-serif',
-            fontSize: '13px',
-            fontStyle: 'bold',
-            color: '#ffe339',
-        }).setOrigin(0, 0.5);
-        this.helptext = this.scene.add.text(116, 480, 'PgUp/Dn scroll · P/Esc pause', {
-            fontFamily: 'Arial, sans-serif',
+        // Top-right TIME / DEATHS text: mirrors SubmitMenu.maketextdisplay(380,0,...,12,120,60)
+        // right-aligned with no background box.
+        this.toprighttext = this.scene.add.text(380, 0, 'TIME: 0:00:000\nDEATHS:0', {
+            fontFamily: 'Game, Bienvenu, Arial, sans-serif',
             fontSize: '12px',
-            color: '#ffffff',
-        }).setOrigin(0, 0.5);
+            color: '#000000',
+            fixedWidth: 120,
+            align: 'right',
+        }).setOrigin(0, 0);
 
-        this.menubutton = this.makeUiButton(this.usebackbutton ? 'btn_back' : 'btn_menu', 300, 469, () => {
+        // Bottom-left level name pill tucked at (-10, 503) + text at (2, 504).
+        this.leveldisplayimg = this.scene.add.image(-10, 503, 'btn_leveldisplay').setOrigin(0, 0);
+        this.leveldisplay = this.scene.add.text(2, 504, this.displayname, {
+            fontFamily: 'Game, Bienvenu, Arial, sans-serif',
+            fontSize: '10px',
+            color: '#000000',
+        }).setOrigin(0, 0);
+
+        // Bottom-right buttons tucked at y=503 (mirrors GameEngine.as size=45).
+        const size = 45;
+        const menuX = 503 - size * 1;
+        let muteX = 503 - size * 2;
+        let pauseX = 503 - size * 3;
+        let skipX = 503 - size * 4;
+
+        if (this.usebackbutton) {
+            skipX = 503 - size * 2;
+            muteX = 503 - size * 3;
+            pauseX = 503 - size * 4;
+        }
+
+        this.menubutton = this.makeUiButton('btn_menu', menuX, 503, () => {
             this.handleMenuButton();
+        });
+        this.pausebutton = this.makeUiButton('btn_pause', pauseX, 503, () => {
+            this.togglePause();
+        });
+        this.mutebutton = this.makeUiButton(this.getMuteButtonTexture(), muteX, 503, () => {
+            this.handleMuteButton();
         });
         this.skipbutton = null;
         if (this.hasskip) {
-            this.skipbutton = this.makeUiButton('btn_skip', 348, 469, () => {
+            this.skipbutton = this.makeUiButton(this.usebackbutton ? 'btn_back' : 'btn_skip', skipX, 503, () => {
                 this.handleSkipButton();
             });
         }
-        this.mutebutton = this.makeUiButton(this.getMuteButtonTexture(), 396, 469, () => {
-            this.handleMuteButton();
-        });
-        this.pausebutton = this.makeUiButton('btn_pause', 444, 469, () => {
-            this.togglePause();
-        });
 
         this.uiContainer.add([
             this.pausedcover,
-            statsBg,
-            this.timeLabel,
-            this.timeValue,
-            this.statsDivider,
-            this.deathsLabel,
-            this.deathsValue,
-            barBg,
+            this.toprighttext,
+            this.leveldisplayimg,
             this.leveldisplay,
-            this.helptext,
             this.menubutton,
-            this.mutebutton,
             this.pausebutton,
+            this.mutebutton,
         ]);
         if (this.skipbutton) {
             this.uiContainer.add(this.skipbutton);
@@ -497,6 +499,14 @@ export default class GameEngine {
                         block.simpleupdate(this);
                     }
                 }
+                // If block.update() removed itself from blockArray (e.g.
+                // Rocket, Bullet, RocketParticle, BossActivate, RocketBoss),
+                // step back so we don't skip the next element or run
+                // clearAbove/clearBelow on an already-deactivated/pooled item.
+                if (blockArray[bi] !== block) {
+                    bi--;
+                    continue;
+                }
                 this.clearAbove(block);
                 if (this.clearBelow(block, blockArray, bi)) {
                     bi--;
@@ -529,6 +539,9 @@ export default class GameEngine {
             if (this.bgcounter > 0 && this.bg_y < -1) {
                 this.bg_y += scrollSpd / 3;
                 this.bgcounter = 0;
+            }
+            if (this.bg_y > 0) {
+                this.bg_y = 0;
             }
             this.calcBgScrollRect();
             this.gameScroll(scrollSpd);
@@ -580,8 +593,15 @@ export default class GameEngine {
     }
 
     createPlayer() {
-        const spawn = this.getPlayerSpawnPosition();
-        this.testguy = new Guy(this.scene, this.worldContainer, spawn.x, spawn.y);
+        // Mirrors GameEngine.as line 101: testguy = new Guy(250, 250).
+        // Spawning at (250, 250) is required for levels like W1-10 (box
+        // puzzle), W2-9 (bottom boost pad), and W3-8 (under-platform boost).
+        this.testguy = new Guy(
+            this.scene,
+            this.worldContainer,
+            GameEngine.DEFAULT_PLAYER_X,
+            GameEngine.DEFAULT_PLAYER_Y,
+        );
     }
 
     getPlayerSpawnPosition() {
@@ -646,61 +666,17 @@ export default class GameEngine {
     }
 
     updateUiText() {
-        if (!this.timeValue) {
+        if (!this.toprighttext) {
             return;
         }
-        this.timeValue.setText(GameEngine.gettimet(this.game_time));
-        if (this.deathsValue) {
-            this.deathsValue.setText(String(this.deathcount));
-        }
-        if (this.helptext) {
-            this.helptext.setText(this.ispaused ? 'PgUp/Dn scroll · P/Esc resume' : 'PgUp/Dn scroll · P/Esc pause');
-        }
-        // Baseline layout is fixed (spec 4.3): TIME label at 244, time
-        // value right edge at 372, divider at 380-382, DEATHS label at
-        // 388, death count right edge at 484. Labels/divider never move
-        // with the digits. Only when a value exceeds its allocation
-        // (e.g. 10:00:000, 4-digit deaths) does the panel expand
-        // leftward from x=492, shifting the whole group together.
-        if (this.statsBg && this.deathsValue) {
-            const timeW = this.timeValue.width;
-            const deathsW = this.deathsValue.width;
-            const needed = 8 + 34 + 8 + Math.max(timeW, 90) + 8 + 2 + 8 + 52 + 8 + Math.max(deathsW, 40) + 8;
-            const width = Math.max(256, needed);
-            const left = 492 - width;
-            this.statsBg.clear();
-            this.statsBg.fillStyle(0x202440, 1);
-            this.statsBg.fillRoundedRect(left, 8, width, 24, 8);
-            this.statsBg.lineStyle(2, 0xffe339, 1);
-            this.statsBg.strokeRoundedRect(left + 1, 9, width - 2, 22, 7);
-            const shift = left - 236;
-            this.timeLabel.setX(244 + shift);
-            this.timeValue.setX(372 + shift);
-            if (this.statsDivider) {
-                this.statsDivider.setX(380 + shift);
-            }
-            this.deathsLabel.setX(388 + shift);
-            this.deathsValue.setX(484 + shift);
-        }
+        this.toprighttext.setText(`TIME: ${GameEngine.gettimet(this.game_time)}\nDEATHS:${this.deathcount}`);
     }
 
     makeUiButton(texture, x, y, callback) {
         const button = this.scene.add.image(x, y, texture)
             .setOrigin(0, 0)
-            .setInteractive(
-                new Phaser.Geom.Rectangle(-2, -3, 46, 28),
-                Phaser.Geom.Rectangle.Contains,
-                { useHandCursor: true },
-            );
-        button.on('pointerdown', () => {
-            button.setY(y + 1);
-            this.scene.time.delayedCall(80, () => {
-                if (button.active) {
-                    button.setY(y);
-                }
-            });
-            callback();
-        });
+            .setInteractive({ useHandCursor: true });
+        button.on('pointerdown', callback);
         button.on('pointerover', () => {
             button.setAlpha(0.85);
         });
@@ -1182,6 +1158,11 @@ export default class GameEngine {
         const restartData = this.sceneData ? { ...this.sceneData, deathcount: this.deathcount } : null;
         const currentFunction = this.curfunction;
         if (currentFunction && typeof currentFunction === 'object') {
+            // Mirrors TutorialGame.as startLevel(): accumulate time spent
+            // on failed attempts into prev_game_time_store for Total Time.
+            if (typeof currentFunction.prev_game_time_store === 'number') {
+                currentFunction.prev_game_time_store += this.game_time || 0;
+            }
             currentFunction.currentGame = null;
             currentFunction.currentgame = null;
         }

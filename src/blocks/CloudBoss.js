@@ -55,15 +55,16 @@ export default class CloudBoss extends FalldownBlock {
         }
         this.cloudbody.add([this.cloud1, this.cloud2, this.cloud3]);
         this.cloudcontainer.add(this.cloudbody);
-        this.container.add(this.cloudcontainer);
-
-        // Background snow container.
+        // Background snow + storm darkness container. Added BEFORE
+        // cloudcontainer, mirroring CloudBoss.as lines 47-48, so the dark
+        // storm overlay sits behind the cloud and lightning bolt.
         this.backgroundcontainer = scene.add.container(0, 0);
         this.backgroundfill = scene.add.rectangle(0, 0, 500, 520, 0x000000, 1)
             .setOrigin(0, 0)
             .setAlpha(0.1);
         this.backgroundcontainer.add(this.backgroundfill);
         this.container.add(this.backgroundcontainer);
+        this.container.add(this.cloudcontainer);
 
         this.particlesarray = [];
 
