@@ -278,9 +278,9 @@ function createContactShadowTexture(THREE) {
     const c = makeCanvas(size, size);
     const ctx = c.getContext('2d');
     const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 58);
-    g.addColorStop(0.0, 'rgba(57, 39, 64, 0.72)');
-    g.addColorStop(0.55, 'rgba(57, 39, 64, 0.32)');
-    g.addColorStop(1.0, 'rgba(57, 39, 64, 0.0)');
+    g.addColorStop(0.0, 'rgba(7, 24, 30, 0.78)');
+    g.addColorStop(0.55, 'rgba(7, 24, 30, 0.36)');
+    g.addColorStop(1.0, 'rgba(7, 24, 30, 0.0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
     return toThreeTexture(THREE, c, { repeat: false, srgb: true });
@@ -351,34 +351,32 @@ export function createPaperSpeechTexture(THREE, text, flipped = false) {
         ctx.closePath();
     };
 
-    // Soft Codex-spec plum drop shadow offset (1.5, 3.0), blur 3.5 logical units
+    // Warm botanical vellum speech card with deep nocturnal shadow
     ctx.save();
-    ctx.shadowColor = 'rgba(57, 39, 64, 0.34)';
-    ctx.shadowBlur = 3.5 * scale;
-    ctx.shadowOffsetX = 1.5 * scale;
-    ctx.shadowOffsetY = 3.0 * scale;
+    ctx.shadowColor = 'rgba(7, 22, 28, 0.44)';
+    ctx.shadowBlur = 4.0 * scale;
+    ctx.shadowOffsetX = 1.8 * scale;
+    ctx.shadowOffsetY = 3.2 * scale;
     traceBubble();
     const grad = ctx.createLinearGradient(padX, padY, padX, padY + bh);
-    grad.addColorStop(0, '#EEEAE7');
-    grad.addColorStop(1, '#E3DFDB');
+    grad.addColorStop(0, '#F7F0DF');
+    grad.addColorStop(1, '#E8DCBF');
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.restore();
 
-    // Clip all interior paper grain & fold highlights strictly inside the bubble silhouette!
+    // Clip all interior botanical paper fibers & golden rim highlights strictly inside the bubble!
     ctx.save();
     traceBubble();
     ctx.clip();
-    // Subtle sunlit top-left folded paper highlight
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.fillStyle = 'rgba(255, 250, 232, 0.50)';
     ctx.fillRect(padX, padY, bw, 3 * scale);
-    // Subtle cotton fiber strokes strictly inside clip
     for (let i = 0; i < 160; i++) {
         const fx = padX + rng() * bw;
         const fy = padY + rng() * bh;
         const len = (3 + rng() * 8) * scale;
         const ang = rng() * Math.PI;
-        ctx.strokeStyle = rng() > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(85,72,92,0.045)';
+        ctx.strokeStyle = rng() > 0.5 ? 'rgba(255,250,228,0.28)' : 'rgba(92,70,42,0.055)';
         ctx.lineWidth = 0.7 * scale;
         ctx.beginPath();
         ctx.moveTo(fx, fy);
@@ -387,14 +385,14 @@ export function createPaperSpeechTexture(THREE, text, flipped = false) {
     }
     ctx.restore();
 
-    // Crisp subtle paper rim
+    // Warm antique-gold parchment border
     traceBubble();
-    ctx.strokeStyle = 'rgba(182, 170, 166, 0.85)';
-    ctx.lineWidth = 1.1 * scale;
+    ctx.strokeStyle = 'rgba(176, 142, 92, 0.88)';
+    ctx.lineWidth = 1.25 * scale;
     ctx.stroke();
 
-    // Crisp medium-weight #272329 ink typography
-    ctx.fillStyle = '#272329';
+    // Crisp walnut-charcoal typography
+    ctx.fillStyle = '#241D18';
     ctx.font = `600 ${fontSize}px "Segoe UI", system-ui, -apple-system, sans-serif`;
     ctx.textBaseline = 'top';
     const totalTextH = lines.length * lineH;

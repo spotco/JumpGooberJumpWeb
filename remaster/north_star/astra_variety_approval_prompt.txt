@@ -1,0 +1,24 @@
+# Astra Sign-Off — Hybrid B Platform Variety & Upper Climb/Goal Concepts
+
+The owner has locked **Hybrid B** (`remaster/north_star/w1_hybrid_b_north_star.png`) as our Phase B North Star and explicitly asked us to add visual platform/island variety in code (so specific floating platforms & thin bridges can be pleated bracket-fungi or floating walnut-wood shelves alongside the primary origami-stone islands) with **your sign-off** before implementation begins.
+
+## Attached Concepts
+1. `remaster/north_star/w1_hybrid_b_north_star.png` — Locked Hybrid B Spawn North Star
+2. `remaster/north_star/w1_platform_variety_concept.png` — 4-type cohesive W1 terrain kit (1: Velvet-Moss Origami Stone Island, 2: Flat-Capped Pleated Bracket-Fungus Island, 3: Copper-Bound Walnut-Bark Floating Timber Bridge, 4: Tall Faceted Origami Wall-Slide Column)
+3. `remaster/north_star/w1_upper_cathedral_goal_concept.png` — Upper Canopy Climb & Opened Lantern-Blossom Goal Reunion Shrine
+
+## Proposed W1-1 Assignment Map (17 walls in `data/world_1/level1.xml`)
+- Ground floor (`505×84`), bottom-left stub (`46×102`), right 3-step staircase (`203×229`, `198×368`, `94×379`), upper-left ledge (`69×65`): **Origami Stone + Velvet Jade Moss** (with mini brass lanterns, glowing toadstools, sparse walnut roots & side shelf mushrooms)
+- Floating Island 1 (`x=252, y=176, 89×57`): **Origami Stone + Velvet Jade Moss**
+- Floating Island 2 (`x=108, y=91, 90×57`): **Pleated Bracket-Fungus Platform** (flat velvet moss cap + cream rim + accordion-pleated paper gills!)
+- Mid-climb Floating Island 3 (`x=118, y=-110, 91×52`): **Pleated Bracket-Fungus Platform**
+- Mid-climb Floating Island 4 (`x=262, y=-214, 90×49`): **Origami Stone + Velvet Jade Moss**
+- Right narrow shelf (`x=388, y=-309, 110×31`) & Wide thin horizontal bridge (`x=70, y=-605, 293×26`) & Summit terrace (`x=159, y=-1308, 204×35`): **Copper-Bound Walnut-Bark Floating Wood / Timber Bridge** with plush velvet moss top & glowing mushrooms!
+- Tall climb walls (`x=-43, y=-156, 59×221`; `x=464, y=-652, 37×358`; `x=-15, y=-1071, 47×388`; `x=150, y=-1308, 39×369`): **Tall Faceted Origami Wall-Slide Columns** with crisp vertical bevels, roots & shelf fungi!
+- Goal (`x=202, y=-1603, 111×144`): **Opened Vellum & Emerald Petal Lantern-Blossom Reunion Shrine** cradling happy tiny sculpted Goobers!
+
+## Your Quick Sign-Off Task
+1. **Approve or request targeted tweaks** to the 4-type platform variety kit, the W1-1 assignment map, and the Upper Canopy & Goal concept.
+2. Give **3–5 razor-sharp Phase B execution rules** (especially for hitbox-honest bracket fungi, 3D spatial parallax depth bands across the 1,600-unit climb, optical DoF, and Goal hitbox clarity) so we hit a home run on our first Phase B build.
+
+Keep it concise and high-impact!

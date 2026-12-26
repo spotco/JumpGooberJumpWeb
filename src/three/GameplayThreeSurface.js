@@ -13,10 +13,245 @@ import DioramaTextures, { createPaperSpeechTexture } from './DioramaTextures.js'
 import DioramaAssets from './DioramaAssets.js';
 import DepthBlurPipeline from './DepthBlurPipeline.js';
 import DioramaEnvironments from './DioramaEnvironments.js';
-import DioramaGoober from './DioramaGoober.js';
+import DioramaGoober, { createPixarEyeTexture } from './DioramaGoober.js';
 
 const SURFACE_ELEMENT_ID = 'gameplay-three-canvas';
-const CAMERA_FOV = 16;
+const CAMERA_FOV = 30;
+const CAMERA_Z = (GAME_HEIGHT / 2) / Math.tan((CAMERA_FOV * Math.PI) / 360);
+
+// Owner Upgrade: Organic hand-cut 3D origami stone & rolling velvet-moss geometry!
+// Keeps the exact straight collision boundary INTERNAL while sculpting natural faceted paper-rock
+// bevels, irregular organic cliff contours, tapered rocky column undersides, and chamfered
+// floating-island gem prisms so NO terrain edge looks like a rigid CAD straight line!
+function buildOrganicOrigamiStoneGeometry(THREE, w, h, depth, worldX, worldY, tileW = 164, tileH = 164, seed = 1, kind = 'cliff') {
+    const rng = mulberry32(seed + 77);
+    const shape = new THREE.Shape();
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+
+    if (kind === 'island' && w >= 48 && h >= 32) {
+        // Sculpted Hybrid-B floating origami gem-boulder: organic faceted cheeks tapering into
+        // an asymmetric hand-folded stone keel (straight gameplay landing box stays internal!)
+        const botChamferX = Math.min(24, w * 0.23) + rng() * 5.0;
+        const botChamferY = Math.min(20, h * 0.36) + rng() * 4.5;
+        const shL = 3.0 + rng() * 3.0;
+        const shR = 3.0 + rng() * 3.0;
+        const keelX = (rng() - 0.5) * w * 0.26;
+        const keelDrop = 6.5 + rng() * 4.5;
+
+        shape.moveTo(-hw + 3.5, hh - 1.5);
+        shape.lineTo(0, hh - 0.5);
+        shape.lineTo(hw - 3.5, hh - 1.5);
+        shape.lineTo(hw + shR, hh - 10);
+        shape.lineTo(hw + 1.5 - rng() * 3.5, -hh + botChamferY);
+        shape.lineTo(hw - botChamferX, -hh + 1.5);
+        shape.lineTo(keelX, -hh - keelDrop);
+        shape.lineTo(-hw + botChamferX, -hh + 2.5);
+        shape.lineTo(-hw - 1.5 + rng() * 3.5, -hh + botChamferY);
+        shape.lineTo(-hw - shL, hh - 10);
+        shape.closePath();
+    } else if (kind === 'timber' && w >= 60) {
+        // Hand-hewn gnarled tree-limb bridge (Astra P0.1): gentle organic camber/bowing, uneven
+        // staggered bark undersides, softened shoulders & split natural broken-wood ends!
+        const segs = Math.max(5, Math.min(12, Math.round(w / 28)));
+        const endJagL = 6.5 + rng() * 3.5;
+        const endJagR = 6.0 + rng() * 4.0;
+        const camber = (rng() > 0.5 ? 1 : -1) * 2.2;
+        shape.moveTo(-hw - 3.0, hh - 3.5);
+        shape.lineTo(-hw + 5.0, hh - 0.5);
+        for (let i = 1; i < segs; i++) {
+            const t = i / segs;
+            const tx = -hw + t * w;
+            const bow = Math.sin(t * Math.PI) * camber * 0.55;
+            const ty = hh + bow + Math.sin(i * 2.3 + seed) * 2.4 - 0.8;
+            shape.lineTo(tx, ty);
+        }
+        shape.lineTo(hw - 4.0, hh - 0.8);
+        shape.lineTo(hw + endJagR * 0.85, hh * 0.42);
+        shape.lineTo(hw - 2.2, hh * 0.02);
+        shape.lineTo(hw + endJagR, -hh * 0.46);
+        shape.lineTo(hw - 5.0, -hh + 1.5);
+        for (let i = segs - 1; i >= 1; i--) {
+            const t = i / segs;
+            const tx = -hw + t * w;
+            const bow = Math.sin(t * Math.PI) * camber;
+            const knot = Math.cos(i * 2.7 + seed) * 3.6 + (i % 3 === 1 ? -2.4 : 1.0);
+            shape.lineTo(tx, -hh + bow + knot);
+        }
+        shape.lineTo(-hw - endJagL * 0.7, -hh + 2.5);
+        shape.lineTo(-hw + 3.0, -hh * 0.26);
+        shape.lineTo(-hw - endJagL, hh * 0.18);
+        shape.closePath();
+    } else if (kind === 'column') {
+        // Organic fractured origami basalt pillar (Astra P0.1): keep active slide face gently
+        // beveled (~3px) while sculpting dramatic stepped rock shoulders & asymmetric fractured
+        // crystal bottom point on the non-contact side so NO pillar looks like an extrusion!
+        const stepsY = Math.max(5, Math.min(14, Math.round(h / 32)));
+        const leftIsContact = worldX > 250;
+        const jagL = leftIsContact ? 2.8 : 7.8;
+        const jagR = leftIsContact ? 7.8 : 2.8;
+        const keelX = (leftIsContact ? 0.18 : -0.18) * w;
+        const keelDrop = 11.5 + rng() * 6.0;
+
+        shape.moveTo(-hw + 3.0, hh - 1.5);
+        shape.lineTo(hw - 3.0, hh - 1.5);
+        for (let i = 1; i < stepsY; i++) {
+            const t = i / stepsY;
+            const ty = hh - t * (h - 10);
+            const shoulder = Math.sin(t * Math.PI * 2.4 + seed) * jagR + (rng() - 0.45) * (jagR * 0.7);
+            shape.lineTo(hw + shoulder, ty);
+        }
+        shape.lineTo(hw - Math.min(12, w * 0.22), -hh + 6);
+        shape.lineTo(keelX, -hh - keelDrop);
+        shape.lineTo(-hw + Math.min(12, w * 0.22), -hh + 6);
+        for (let i = stepsY - 1; i >= 1; i--) {
+            const t = i / stepsY;
+            const ty = hh - t * (h - 10);
+            const shoulder = Math.cos(t * Math.PI * 2.2 + seed) * jagL + (rng() - 0.45) * (jagL * 0.7);
+            shape.lineTo(-hw - shoulder, ty);
+        }
+        shape.closePath();
+    } else {
+        // Organic hand-cut folded-paper cliff / terrace: bold macro rock shoulders interspersed
+        // with smaller fractured origami facets (straight gameplay boundary stays internal!)
+        const stepsY = Math.max(4, Math.min(12, Math.round(h / 32)));
+        const jagAmp = 8.2;
+
+        shape.moveTo(-hw + 3.0, hh - 1.5);
+        shape.lineTo(hw - 3.0, hh - 1.5);
+        for (let i = 1; i < stepsY; i++) {
+            const t = i / stepsY;
+            const ty = hh - t * h;
+            const macro = Math.sin(t * Math.PI * 2.1 + seed) * jagAmp;
+            const micro = (rng() - 0.45) * 5.2;
+            shape.lineTo(hw + macro + micro, ty);
+        }
+        shape.lineTo(hw - 4.0, -hh);
+        const stepsX = Math.max(2, Math.min(8, Math.round(w / 52)));
+        for (let i = 1; i < stepsX; i++) {
+            const tx = hw - (i / stepsX) * w;
+            const jy = Math.sin(i * 2.1 + seed) * 4.5 + (rng() - 0.5) * 4.0;
+            shape.lineTo(tx, -hh + jy);
+        }
+        shape.lineTo(-hw + 4.0, -hh);
+        for (let i = stepsY - 1; i >= 1; i--) {
+            const t = i / stepsY;
+            const ty = hh - t * h;
+            const macro = Math.cos(t * Math.PI * 2.0 + seed) * jagAmp;
+            const micro = (rng() - 0.45) * 5.2;
+            shape.lineTo(-hw - (macro + micro), ty);
+        }
+        shape.closePath();
+    }
+
+    const bevelSz = kind === 'column' ? 2.4 : 3.2;
+    const bevelThk = kind === 'column' ? 2.8 : 3.8;
+    const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(4, depth - bevelThk * 2),
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: bevelSz,
+        bevelThickness: bevelThk,
+    });
+    // Center along Z so front beveled face aligns cleanly at z = +depth/2
+    geom.translate(0, 0, -(depth - bevelThk * 2) * 0.5);
+    geom.computeVertexNormals();
+    applyWorldSpaceBoxUVs(geom, w, h, depth, worldX, worldY, tileW, tileH);
+    return geom;
+}
+
+// Soft continuous needle-felted wool moss blanket (Astra Blueprint #3A):
+// Replaces bumpy broccoli extrusions with a smooth, gently undulating, softly compressed
+// wool-felt cushion with rounded tapered endpoints and shallow organic waves!
+function buildOrganicMossCapGeometry(THREE, sw, padHeight, depth, worldX, seed = 1) {
+    const rng = mulberry32(seed + 511);
+    const overhangL = 3.2 + rng() * 2.2;
+    const overhangR = 3.2 + rng() * 2.2;
+    const xL = -sw * 0.5 - overhangL;
+    const xR = sw * 0.5 + overhangR;
+    const span = xR - xL;
+    const segs = Math.max(8, Math.min(28, Math.round(span / 16)));
+    const shape = new THREE.Shape();
+
+    // Softly tucked rounded wool blanket edge on left
+    shape.moveTo(xL, -padHeight * 0.58);
+    shape.quadraticCurveTo(xL - 1.2, -padHeight * 0.12, xL + 4.5, 0.8);
+
+    // Broad, shallow, gentle rolling wool blanket crown (~1.0-2.4px, NEVER lumpy broccoli!)
+    const freq = 1.6 + (seed % 3) * 0.65;
+    for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const tx = xL + t * span;
+        const endTaper = Math.sin(Math.min(1, t * 4.5) * Math.PI * 0.5) * Math.sin(Math.min(1, (1 - t) * 4.5) * Math.PI * 0.5);
+        const wave = (1.1 + Math.sin(t * Math.PI * freq + seed) * 0.85 + Math.sin(t * Math.PI * 3.2 + seed) * 0.35) * (0.45 + 0.55 * endTaper);
+        shape.lineTo(tx, Math.max(0.3, wave));
+    }
+
+    // Softly rounded wool blanket edge on right
+    shape.quadraticCurveTo(xR + 1.2, -padHeight * 0.12, xR, -padHeight * 0.60);
+
+    // Shallow, soft continuous felted underside (60% reduced clump depth — ZERO sharp triangles!)
+    for (let i = segs - 1; i >= 1; i--) {
+        const t = i / segs;
+        const tx = xL + t * span;
+        const softWave = Math.sin(t * Math.PI * (2.6 + (seed % 3)) + seed * 0.8) * 1.8;
+        const droop = -padHeight * 0.78 - Math.abs(softWave) - 0.6;
+        shape.lineTo(tx, droop);
+    }
+    shape.closePath();
+
+    const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(4, depth - 3.0),
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 1.5,
+        bevelThickness: 1.8,
+    });
+    geom.translate(0, 0, -(depth - 3.0) * 0.5);
+    geom.computeVertexNormals();
+    applyWorldSpaceBoxUVs(geom, span, padHeight + 6, depth, worldX, 0, 58, 58);
+    return geom;
+}
+
+// Organic scalloped wavy brim for bracket-fungus platforms (Astra P0.1: replaces flat rectangular cream fascia!)
+function buildOrganicFungusBrimGeometry(THREE, w, depth, worldX, seed = 1) {
+    const rng = mulberry32(seed + 809);
+    const hw = w * 0.5 + 3.0;
+    const segs = 10;
+    const shape = new THREE.Shape();
+
+    shape.moveTo(-hw, -4.5);
+    shape.quadraticCurveTo(-hw - 1.5, 0.5, -hw + 6, 1.4);
+    for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const tx = -hw + t * hw * 2;
+        const wave = 0.6 + Math.sin(t * Math.PI * 3.5 + seed) * 1.4 + Math.cos(t * Math.PI * 7.0) * 0.7;
+        shape.lineTo(tx, wave);
+    }
+    shape.quadraticCurveTo(hw + 1.5, 0.5, hw, -4.8);
+    for (let i = segs - 1; i >= 1; i--) {
+        const t = i / segs;
+        const tx = -hw + t * hw * 2;
+        const thick = 4.2 + Math.abs(Math.sin(t * Math.PI * 4.0 + seed)) * 3.8 + rng() * 1.2;
+        shape.lineTo(tx, -thick);
+    }
+    shape.closePath();
+
+    const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(4, depth - 3.2),
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 1.6,
+        bevelThickness: 2.0,
+    });
+    geom.translate(0, 0, -(depth - 3.2) * 0.5);
+    geom.computeVertexNormals();
+    applyWorldSpaceBoxUVs(geom, w + 6, 12, depth, worldX, 0, 80, 80);
+    return geom;
+}
 
 function mulberry32(seed) {
     let a = seed >>> 0;
@@ -117,6 +352,7 @@ export default class GameplayThreeSurface {
         this.farScene = null;
         this.midScene = null;
         this.nearScene = null;
+        this.extremeFgScene = null;
         this.shadowMaskScene = null;
         this.shadowMaskGroup = null;
         this.fgScene = null;
@@ -135,6 +371,7 @@ export default class GameplayThreeSurface {
         this.lastCurrentY = 0;
         this.elapsedSec = 0;
         this.freezeCosmeticTime = false;
+        this.hideSpeechCards = false;
         this.cloudOverlayMat = null;
         this.cloudOverlayMesh = null;
 
@@ -190,16 +427,16 @@ export default class GameplayThreeSurface {
         this.domElement.style.pointerEvents = 'none';
         gameContainer.appendChild(this.domElement);
 
-        // Telephoto PerspectiveCamera locked 1:1 to Phaser logical coordinates at z = 0!
+        // Miniature macro PerspectiveCamera (FOV 30, camZ ~970.33) locked 1:1 to Phaser logical coords at z = 0!
         const aspect = GAME_WIDTH / GAME_HEIGHT;
-        const camZ = (GAME_HEIGHT / 2) / Math.tan((CAMERA_FOV * Math.PI) / 360);
-        this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, aspect, 100, 4000);
-        this.camera.position.set(GAME_WIDTH / 2, -GAME_HEIGHT / 2, camZ);
+        this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, aspect, 40, 14000);
+        this.camera.position.set(GAME_WIDTH / 2, -GAME_HEIGHT / 2, CAMERA_Z);
         this.camera.lookAt(GAME_WIDTH / 2, -GAME_HEIGHT / 2, 0);
 
         this.farScene = new THREE.Scene();
         this.midScene = new THREE.Scene();
         this.nearScene = new THREE.Scene();
+        this.extremeFgScene = new THREE.Scene();
         this.shadowMaskScene = new THREE.Scene();
         this.shadowMaskGroup = new THREE.Group();
         this.shadowMaskScene.add(this.shadowMaskGroup);
@@ -213,7 +450,7 @@ export default class GameplayThreeSurface {
         this.textures = new DioramaTextures(THREE);
         this.assets = new DioramaAssets(THREE);
         this.blurPipeline = new DepthBlurPipeline(THREE, this.renderer);
-        this.environments = new DioramaEnvironments(THREE, this.textures, this.assets);
+        this.environments = new DioramaEnvironments(THREE, this.textures, this.assets, CAMERA_Z);
         this.goober = new DioramaGoober(THREE, this.textures, this.assets, this.worldGroup);
 
         this._buildSharedGeometryAndMaterials();
@@ -238,16 +475,18 @@ export default class GameplayThreeSurface {
         return true;
     }
 
-    // Codex Section 3.1 Dedicated World 1 Studio Lighting Rig (~3.4:1 key-to-fill!)
+    // Unified Pixar Miniature Studio Lighting Rig (Astra Blueprint #1C & #3E):
+    // Strong warm soft upper-left studio key + restrained cool atmosphere fill + crisp golden-green
+    // backlight rim -> delivers genuine ~150-luma crown-to-belly Pixar modeling on Goober & craft forms!
     _addLighting(targetScene, castShadows) {
         const THREE = this.THREE;
         const isHarness = Boolean(document.getElementById('e2e-results'));
 
-        const hemi = new THREE.HemisphereLight(0xfff7fa, 0xc7abc8, 1.10);
+        const hemi = new THREE.HemisphereLight(0xb8ecef, 0x0d222b, 0.62);
         targetScene.add(hemi);
 
-        const key = new THREE.DirectionalLight(0xfff1e0, 2.20);
-        key.position.set(20, 85, 420);
+        const key = new THREE.DirectionalLight(0xffebc7, 2.75);
+        key.position.set(-125, 195, 380);
         key.target.position.set(250, -260, 0);
         if (castShadows) {
             key.castShadow = true;
@@ -262,17 +501,24 @@ export default class GameplayThreeSurface {
             key.shadow.camera.far = 900;
             key.shadow.bias = -0.00025;
             key.shadow.normalBias = 0.18;
-            key.shadow.radius = 2.4;
+            key.shadow.radius = 2.6;
         }
         targetScene.add(key);
         targetScene.add(key.target);
 
-        const fill = new THREE.DirectionalLight(0xdce9ff, 0.65);
-        fill.position.set(510, -180, 340);
+        // Restrained cool atmospheric fill from right (keeps belly shadows velvety & rich!)
+        const fill = new THREE.DirectionalLight(0x6dd6de, 0.38);
+        fill.position.set(520, -120, 290);
         targetScene.add(fill);
 
-        const rim = new THREE.DirectionalLight(0xe0d8ff, 0.40);
-        rim.position.set(430, -40, -160);
+        // Gentle warm amber lantern bounce from below
+        const bounce = new THREE.DirectionalLight(0xffb858, 0.22);
+        bounce.position.set(220, -490, 240);
+        targetScene.add(bounce);
+
+        // Warm chartreuse-teal silhouette rim light catching Goober's crown & fuzzy wool moss fibers!
+        const rim = new THREE.DirectionalLight(0xd2f5bc, 0.56);
+        rim.position.set(360, 80, -180);
         targetScene.add(rim);
     }
 
@@ -297,7 +543,74 @@ export default class GameplayThreeSurface {
             toneMapped: false,
         });
 
-        // Photographic macro-lit layered slate-blue cardstock platform materials
+        // Lanternroot x Moonpetal Hybrid B World 1 Authentic Handcrafted Paper & Wool-Felt Materials!
+        // (Astra Blueprint #3: heavy matte cotton cardstock, soft needle-felted wool, matte kraft bark!)
+        this.lrSlateMat = new THREE.MeshStandardMaterial({
+            color: 0xa2b2c4,
+            roughness: 0.96,
+            metalness: 0.0,
+            normalScale: new THREE.Vector2(0.22, 0.22),
+            emissive: 0x060c14,
+            emissiveIntensity: 0.03,
+        });
+        this.lrMossMat = new THREE.MeshStandardMaterial({
+            color: 0xc2d8c2,
+            roughness: 0.97,
+            metalness: 0.0,
+            normalScale: new THREE.Vector2(0.20, 0.20),
+            emissive: 0x071a12,
+            emissiveIntensity: 0.07,
+        });
+        this.lrMossWarmLipMat = new THREE.MeshStandardMaterial({
+            color: 0x7aa468,
+            roughness: 0.95,
+            metalness: 0.0,
+            emissive: 0x16220c,
+            emissiveIntensity: 0.08,
+        });
+        this.lrBarkMat = new THREE.MeshStandardMaterial({
+            color: 0xd4bba4,
+            roughness: 0.94,
+            metalness: 0.0,
+            normalScale: new THREE.Vector2(0.36, 0.36),
+            emissive: 0x120a05,
+            emissiveIntensity: 0.06,
+        });
+        this.lrGillsMat = new THREE.MeshStandardMaterial({
+            color: 0xedd3a4,
+            roughness: 0.90,
+            metalness: 0.0,
+            normalScale: new THREE.Vector2(0.48, 0.48),
+            emissive: 0x3b220c,
+            emissiveIntensity: 0.14,
+        });
+        this.lrFungusRimMat = new THREE.MeshStandardMaterial({
+            color: 0xebd7b2,
+            bumpMap: this.textures.paperBump,
+            bumpScale: 0.18,
+            roughness: 0.90,
+            metalness: 0.0,
+            emissive: 0x261a0b,
+            emissiveIntensity: 0.10,
+        });
+        // Natural matte hand-wrapped twine / kraft-paper binding around timber bridges
+        this.lrCopperWireMat = new THREE.MeshStandardMaterial({
+            color: 0xa4805a,
+            roughness: 0.84,
+            metalness: 0.06,
+            emissive: 0x1a0e06,
+            emissiveIntensity: 0.05,
+        });
+        // Subtle cool-slate vertical wall-slide bevel ONLY on exposed standalone climb columns
+        this.lrWallBevelMat = new THREE.MeshStandardMaterial({
+            color: 0x4d647a,
+            roughness: 0.82,
+            metalness: 0.0,
+            emissive: 0x162834,
+            emissiveIntensity: 0.20,
+        });
+
+        // Legacy compatibility materials for Worlds 2 & 3
         const makeStoneMat = (fallbackHex) => new THREE.MeshStandardMaterial({
             color: fallbackHex,
             roughness: 0.90,
@@ -305,38 +618,17 @@ export default class GameplayThreeSurface {
             normalScale: new THREE.Vector2(0.32, 0.32),
             emissive: 0x000000,
         });
-        this.stoneW1Mats = {
-            horiz: makeStoneMat(0x647d96),
-            vert: makeStoneMat(0x5a728c),
-            mass: makeStoneMat(0x607891),
-        };
-        // Tactile slate-blue outer cardstock framing border + subtle tile join shadow groove
-        this.wallFrameMat = new THREE.MeshStandardMaterial({
-            color: 0x6f87a0,
-            bumpMap: this.textures.paperBump,
-            bumpScale: 0.18,
-            roughness: 0.88,
-            metalness: 0.0,
-        });
-        this.wallSeamMat = new THREE.MeshStandardMaterial({
-            color: 0x2b3c50,
-            roughness: 0.95,
-            metalness: 0.0,
-        });
         this.stoneOtherMats = {
             2: makeStoneMat(0x6a7896),
             3: makeStoneMat(0x555d73),
         };
-
-        // Dark recessed backing sheet behind each stone block (soft laminated paper depth)
         this.wallBackingMat = new THREE.MeshStandardMaterial({
-            color: 0x3b5068,
-            roughness: 0.90,
+            color: 0x182230,
+            roughness: 0.92,
             metalness: 0.0,
         });
-        // Exposed pale cut-paper top rim ridge (#91A8BB)
         this.wallTopRimMats = {
-            1: new THREE.MeshStandardMaterial({ color: 0x99b3c7, roughness: 0.85, metalness: 0.0 }),
+            1: new THREE.MeshStandardMaterial({ color: 0x4b9376, roughness: 0.88, metalness: 0.0 }),
             2: new THREE.MeshStandardMaterial({ color: 0xcfe2f5, roughness: 0.85, metalness: 0.0 }),
             3: new THREE.MeshStandardMaterial({ color: 0xf4f6fb, roughness: 0.92, metalness: 0.0 }),
         };
@@ -456,31 +748,38 @@ export default class GameplayThreeSurface {
     }
 
     _upgradeMaterialsWithBlenderBakes() {
-        if (!this.assets || !this.stoneW1Mats) return;
+        if (!this.assets) return;
         const THREE = this.THREE;
 
-        for (const variant of ['horiz', 'vert', 'mass']) {
-            const alb = this.assets.getTex(`stone_w1_${variant}_albedo`);
-            const nrm = this.assets.getTex(`stone_w1_${variant}_normal`);
+        const bindPbr = (mat, albKey, nrmKey, nrmScale = 0.80, emissiveBoost = 0.0) => {
+            if (!mat) return;
+            const alb = this.assets.getTex(albKey);
+            const nrm = this.assets.getTex(nrmKey);
             if (alb) {
-                const m = this.stoneW1Mats[variant];
-                // Preserve photographic layered cardstock micro-relief without crushing dark crevices!
-                m.color.setHex(0xb8c0cc);
-                m.map = alb;
-                m.emissive.setHex(0xffffff);
-                m.emissiveMap = alb;
-                m.emissiveIntensity = 0.26;
-                if (nrm) {
-                    m.normalMap = nrm;
-                    m.normalScale = new THREE.Vector2(0.32, 0.32);
+                mat.map = alb;
+                if (emissiveBoost > 0) {
+                    mat.emissive.setHex(0xffffff);
+                    mat.emissiveMap = alb;
+                    mat.emissiveIntensity = emissiveBoost;
                 }
-                m.needsUpdate = true;
+                if (nrm) {
+                    mat.normalMap = nrm;
+                    mat.normalScale = new THREE.Vector2(nrmScale, nrmScale);
+                }
+                mat.needsUpdate = true;
             }
-        }
+        };
+
+        // World 1 Hybrid B Lanternroot x Moonpetal craft PBR bindings
+        bindPbr(this.lrSlateMat, 'lr_slate_albedo', 'lr_slate_normal', 0.85, 0.15);
+        bindPbr(this.lrMossMat, 'lr_moss_albedo', 'lr_moss_normal', 0.68, 0.20);
+        bindPbr(this.lrBarkMat, 'lr_bark_albedo', 'lr_bark_normal', 0.78, 0.18);
+        bindPbr(this.lrGillsMat, 'lr_gills_albedo', 'lr_gills_normal', 0.90, 0.20);
+
         for (const w of [2, 3]) {
             const alb = this.assets.getTex(`stone_w${w}_albedo`);
             const nrm = this.assets.getTex(`stone_w${w}_normal`);
-            if (alb) {
+            if (alb && this.stoneOtherMats[w]) {
                 const m = this.stoneOtherMats[w];
                 m.color.setHex(0xffffff);
                 m.map = alb;
@@ -501,7 +800,6 @@ export default class GameplayThreeSurface {
             }
             this.coralResinMat.needsUpdate = true;
         }
-        // Upgrade any already-created FlowerBoss or BoostFruit fallback meshes once models arrive!
         for (const entry of this.entityMeshes.values()) {
             if (typeof entry.onAssetsReady === 'function') {
                 entry.onAssetsReady();
@@ -561,7 +859,10 @@ export default class GameplayThreeSurface {
         const worldIdx = this._resolveWorld(engine);
         if (this.activeWorld !== worldIdx || !this.environments.worldIndex) {
             this.activeWorld = worldIdx;
-            this.environments.build(worldIdx, this.farScene, this.midScene, this.nearScene);
+            this.environments.build(worldIdx, this.farScene, this.midScene, this.nearScene, this.extremeFgScene);
+            if (this.blurPipeline) {
+                this.blurPipeline.setShadowColor(worldIdx === 1 ? 0x071a22 : 0x463052);
+            }
         }
         if (this.goober) {
             this.goober.resetForLevel();
@@ -643,6 +944,235 @@ export default class GameplayThreeSurface {
         }
     }
 
+    // Helper: attach a crisp Nano Banana craft prop cutout (e.g. toadstools, post lantern, lotus bud,
+    // shelf fungi, dangling roots) onto a terrain block, with automatic texture refresh on async load!
+    _addTerrainPropCutout(group, disposables, propBindings, {
+        texKey,
+        x,
+        y,
+        z = 2.0,
+        w = 28,
+        h = 28,
+        flipX = false,
+        rotZ = 0,
+        tint = 0xffffff,
+        glowSize = 0,
+        glowOpacity = 0.0,
+        glowColor = 0xffdd88,
+        glowYOff = 0,
+    }) {
+        const THREE = this.THREE;
+        const tex = this.assets ? this.assets.getTex(texKey) : null;
+        const mat = new THREE.MeshBasicMaterial({
+            color: tint,
+            map: tex || null,
+            transparent: true,
+            opacity: tex ? 1.0 : 0.0,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            toneMapped: false,
+        });
+        const geom = new THREE.PlaneGeometry(w, h);
+        if (flipX) {
+            const uv = geom.attributes.uv;
+            for (let i = 0; i < uv.count; i++) {
+                uv.setX(i, 1.0 - uv.getX(i));
+            }
+            uv.needsUpdate = true;
+        }
+        disposables.push(mat, geom);
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.position.set(x, y, z);
+        mesh.rotation.z = rotZ;
+        group.add(mesh);
+        propBindings.push({ mat, texKey });
+
+        if (glowSize > 0 && glowOpacity > 0) {
+            const gMat = new THREE.SpriteMaterial({
+                map: this.textures.warmLampGlow,
+                color: glowColor,
+                transparent: true,
+                opacity: glowOpacity,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                toneMapped: false,
+            });
+            disposables.push(gMat);
+            const sp = new THREE.Sprite(gMat);
+            sp.position.set(x, y + glowYOff, z - 0.6);
+            sp.scale.set(glowSize, glowSize, 1);
+            group.add(sp);
+
+            // Physical lighting consequence (Astra P0-3): warm amber bounce light pool + dark contact
+            // shadow painted directly onto the moss/stone ledge beneath every lantern & toadstool!
+            if (y > 0 && y < 26) {
+                const poolMat = new THREE.SpriteMaterial({
+                    map: this.textures.warmLampGlow,
+                    color: 0xffba48,
+                    transparent: true,
+                    opacity: Math.min(0.32, glowOpacity * 0.62),
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                    toneMapped: false,
+                });
+                disposables.push(poolMat);
+                const pool = new THREE.Sprite(poolMat);
+                pool.position.set(x, -1.5, 2.75);
+                pool.scale.set(glowSize * 1.12, glowSize * 0.34, 1);
+                group.add(pool);
+
+                const baseShdMat = new THREE.MeshBasicMaterial({
+                    map: this.textures.contactShadow,
+                    transparent: true,
+                    opacity: 0.52,
+                    depthWrite: false,
+                    toneMapped: false,
+                });
+                disposables.push(baseShdMat);
+                const baseShd = new THREE.Mesh(this._sharedGeoms.unitPlane, baseShdMat);
+                baseShd.scale.set(w * 0.82, 4.6, 1);
+                baseShd.position.set(x, -0.6, 2.55);
+                group.add(baseShd);
+            }
+        }
+        return mesh;
+    }
+
+    // Soft needle-felted wool moss blanket + backlit fuzzy stray wool fiber silhouette strip
+    // (Astra Blueprint #3A: continuous felted wool cushion + real fuzzy wool hairs along top rim,
+    // softly tapered at both ends so ZERO rectangular carpet cutoffs ever appear!)
+    _addVelvetMossTopCaps(group, disposables, propBindings, block, layout, depth, zOff, {
+        padHeight = 6.2,
+        capMat = null,
+        patchy = false,
+        seed = 1,
+    } = {}) {
+        const THREE = this.THREE;
+        const mossStripTex = this.assets ? this.assets.getTex('lr_moss_cap_strip') : null;
+        const rng = mulberry32(seed + 409);
+
+        const addWoolBlanket = (p0, p1, hScale, cSeed) => {
+            const pw = p1 - p0;
+            if (pw < 8) return;
+            const pcx = (p0 + p1) * 0.5;
+            const padGeom = buildOrganicMossCapGeometry(THREE, pw, padHeight * hScale, depth + 2.8, block.x + p0, cSeed);
+            disposables.push(padGeom);
+            const padMesh = new THREE.Mesh(padGeom, capMat || this.lrMossMat);
+            padMesh.position.set(pcx, 0.25, -depth * 0.5 + 0.85 + zOff);
+            padMesh.castShadow = true;
+            padMesh.receiveShadow = true;
+            group.add(padMesh);
+
+            // Backlit fuzzy needle-felted wool silhouette ribbon hugging the rolling blanket top!
+            // Built with gentle horizontal wave & tapered rounded endpoints so fuzzy hairs shine naturally!
+            if (pw >= 14) {
+                const segs = Math.max(8, Math.min(24, Math.round(pw / 14)));
+                const fuzzH = Math.max(13, padHeight * hScale * 2.45);
+                const fuzzW = pw + 7.0;
+                const fuzzGeom = new THREE.PlaneGeometry(fuzzW, fuzzH, segs, 1);
+                const pos = fuzzGeom.attributes.position;
+                const uv = fuzzGeom.attributes.uv;
+                const cols = new Float32Array(pos.count * 3);
+                const uOff = rng() * 0.65;
+                const uSpan = Math.min(1.0, fuzzW / 138);
+                for (let i = 0; i < pos.count; i++) {
+                    const lx = pos.getX(i);
+                    const ly = pos.getY(i);
+                    const t = (lx + fuzzW * 0.5) / fuzzW; // 0..1 left->right
+                    const endCurve = Math.sin(Math.min(1, t * 4.5) * Math.PI * 0.5) * Math.sin(Math.min(1, (1 - t) * 4.5) * Math.PI * 0.5);
+                    // Taper thickness gently down at both ends -> soft rounded felted wool pillow ends!
+                    const waveY = Math.sin(t * Math.PI * (1.8 + (cSeed % 3) * 0.6) + cSeed) * 1.1;
+                    pos.setY(i, ly * (0.45 + 0.55 * endCurve) + waveY);
+                    uv.setX(i, uOff + t * uSpan);
+                    // Subtle warm backlit sheen on upper edge fibers
+                    const bright = ly > 0 ? (0.98 + 0.08 * endCurve) : 0.84;
+                    cols[i * 3] = bright;
+                    cols[i * 3 + 1] = bright;
+                    cols[i * 3 + 2] = bright * 0.96;
+                }
+                fuzzGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+                pos.needsUpdate = true;
+                uv.needsUpdate = true;
+
+                const fuzzMat = new THREE.MeshBasicMaterial({
+                    color: 0xf4f8ec,
+                    vertexColors: true,
+                    map: mossStripTex || null,
+                    transparent: true,
+                    opacity: mossStripTex ? 0.96 : 0.0,
+                    depthWrite: false,
+                    toneMapped: false,
+                });
+                disposables.push(fuzzGeom, fuzzMat);
+                propBindings.push({ mat: fuzzMat, texKey: 'lr_moss_cap_strip' });
+                const fuzzMesh = new THREE.Mesh(fuzzGeom, fuzzMat);
+                fuzzMesh.position.set(pcx, -padHeight * hScale * 0.16 + 1.6, 2.55 + zOff);
+                group.add(fuzzMesh);
+            }
+
+            // Narrow dark occlusion seam beneath the wool felt blanket anchoring it into cardstock rock!
+            const skMat = new THREE.MeshBasicMaterial({
+                map: this.textures.contactShadow,
+                transparent: true,
+                opacity: 0.48,
+                depthWrite: false,
+                toneMapped: false,
+            });
+            disposables.push(skMat);
+            const skirt = new THREE.Mesh(this._sharedGeoms.unitPlane, skMat);
+            skirt.scale.set(pw + 6, 7.5, 1);
+            skirt.position.set(pcx, -padHeight * hScale - 0.8, 2.25 + zOff);
+            group.add(skirt);
+        };
+
+        for (const [s0, s1] of layout.exposedTopSpans) {
+            const sw = s1 - s0;
+            if (sw < 6) continue;
+
+            if (patchy && sw >= 68) {
+                // Asymmetric soft wool moss blankets on handmade bark-paper bridges
+                const patches = sw >= 175
+                    ? [[s0 + 8, s0 + sw * 0.44, 0.92], [s0 + sw * 0.60, s0 + sw - 10, 0.80]]
+                    : [[s0 + 10, s0 + sw * 0.68, 0.86]];
+                patches.forEach(([p0, p1, hs], idx) => {
+                    addWoolBlanket(p0, p1, hs, seed + idx * 71 + Math.round(p0));
+                });
+                continue;
+            }
+
+            // Continuous, soft needle-felted wool blanket (NO segmented pillow breaks!)
+            addWoolBlanket(s0 + 1.5, s1 - 1.5, 1.0, seed + Math.round(s0));
+        }
+    }
+
+    // Astra-approved World 1 Hybrid B 4-type terrain classifier (presentation-only, zero physics change!)
+    _classifyWorld1WallType(block, worldY) {
+        const w = Math.max(2, block.w);
+        const h = Math.max(2, block.h);
+        const x = block.x;
+
+        const near = (a, b, tol = 3) => Math.abs(a - b) <= tol;
+        if (
+            (near(x, 108) && near(worldY, 91) && near(w, 90) && near(h, 57)) ||
+            (near(x, 118) && near(worldY, -110) && near(w, 91) && near(h, 52))
+        ) {
+            return 'fungus';
+        }
+        if (h <= 38 && w >= 85) {
+            return 'timber';
+        }
+        if (h >= 160 && w <= 78) {
+            return 'column';
+        }
+        if (w >= 62 && w <= 116 && h >= 40 && h <= 72 && x > 42 && x + w < 458) {
+            const hash = Math.abs(Math.round(x * 13 + worldY * 7)) % 3;
+            if (hash === 1 && !(near(x, 252) && near(worldY, 176)) && !(near(x, 262) && near(worldY, -214))) {
+                return 'fungus';
+            }
+        }
+        return 'origami';
+    }
+
     // ---- 3D Diorama Builders for Every Entity Type ----
 
     _createWallEntry(block, engine) {
@@ -656,142 +1186,501 @@ export default class GameplayThreeSurface {
         };
         const w = Math.max(2, block.w);
         const h = Math.max(2, block.h);
-        const depth = 22;
+        const depth = 24;
         const zOff = layout.microZ;
+        const worldY = block.y - (engine.currenty || 0);
         const group = new THREE.Group();
         const disposables = [];
+        const propBindings = [];
 
-        // Select coordinated World 1 photographic layered slate-paper strata variant + scale!
-        let stoneMat = this.stoneOtherMats[this.activeWorld] || this.stoneW1Mats.horiz;
-        let tileW = 110;
-        let tileH = 110;
         if (this.activeWorld === 1) {
-            if (h >= 96 && h >= w * 0.95) {
-                // Tall risers & cliff columns (including right-side 203x229, 198x368, 94x379, left 46x102!)
-                stoneMat = this.stoneW1Mats.vert;
-                tileW = 132;
-                tileH = 175;
-            } else if (w >= h * 1.25) {
-                stoneMat = this.stoneW1Mats.horiz;
-                tileW = 115;
-                tileH = 115;
-            } else {
-                stoneMat = this.stoneW1Mats.mass;
-                tileW = 148;
-                tileH = 148;
-            }
-        }
+            const variant = this._classifyWorld1WallType(block, worldY);
+            const seed = Math.abs(Math.round(block.x * 19 + worldY * 31 + w * 7 + h * 11)) + 7;
+            const rng = mulberry32(seed);
 
-        // Main stone-paper block (front face flush at z = zOff for razor-exact collision alignment!)
-        const boxGeom = new THREE.BoxGeometry(w, h, depth);
-        const worldY = block.y - (engine.currenty || 0);
-        applyWorldSpaceBoxUVs(boxGeom, w, h, depth, block.x, worldY, tileW, tileH);
-        disposables.push(boxGeom);
-        const box = new THREE.Mesh(boxGeom, stoneMat);
-        box.position.set(w * 0.5, -h * 0.5, -depth * 0.5 + zOff);
-        box.castShadow = true;
-        box.receiveShadow = true;
-        group.add(box);
+            if (variant === 'fungus') {
+                // =============================================================
+                // TYPE 2: SCULPTED MULTI-LOBE HANDCRAFTED BRACKET-FUNGUS PLATFORM!
+                // Uses organic scalloped wavy fungus-cap brim (ZERO flat rectangular pale fascia!)
+                // + rolling velvet moss cap + sculpted Nano Banana pleated bracket-fungus lobes!
+                // =============================================================
+                const topDeckGeom = buildOrganicFungusBrimGeometry(THREE, w, depth, block.x, seed);
+                disposables.push(topDeckGeom);
+                const topDeck = new THREE.Mesh(topDeckGeom, this.lrFungusRimMat);
+                topDeck.position.set(w * 0.5, -1.2, -depth * 0.5 + zOff);
+                topDeck.castShadow = true;
+                topDeck.receiveShadow = true;
+                group.add(topDeck);
 
-        // World 1 Handcrafted Cardstock Architectural Framing Casing (gives each platform physical folded-box craft!)
-        if (this.activeWorld === 1 && w >= 24 && h >= 20) {
-            const ft = 2.0;
-            const fd = 1.4;
-            const addTrim = (tw, th, tx, ty) => {
-                const tg = new THREE.BoxGeometry(tw, th, fd);
-                disposables.push(tg);
-                const tm = new THREE.Mesh(tg, this.wallFrameMat);
-                tm.position.set(tx, ty, 0.25 + zOff);
-                tm.castShadow = true;
-                tm.receiveShadow = true;
-                group.add(tm);
-            };
-            // Left, right, and bottom raised slate cardstock casing strips (top covered by lush snipped fringe)
-            addTrim(ft, h, ft * 0.5, -h * 0.5);
-            addTrim(ft, h, w - ft * 0.5, -h * 0.5);
-            addTrim(w, ft, w * 0.5, -h + ft * 0.5);
+                // Plush organic mossy cushion nestled softly atop the wavy bracket-fungus cap!
+                this._addVelvetMossTopCaps(group, disposables, propBindings, block, layout, depth * 0.92, zOff + 0.4, {
+                    padHeight: 4.8,
+                    seed: seed + 31,
+                });
 
-            // Subtle vertical modular cardstock tile joints ONLY along exposed (unoccluded) wide ground spans!
-            if (w >= 170 && h <= 115) {
-                const segW = 74;
-                for (const [s0, s1] of layout.exposedTopSpans) {
-                    const firstK = Math.ceil((s0 + 18) / segW);
-                    const lastK = Math.floor((s1 - 18) / segW);
-                    for (let k = firstK; k <= lastK; k++) {
-                        const sx = k * segW;
-                        const sg = new THREE.BoxGeometry(1.0, h - 2, 1.2);
-                        disposables.push(sg);
-                        const sm = new THREE.Mesh(sg, this.wallSeamMat);
-                        sm.position.set(sx, -h * 0.5, 0.22 + zOff);
-                        group.add(sm);
+                // Sculpted handcrafted multi-lobe bracket-fungus front artwork filling the full w x h footprint!
+                this._addTerrainPropCutout(group, disposables, propBindings, {
+                    texKey: 'lr_fungus_platform_body',
+                    x: w * 0.5,
+                    y: -h * 0.55,
+                    z: 1.6 + zOff,
+                    w: w * 1.14,
+                    h: h * 1.16,
+                    flipX: worldY < 0,
+                    tint: 0xf7efe0,
+                });
+
+                // Subtle warm amber bounce glow radiating gently beneath the organic pleated lobes
+                const gillGlowMat = new THREE.SpriteMaterial({
+                    map: this.textures.warmLampGlow,
+                    color: 0xffc864,
+                    transparent: true,
+                    opacity: 0.22,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                    toneMapped: false,
+                });
+                disposables.push(gillGlowMat);
+                const gillGlow = new THREE.Sprite(gillGlowMat);
+                gillGlow.position.set(w * 0.5, -h * 0.56, -4.0 + zOff);
+                gillGlow.scale.set(w * 1.02, h * 1.0, 1);
+                group.add(gillGlow);
+
+                if (w >= 72) {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_post_lantern',
+                        x: w * 0.22,
+                        y: 13.5,
+                        z: -3.0 + zOff,
+                        w: 19,
+                        h: 34,
+                        glowSize: 42,
+                        glowOpacity: 0.42,
+                        glowYOff: 4,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_toadstools',
+                        x: w * 0.34,
+                        y: 6.5,
+                        z: -2.0 + zOff,
+                        w: 16,
+                        h: 18,
+                        glowSize: 22,
+                        glowOpacity: 0.25,
+                    });
+                }
+            } else if (variant === 'timber') {
+                const logGeom = buildOrganicOrigamiStoneGeometry(THREE, w, h, depth, block.x, worldY, 132, 68, seed, 'timber');
+                disposables.push(logGeom);
+                const logMesh = new THREE.Mesh(logGeom, this.lrBarkMat);
+                logMesh.position.set(w * 0.5, -h * 0.5, -depth * 0.5 + zOff);
+                logMesh.castShadow = true;
+                logMesh.receiveShadow = true;
+                group.add(logMesh);
+
+                for (const side of [-1, 1]) {
+                    const capGeom = new THREE.BoxGeometry(3.2, h * 0.72, depth * 0.78);
+                    disposables.push(capGeom);
+                    const cap = new THREE.Mesh(capGeom, this.lrBarkMat);
+                    cap.position.set(side < 0 ? -0.8 : w + 0.8, -h * 0.54, -depth * 0.52 + zOff);
+                    group.add(cap);
+                }
+
+                const wrapPositions = w >= 220 ? [0.16, 0.48, 0.84] : [0.22, 0.78];
+                for (const wf of wrapPositions) {
+                    const wx = w * wf;
+                    for (const dx of [-2.4, 2.4]) {
+                        const wireGeom = new THREE.BoxGeometry(1.7, h + 1.6, depth + 2.6);
+                        disposables.push(wireGeom);
+                        const wire = new THREE.Mesh(wireGeom, this.lrCopperWireMat);
+                        wire.position.set(wx + dx, -h * 0.5, -depth * 0.5 + 0.2 + zOff);
+                        wire.rotation.z = (dx > 0 ? 0.045 : -0.055);
+                        wire.castShadow = true;
+                        group.add(wire);
                     }
+                }
+
+                // Patchy velvet moss tufts on walnut timber (so bark & copper wire show through!)
+                this._addVelvetMossTopCaps(group, disposables, propBindings, block, layout, depth, zOff, {
+                    padHeight: 5.2,
+                    stripH: 14,
+                    warmGraze: true,
+                    patchy: true,
+                    seed,
+                });
+
+                const fernSlots = w >= 220 ? [0.24, 0.56, 0.80] : [0.30, 0.72];
+                fernSlots.forEach((ff, idx) => {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_fern_single',
+                        x: w * ff,
+                        y: -h - 4.5,
+                        z: -5.0 + zOff,
+                        w: 28,
+                        h: 28,
+                        flipX: idx % 2 === 1,
+                        rotZ: idx % 2 === 0 ? 2.55 : -2.55,
+                        tint: 0x7cb6b5,
+                    });
+                });
+
+                const isSummit = worldY < -1200;
+                if (isSummit) {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_post_lantern',
+                        x: 24,
+                        y: 16,
+                        z: -3.5 + zOff,
+                        w: 22,
+                        h: 38,
+                        glowSize: 54,
+                        glowOpacity: 0.52,
+                        glowYOff: 5,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_post_lantern',
+                        x: w - 24,
+                        y: 16,
+                        z: -3.5 + zOff,
+                        w: 22,
+                        h: 38,
+                        flipX: true,
+                        glowSize: 54,
+                        glowOpacity: 0.52,
+                        glowYOff: 5,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_toadstools',
+                        x: 48,
+                        y: 8,
+                        z: -2.2 + zOff,
+                        w: 20,
+                        h: 22,
+                        glowSize: 28,
+                        glowOpacity: 0.30,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_toadstools',
+                        x: w - 48,
+                        y: 8,
+                        z: -2.2 + zOff,
+                        w: 18,
+                        h: 20,
+                        flipX: true,
+                        glowSize: 26,
+                        glowOpacity: 0.28,
+                    });
+                } else {
+                    const mushSlots = w >= 220 ? [0.20, 0.78] : [0.35];
+                    mushSlots.forEach((mf, idx) => {
+                        this._addTerrainPropCutout(group, disposables, propBindings, {
+                            texKey: 'lr_prop_toadstools',
+                            x: w * mf,
+                            y: 8.5,
+                            z: -2.4 + zOff,
+                            w: 20,
+                            h: 22,
+                            flipX: idx % 2 === 1,
+                            glowSize: 28,
+                            glowOpacity: 0.28,
+                        });
+                    });
+                }
+            } else if (variant === 'column') {
+                const colGeom = buildOrganicOrigamiStoneGeometry(THREE, w, h, depth, block.x, worldY, 148, 168, seed, 'column');
+                disposables.push(colGeom);
+                const colMesh = new THREE.Mesh(colGeom, this.lrSlateMat);
+                colMesh.position.set(w * 0.5, -h * 0.5, -depth * 0.5 + zOff);
+                colMesh.castShadow = true;
+                colMesh.receiveShadow = true;
+                group.add(colMesh);
+
+                this._addVelvetMossTopCaps(group, disposables, propBindings, block, layout, depth, zOff, {
+                    padHeight: 6.0,
+                    stripH: 15,
+                    warmGraze: true,
+                    seed,
+                });
+
+                if (w >= 34) {
+                    // Tuck curling roots & shelf-fungi naturally across pillar edges (not pasted dead-center!)
+                    const sideFlip = rng() > 0.5;
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_root_a',
+                        x: sideFlip ? w * 0.72 : w * 0.28,
+                        y: -Math.min(72, h * 0.24),
+                        z: 3.6 + zOff,
+                        w: Math.min(28, w * 0.72),
+                        h: 34,
+                        tint: 0xb89c84,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_shelf_fungi',
+                        x: sideFlip ? 4.0 : w - 4.0,
+                        y: -h * 0.54,
+                        z: 3.7 + zOff,
+                        w: Math.min(26, w * 0.68),
+                        h: 24,
+                        flipX: !sideFlip,
+                    });
+                }
+            } else {
+                const isFloatingShape = (w >= 48 && w <= 130 && h >= 34 && h <= 82 && block.x > 25 && block.x + w < 475);
+                const tileW = h >= 140 ? 176 : 158;
+                const tileH = h >= 140 ? 188 : 158;
+                const rockGeom = buildOrganicOrigamiStoneGeometry(
+                    THREE, w, h, depth, block.x, worldY, tileW, tileH, seed,
+                    isFloatingShape ? 'island' : 'cliff'
+                );
+                disposables.push(rockGeom);
+                const rockMesh = new THREE.Mesh(rockGeom, this.lrSlateMat);
+                rockMesh.position.set(w * 0.5, -h * 0.5, -depth * 0.5 + zOff);
+                rockMesh.castShadow = true;
+                rockMesh.receiveShadow = true;
+                group.add(rockMesh);
+
+                this._addVelvetMossTopCaps(group, disposables, propBindings, block, layout, depth, zOff, {
+                    padHeight: 6.4,
+                    stripH: h <= 65 ? 16.5 : 19.5,
+                    warmGraze: true,
+                    seed,
+                });
+
+                const isGroundFloor = (w >= 400 && worldY >= 400);
+                const isRightStep1 = (Math.abs(block.x - 329) <= 4 && Math.abs(worldY - 353) <= 4);
+                const isRightStep2 = (Math.abs(block.x - 406) <= 4 && Math.abs(worldY - 257) <= 4);
+                const isLeftStub = (block.x < 10 && Math.abs(worldY - 369) <= 4);
+                const isFloatingIsland = (w >= 62 && w <= 115 && h >= 42 && h <= 72 && block.x > 40 && block.x + w < 460);
+
+                if (isGroundFloor) {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_post_lantern',
+                        x: 68,
+                        y: 17,
+                        z: -3.2 + zOff,
+                        w: 22,
+                        h: 38,
+                        glowSize: 52,
+                        glowOpacity: 0.48,
+                        glowYOff: 4,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_toadstools',
+                        x: 118,
+                        y: 9,
+                        z: -2.5 + zOff,
+                        w: 24,
+                        h: 26,
+                        glowSize: 32,
+                        glowOpacity: 0.32,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_post_lantern',
+                        x: 306,
+                        y: 16.5,
+                        z: -3.2 + zOff,
+                        w: 22,
+                        h: 38,
+                        flipX: true,
+                        glowSize: 54,
+                        glowOpacity: 0.52,
+                        glowYOff: 4,
+                    });
+                } else if (isRightStep1) {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_lotus_bud',
+                        x: 36,
+                        y: 9.5,
+                        z: -2.4 + zOff,
+                        w: 26,
+                        h: 18,
+                        glowSize: 34,
+                        glowOpacity: 0.36,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_post_lantern',
+                        x: 56,
+                        y: 16.5,
+                        z: -3.2 + zOff,
+                        w: 20,
+                        h: 35,
+                        glowSize: 48,
+                        glowOpacity: 0.48,
+                        glowYOff: 4,
+                    });
+                    // Organic tucked woodland fern softening the vertical cliff-step corner!
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_fern_single',
+                        x: -3.5,
+                        y: -24,
+                        z: 2.8 + zOff,
+                        w: 28,
+                        h: 28,
+                        rotZ: 0.52,
+                        tint: 0x6ea69e,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_shelf_fungi',
+                        x: 2.0,
+                        y: -64,
+                        z: 3.8 + zOff,
+                        w: 26,
+                        h: 24,
+                        flipX: true,
+                    });
+                } else if (isRightStep2) {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_lotus_bud',
+                        x: 26,
+                        y: 9.5,
+                        z: -2.4 + zOff,
+                        w: 28,
+                        h: 19,
+                        glowSize: 38,
+                        glowOpacity: 0.40,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_toadstools',
+                        x: 56,
+                        y: 9.0,
+                        z: -2.4 + zOff,
+                        w: 19,
+                        h: 21,
+                        flipX: true,
+                        glowSize: 28,
+                        glowOpacity: 0.30,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_root_b',
+                        x: 3.0,
+                        y: -36,
+                        z: 3.6 + zOff,
+                        w: 24,
+                        h: 32,
+                        tint: 0xb29a86,
+                    });
+                } else if (isLeftStub) {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_toadstools',
+                        x: w - 16,
+                        y: 8.5,
+                        z: -2.4 + zOff,
+                        w: 20,
+                        h: 22,
+                        glowSize: 28,
+                        glowOpacity: 0.30,
+                    });
+                } else if (isFloatingIsland) {
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_toadstools',
+                        x: w * 0.72,
+                        y: 9.0,
+                        z: -2.4 + zOff,
+                        w: 22,
+                        h: 24,
+                        glowSize: 30,
+                        glowOpacity: 0.32,
+                    });
+                    if (worldY < 0) {
+                        this._addTerrainPropCutout(group, disposables, propBindings, {
+                            texKey: 'lr_prop_post_lantern',
+                            x: w * 0.24,
+                            y: 15.0,
+                            z: -3.2 + zOff,
+                            w: 19,
+                            h: 33,
+                            glowSize: 44,
+                            glowOpacity: 0.44,
+                            glowYOff: 4,
+                        });
+                    }
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: rng() > 0.5 ? 'lr_root_a' : 'lr_root_b',
+                        x: w * 0.28,
+                        y: -h - 6.5,
+                        z: -5.5 + zOff,
+                        w: 24,
+                        h: 26,
+                        tint: 0xc2a890,
+                    });
+                    this._addTerrainPropCutout(group, disposables, propBindings, {
+                        texKey: 'lr_prop_shelf_fungi',
+                        x: w * 0.72,
+                        y: -h - 2.0,
+                        z: -4.5 + zOff,
+                        w: 24,
+                        h: 20,
+                        flipX: true,
+                    });
+                }
+            }
+        } else {
+            const stoneMat = this.stoneOtherMats[this.activeWorld] || this.stoneOtherMats[2];
+            const boxGeom = new THREE.BoxGeometry(w, h, depth);
+            applyWorldSpaceBoxUVs(boxGeom, w, h, depth, block.x, worldY, 110, 110);
+            disposables.push(boxGeom);
+            const box = new THREE.Mesh(boxGeom, stoneMat);
+            box.position.set(w * 0.5, -h * 0.5, -depth * 0.5 + zOff);
+            box.castShadow = true;
+            box.receiveShadow = true;
+            group.add(box);
+
+            const backGeom = new THREE.BoxGeometry(w + 0.8, h + 0.8, 2.2);
+            disposables.push(backGeom);
+            const backSheet = new THREE.Mesh(backGeom, this.wallBackingMat);
+            backSheet.position.set(w * 0.5, -h * 0.5, -2.4 + zOff);
+            group.add(backSheet);
+
+            const stripKey = this.activeWorld === 3 ? 'snow_w3_strip' : 'grass_w2_strip';
+            const baseTex = this.assets ? this.assets.getTex(stripKey) : null;
+            const stripH = this.activeWorld === 3 ? 28 : 44;
+            const stripTileW = this.activeWorld === 3 ? 115 : 148;
+            const rimMat = this.wallTopRimMats[this.activeWorld] || this.wallTopRimMats[2];
+
+            for (const [s0, s1] of layout.exposedTopSpans) {
+                const sw = s1 - s0;
+                if (sw < 6) continue;
+                const cx = (s0 + s1) * 0.5;
+                const rimH = this.activeWorld === 3 ? 3.2 : 1.8;
+                const rimGeom = new THREE.BoxGeometry(sw + 0.4, rimH, depth + 0.6);
+                disposables.push(rimGeom);
+                const rimMesh = new THREE.Mesh(rimGeom, rimMat);
+                rimMesh.position.set(cx, -rimH * 0.45, -depth * 0.5 + 0.25 + zOff);
+                rimMesh.receiveShadow = true;
+                group.add(rimMesh);
+
+                if (sw >= 10) {
+                    const stripMat = new THREE.MeshBasicMaterial({
+                        color: 0xffffff,
+                        map: baseTex || null,
+                        transparent: true,
+                        opacity: baseTex ? 1.0 : 0.0,
+                        depthWrite: false,
+                        toneMapped: false,
+                    });
+                    disposables.push(stripMat);
+                    propBindings.push({ mat: stripMat, texKey: stripKey });
+
+                    const stripGeom = new THREE.PlaneGeometry(sw + 2, stripH);
+                    disposables.push(stripGeom);
+                    const worldSpanX = block.x + s0;
+                    const uOff = (((worldSpanX % stripTileW) + stripTileW) % stripTileW) / stripTileW;
+                    const uSpan = (sw + 2) / stripTileW;
+                    const uv = stripGeom.attributes.uv;
+                    uv.setXY(0, uOff, 1);
+                    uv.setXY(1, uOff + uSpan, 1);
+                    uv.setXY(2, uOff, 0);
+                    uv.setXY(3, uOff + uSpan, 0);
+                    uv.needsUpdate = true;
+
+                    const stripMesh = new THREE.Mesh(stripGeom, stripMat);
+                    const yOffset = this.activeWorld === 3 ? 2 : 5.5;
+                    stripMesh.position.set(cx, yOffset, 1.45 + zOff);
+                    group.add(stripMesh);
                 }
             }
         }
 
-        // Soft laminated backing cardstock sheet (depth thickness behind the block)
-        const backGeom = new THREE.BoxGeometry(w + 0.8, h + 0.8, 2.2);
-        disposables.push(backGeom);
-        const backSheet = new THREE.Mesh(backGeom, this.wallBackingMat);
-        backSheet.position.set(w * 0.5, -h * 0.5, -2.4 + zOff);
-        group.add(backSheet);
-
-        // Exposed top cut-paper ridge + photographic hand-snipped pale ice-blue fringe & glowing dandelions!
-        const stripKey = this.activeWorld === 3 ? 'snow_w3_strip' : (this.activeWorld === 2 ? 'grass_w2_strip' : 'grass_w1_strip');
-        const baseTex = this.assets ? this.assets.getTex(stripKey) : null;
-        const stripH = this.activeWorld === 3 ? 28 : (this.activeWorld === 1 ? 56 : 44);
-        const stripTileW = this.activeWorld === 3 ? 115 : (this.activeWorld === 1 ? 172 : 148);
-        const rimMat = this.wallTopRimMats[this.activeWorld] || this.wallTopRimMats[1];
-        const stripMats = [];
-
-        for (const [s0, s1] of layout.exposedTopSpans) {
-            const sw = s1 - s0;
-            if (sw < 6) continue;
-            const cx = (s0 + s1) * 0.5;
-
-            // Crisp pale exposed paper top ridge (exact standable collision edge!)
-            const rimH = this.activeWorld === 3 ? 3.2 : 1.8;
-            const rimGeom = new THREE.BoxGeometry(sw + 0.4, rimH, depth + 0.6);
-            disposables.push(rimGeom);
-            const rimMesh = new THREE.Mesh(rimGeom, rimMat);
-            rimMesh.position.set(cx, -rimH * 0.45, -depth * 0.5 + 0.25 + zOff);
-            rimMesh.receiveShadow = true;
-            group.add(rimMesh);
-
-            if (sw >= 10) {
-                const stripMat = new THREE.MeshBasicMaterial({
-                    color: 0xffffff,
-                    map: baseTex || null,
-                    transparent: true,
-                    opacity: baseTex ? 1.0 : 0.0,
-                    depthWrite: false,
-                    toneMapped: false,
-                });
-                disposables.push(stripMat);
-                stripMats.push(stripMat);
-
-                const stripGeom = new THREE.PlaneGeometry(sw + 2, stripH);
-                disposables.push(stripGeom);
-                const worldSpanX = block.x + s0;
-                const uOff = (((worldSpanX % stripTileW) + stripTileW) % stripTileW) / stripTileW;
-                const uSpan = (sw + 2) / stripTileW;
-                const uv = stripGeom.attributes.uv;
-                uv.setXY(0, uOff, 1);
-                uv.setXY(1, uOff + uSpan, 1);
-                uv.setXY(2, uOff, 0);
-                uv.setXY(3, uOff + uSpan, 0);
-                uv.needsUpdate = true;
-
-                const stripMesh = new THREE.Mesh(stripGeom, stripMat);
-                // Position baseline cleanly on y = 0 so lush snipped fringe overhangs ~18u down
-                // (leaving ~70% of 57u platform slate strata proudly visible!) and glowing shoots rise ~34u!
-                const yOffset = this.activeWorld === 3 ? 2 : (this.activeWorld === 1 ? 8.5 : 5.5);
-                stripMesh.position.set(cx, yOffset, 1.45 + zOff);
-                group.add(stripMesh);
-            }
-        }
-
-        // Physical silhouette proxy in shadowMaskGroup so every platform casts a soft (+5,+9) #392740 shadow on the forest!
         const shadowMesh = new THREE.Mesh(this._sharedGeoms.unitPlane, this.shadowMaskMat);
         shadowMesh.scale.set(w, h, 1);
         this.shadowMaskGroup.add(shadowMesh);
@@ -802,12 +1691,17 @@ export default class GameplayThreeSurface {
             mesh: group,
             shadowMesh,
             onAssetsReady() {
-                const loaded = self.assets ? self.assets.getTex(stripKey) : null;
-                if (loaded) {
-                    for (const sm of stripMats) {
-                        sm.map = loaded;
-                        sm.opacity = 1.0;
-                        sm.needsUpdate = true;
+                if (!self.assets) return;
+                for (const pb of propBindings) {
+                    if (typeof pb.onReady === 'function') {
+                        pb.onReady();
+                        continue;
+                    }
+                    const loaded = self.assets.getTex(pb.texKey);
+                    if (loaded) {
+                        pb.mat.map = loaded;
+                        pb.mat.opacity = 1.0;
+                        pb.mat.needsUpdate = true;
                     }
                 }
             },
@@ -882,8 +1776,7 @@ export default class GameplayThreeSurface {
         };
     }
 
-    // Codex Spec 3.9: Recessed lime cardstock shadowbox containing a joyful, staggered
-    // 3-depth-row reunion crowd of varied tiny matte-clay Goobers (NO grid!)
+    // World 1: Opened Translucent Vellum & Emerald-Petal Lantern-Blossom Reunion Shrine!
     _createGoalEntry(block) {
         const THREE = this.THREE;
         const padL = block.noEdge ? 0 : 16;
@@ -894,130 +1787,311 @@ export default class GameplayThreeSurface {
         const h = Math.max(24, block.h + padT + padB);
         const cx = -padL + w * 0.5;
         const cy = padT - h * 0.5;
-        const frameT = 5.5;
         const group = new THREE.Group();
         const disposables = [];
+        const propBindings = [];
         const rng = mulberry32(Math.floor(Math.abs(block.x * 31 + w * 17)) + 901);
 
-        // Recessed dark shadowed moss-green lining backing
-        const liningGeom = new THREE.BoxGeometry(w - frameT * 1.4, h - frameT * 1.4, 8);
-        disposables.push(liningGeom);
-        const lining = new THREE.Mesh(liningGeom, this.goalLiningMat);
-        lining.position.set(cx, cy, -16);
-        lining.receiveShadow = true;
-        group.add(lining);
-
-        // 4-sided raised lime cardstock perimeter frame delineating exact Goal touch rectangle!
-        const addBar = (bw, bh, bx, by) => {
-            const g = new THREE.BoxGeometry(bw, bh, 18);
-            disposables.push(g);
-            const m = new THREE.Mesh(g, this.goalFrameMat);
-            m.position.set(bx, by, -9);
-            m.castShadow = true;
-            m.receiveShadow = true;
-            group.add(m);
-        };
-        addBar(w, frameT, cx, padT - frameT * 0.5);
-        addBar(w, frameT, cx, padT - h + frameT * 0.5);
-        addBar(frameT, h - frameT * 2, -padL + frameT * 0.5, cy);
-        addBar(frameT, h - frameT * 2, -padL + w - frameT * 0.5, cy);
-
-        // Joyful densely packed overlapping Goober reunion crowd filling the recessed shadowbox!
         const buddies = [];
-        const innerW = Math.max(14, w - frameT * 2 - 4);
-        const innerH = Math.max(14, h - frameT * 2 - 4);
-        const tierCount = Math.min(7, Math.max(3, Math.round(innerH / 16)));
-        const perTier = Math.min(8, Math.max(3, Math.round(innerW / 16)));
+        const pollenMotes = [];
+        let haloSprite = null;
+        const baseHaloW = w * 1.48;
+        const baseHaloH = h * 1.40;
 
-        for (let row = 0; row < tierCount; row++) {
-            const rowFrac = row / Math.max(1, tierCount - 1);
-            // Stagger back-to-front depth while packing continuously from bottom to top (ZERO empty bands!)
-            const zRow = -11.5 + (row % 3) * 3.8 + rowFrac * 2.0;
-            const baseRowY = padT - h + frameT + 9 + (1.0 - rowFrac) * Math.max(6, innerH - 18);
-            const rowCount = (row % 2 === 1) ? perTier + 1 : perTier;
+        if (this.activeWorld === 1) {
+            // Soft, irregular warm honey-gold & subtle emerald-mint ambient glow (ZERO geometric white ring,
+            // preserving crisp translucent honey-vellum petal veins!)
+            const auraMat = new THREE.SpriteMaterial({
+                map: this.textures.warmLampGlow,
+                color: 0xffd97d,
+                transparent: true,
+                opacity: 0.34,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                toneMapped: false,
+            });
+            disposables.push(auraMat);
+            haloSprite = new THREE.Sprite(auraMat);
+            haloSprite.position.set(cx, cy - 2, -15);
+            haloSprite.scale.set(baseHaloW, baseHaloH, 1);
+            group.add(haloSprite);
 
-            for (let c = 0; c < rowCount; c++) {
-                const u = (c + 0.5 + (rng() - 0.5) * 0.65) / rowCount;
-                const bx = -padL + frameT + 5 + Math.max(0.05, Math.min(0.95, u)) * (innerW - 6);
-                const by = baseRowY + (rng() - 0.5) * 7.5;
-                const rad = (5.8 + rng() * 2.3) * (0.88 + (row % 3) * 0.09);
+            const backW = w * 1.26;
+            const backH = h * 0.90;
+            this._addTerrainPropCutout(group, disposables, propBindings, {
+                texKey: 'lr_goal_back',
+                x: cx,
+                y: cy - h * 0.04,
+                z: -11.0,
+                w: backW,
+                h: backH,
+                tint: 0xfff4da,
+            });
 
+            // 7 Pixar-grade sculpted miniature clay Goober family buddies nestled inside the golden
+            // Lantern-Blossom! Every buddy uses our silky Blender Pixar sculpt + glossy optical 3D
+            // eyeball with individualized scales, head tilts, yaw & loving downward gaze at Goober!
+            const familySpecs = [
+                { fx: -0.24, fy: 0.20, z: -3.2, sc: 0.84, tilt: -0.20, yaw: 0.36, pitch: 0.14, eyeYaw: 0.16, eyePitch: 0.14 },
+                { fx: 0.01, fy: 0.25, z: -2.8, sc: 0.98, tilt: 0.04, yaw: -0.08, pitch: 0.16, eyeYaw: -0.04, eyePitch: 0.18 },
+                { fx: 0.25, fy: 0.19, z: -3.0, sc: 0.82, tilt: 0.22, yaw: -0.38, pitch: 0.14, eyeYaw: -0.18, eyePitch: 0.14 },
+                { fx: -0.29, fy: 0.08, z: 2.2, sc: 0.78, tilt: -0.24, yaw: 0.44, pitch: 0.15, eyeYaw: 0.20, eyePitch: 0.12 },
+                { fx: -0.10, fy: 0.11, z: 2.8, sc: 0.92, tilt: -0.09, yaw: 0.16, pitch: 0.18, eyeYaw: 0.08, eyePitch: 0.20 },
+                { fx: 0.11, fy: 0.10, z: 2.6, sc: 0.88, tilt: 0.11, yaw: -0.20, pitch: 0.18, eyeYaw: -0.10, eyePitch: 0.20 },
+                { fx: 0.29, fy: 0.07, z: 2.2, sc: 0.76, tilt: 0.22, yaw: -0.42, pitch: 0.15, eyeYaw: -0.20, eyePitch: 0.12 },
+            ];
+
+            const buddyEyeTex = createPixarEyeTexture(THREE);
+            const buddyEyeMat = new THREE.MeshStandardMaterial({
+                map: buddyEyeTex,
+                color: 0xffffff,
+                roughness: 0.05,
+                metalness: 0.04,
+                emissive: 0x161c1e,
+                emissiveIntensity: 0.12,
+            });
+            const buddyClayMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                vertexColors: true,
+                roughness: 0.78,
+                metalness: 0.0,
+                bumpMap: this.textures.clayBump,
+                bumpScale: 0.12,
+                emissive: 0x081403,
+                emissiveIntensity: 0.03,
+            });
+            const buddyEyeGeom = new THREE.SphereGeometry(4.82, 24, 18);
+            buddyEyeGeom.rotateY(-Math.PI / 2);
+            disposables.push(buddyEyeTex, buddyEyeMat, buddyClayMat, buddyEyeGeom);
+
+            const makeSculptedGeom = () => {
+                const raw = this.assets ? this.assets.getRawModel('goober_poses') : null;
+                if (!raw || !raw.poses || !raw.poses.rest) return null;
+                const pose = raw.poses.rest;
+                const colArr = raw.colors;
+                const g = new THREE.BufferGeometry();
+                g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pose.positions), 3));
+                g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pose.normals), 3));
+                if (colArr) {
+                    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(colArr), 3));
+                }
+                g.setIndex(raw.indices);
+                g.translate(0, -11.4, 0); // Center around buddy pivot!
+                disposables.push(g);
+                return g;
+            };
+
+            let restSculptGeom = makeSculptedGeom();
+            const buddyNodes = [];
+
+            const populateBuddyMesh = (bn) => {
+                while (bn.holder.children.length > 0) {
+                    bn.holder.remove(bn.holder.children[0]);
+                }
+                if (restSculptGeom) {
+                    const m = new THREE.Mesh(restSculptGeom, buddyClayMat);
+                    m.castShadow = true;
+                    bn.holder.add(m);
+                    const raw = this.assets ? this.assets.getRawModel('goober_poses') : null;
+                    const sock = (raw && raw.eyeSocket) ? raw.eyeSocket : { x: 0, y: 14.9, z: 7.8 };
+                    const em = new THREE.Mesh(buddyEyeGeom, buddyEyeMat);
+                    em.position.set(sock.x, sock.y - 11.4, sock.z + 0.35);
+                    em.rotation.set(bn.sp.eyePitch || 0.14, bn.sp.eyeYaw || 0, 0);
+                    bn.holder.add(em);
+                } else {
+                    const fallback = new THREE.Mesh(this._sharedGeoms.buddyBody, this.goalBuddyMats[bn.idx % this.goalBuddyMats.length]);
+                    fallback.scale.setScalar(11.5);
+                    bn.holder.add(fallback);
+                }
+            };
+
+            familySpecs.forEach((sp, buddyIdx) => {
+                const bx = cx + sp.fx * w;
+                const by = cy + sp.fy * h;
                 const bg = new THREE.Group();
-                const mat = this.goalBuddyMats[(row * 2 + c) % this.goalBuddyMats.length];
-                const body = new THREE.Mesh(this._sharedGeoms.buddyBody, mat);
-                body.scale.set(rad * (0.96 + rng() * 0.14), rad * (0.86 + rng() * 0.14), rad * 0.78);
-                body.castShadow = true;
-                bg.add(body);
-
-                // Simple Candidate 1 eye & cheerful smile variation
-                const sclera = new THREE.Mesh(this._sharedGeoms.buddyEye, this.goalScleraMat);
-                const eyeR = rad * 0.34;
-                sclera.scale.set(eyeR, eyeR, 1);
-                sclera.position.set((rng() - 0.5) * 1.5, rad * 0.16, rad * 0.77);
-                bg.add(sclera);
-
-                const iris = new THREE.Mesh(this._sharedGeoms.buddyEye, this.goalIrisMat);
-                iris.scale.set(eyeR * 0.55, eyeR * 0.55, 1);
-                iris.position.set(sclera.position.x + (rng() - 0.5) * 0.8, sclera.position.y + 0.2, rad * 0.80);
-                bg.add(iris);
-
-                const smile = new THREE.Mesh(this._sharedGeoms.buddyEye, this.goalMouthMat);
-                smile.scale.set(rad * 0.32, rad * (0.14 + (c % 3) * 0.05), 1);
-                smile.position.set(0, -rad * 0.26, rad * 0.76);
-                bg.add(smile);
-
-                bg.position.set(bx, by, zRow);
-                bg.rotation.z = (rng() - 0.5) * 0.32;
+                const holder = new THREE.Group();
+                bg.add(holder);
+                bg.position.set(bx, by, sp.z);
+                bg.scale.setScalar(sp.sc);
+                bg.rotation.set(sp.pitch, sp.yaw, sp.tilt);
                 group.add(bg);
+                const bn = { sp, idx: buddyIdx, holder };
+                buddyNodes.push(bn);
+                populateBuddyMesh(bn);
                 buddies.push({
                     obj: bg,
+                    eyeGrp: null,
                     baseY: by,
-                    amp: 0.7 + rng() * 1.3,
-                    speed: 3.4 + rng() * 2.6,
+                    baseTilt: sp.tilt,
+                    amp: 1.2 + rng() * 1.6,
+                    speed: 2.3 + rng() * 2.1,
+                    phase: rng() * Math.PI * 2,
+                    blinkOffset: rng() * 5.0,
+                });
+            });
+            // Hook async model load if goober_poses.json wasn't ready yet when Goal spawned
+            propBindings.push({
+                onReady: () => {
+                    if (!restSculptGeom) {
+                        restSculptGeom = makeSculptedGeom();
+                        if (restSculptGeom) {
+                            for (const bn of buddyNodes) populateBuddyMesh(bn);
+                        }
+                    }
+                },
+            });
+
+            const frontW = w * 1.26;
+            const frontH = h * 0.56;
+            const frontCup = this._addTerrainPropCutout(group, disposables, propBindings, {
+                texKey: 'lr_goal_front',
+                x: cx,
+                y: cy - h * 0.23,
+                z: 9.5,
+                w: frontW,
+                h: frontH,
+                tint: 0xfff2d4,
+            });
+            frontCup.renderOrder = 3;
+
+            const heartMat = new THREE.SpriteMaterial({
+                map: this.textures.warmLampGlow,
+                color: 0xffd272,
+                transparent: true,
+                opacity: 0.28,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                toneMapped: false,
+            });
+            disposables.push(heartMat);
+            const heart = new THREE.Sprite(heartMat);
+            heart.position.set(cx, cy - h * 0.18, 10.2);
+            heart.scale.set(w * 0.82, w * 0.64, 1);
+            group.add(heart);
+
+            for (let i = 0; i < 16; i++) {
+                const pmMat = new THREE.SpriteMaterial({
+                    map: this.textures.goldGlow,
+                    transparent: true,
+                    opacity: 0.68,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                    toneMapped: false,
+                });
+                disposables.push(pmMat);
+                const pm = new THREE.Sprite(pmMat);
+                const ps = 4.2 + rng() * 4.8;
+                pm.scale.set(ps, ps, 1);
+                const px = cx + (rng() - 0.5) * w * 1.25;
+                const py = cy + (rng() - 0.5) * h * 1.10;
+                pm.position.set(px, py, 10.5);
+                group.add(pm);
+                pollenMotes.push({
+                    sprite: pm,
+                    baseX: px,
+                    minY: cy - h * 0.45,
+                    maxY: cy + h * 0.62,
+                    speed: 12 + rng() * 14,
                     phase: rng() * Math.PI * 2,
                 });
             }
-        }
+        } else {
+            const frameT = 5.5;
+            const liningGeom = new THREE.BoxGeometry(w - frameT * 1.4, h - frameT * 1.4, 8);
+            disposables.push(liningGeom);
+            const lining = new THREE.Mesh(liningGeom, this.goalLiningMat);
+            lining.position.set(cx, cy, -16);
+            lining.receiveShadow = true;
+            group.add(lining);
 
-        // Cream & gold festive cut-paper confetti bunting accents along top rim
-        const accentMat = new THREE.MeshBasicMaterial({ color: 0xfff0b2, toneMapped: false });
-        disposables.push(accentMat);
-        const confettiCount = Math.min(10, Math.max(3, Math.floor(w / 18)));
-        for (let i = 0; i < confettiCount; i++) {
-            const flag = new THREE.Mesh(this._sharedGeoms.confettiDiamond, accentMat);
-            flag.position.set(-padL + frameT + ((i + 0.5) / confettiCount) * (w - frameT * 2), padT - frameT - 1.5, -1.2);
-            flag.rotation.z = Math.PI * 0.25 + (rng() - 0.5) * 0.25;
-            flag.scale.setScalar(0.85 + rng() * 0.35);
-            group.add(flag);
-        }
+            const addBar = (bw, bh, bx, by) => {
+                const g = new THREE.BoxGeometry(bw, bh, 18);
+                disposables.push(g);
+                const m = new THREE.Mesh(g, this.goalFrameMat);
+                m.position.set(bx, by, -9);
+                m.castShadow = true;
+                m.receiveShadow = true;
+                group.add(m);
+            };
+            addBar(w, frameT, cx, padT - frameT * 0.5);
+            addBar(w, frameT, cx, padT - h + frameT * 0.5);
+            addBar(frameT, h - frameT * 2, -padL + frameT * 0.5, cy);
+            addBar(frameT, h - frameT * 2, -padL + w - frameT * 0.5, cy);
 
-        // Restrained warm celebratory glow
-        const auraMat = new THREE.SpriteMaterial({
-            map: this.textures.goldGlow,
-            transparent: true,
-            opacity: 0.24,
-            depthWrite: false,
-            toneMapped: false,
-        });
-        disposables.push(auraMat);
-        const aura = new THREE.Sprite(auraMat);
-        aura.position.set(cx, cy, 4);
-        aura.scale.set(w * 1.18, h * 1.18, 1);
-        group.add(aura);
+            const innerW = Math.max(14, w - frameT * 2 - 4);
+            const innerH = Math.max(14, h - frameT * 2 - 4);
+            const tierCount = Math.min(7, Math.max(3, Math.round(innerH / 16)));
+            const perTier = Math.min(8, Math.max(3, Math.round(innerW / 16)));
+            for (let row = 0; row < tierCount; row++) {
+                const rowFrac = row / Math.max(1, tierCount - 1);
+                const zRow = -11.5 + (row % 3) * 3.8 + rowFrac * 2.0;
+                const baseRowY = padT - h + frameT + 9 + (1.0 - rowFrac) * Math.max(6, innerH - 18);
+                const rowCount = (row % 2 === 1) ? perTier + 1 : perTier;
+                for (let c = 0; c < rowCount; c++) {
+                    const u = (c + 0.5 + (rng() - 0.5) * 0.65) / rowCount;
+                    const bx = -padL + frameT + 5 + Math.max(0.05, Math.min(0.95, u)) * (innerW - 6);
+                    const by = baseRowY + (rng() - 0.5) * 7.5;
+                    const rad = (5.8 + rng() * 2.3) * (0.88 + (row % 3) * 0.09);
+                    const bg = new THREE.Group();
+                    const mat = this.goalBuddyMats[(row * 2 + c) % this.goalBuddyMats.length];
+                    const body = new THREE.Mesh(this._sharedGeoms.buddyBody, mat);
+                    body.scale.set(rad * 1.0, rad * 0.9, rad * 0.78);
+                    bg.add(body);
+                    bg.position.set(bx, by, zRow);
+                    group.add(bg);
+                    buddies.push({ obj: bg, baseY: by, amp: 1.0, speed: 4.0, phase: rng() * 6.28 });
+                }
+            }
+        }
 
         const shadowMesh = new THREE.Mesh(this._sharedGeoms.unitPlane, this.shadowMaskMat);
-        shadowMesh.scale.set(w, h, 1);
+        shadowMesh.scale.set(w * 0.9, h * 0.82, 1);
         this.shadowMaskGroup.add(shadowMesh);
 
         this.worldGroup.add(group);
+        const self = this;
         return {
             mesh: group,
             shadowMesh,
-            update(b, timeSec) {
+            onAssetsReady() {
+                if (!self.assets) return;
+                for (const pb of propBindings) {
+                    if (typeof pb.onReady === 'function') {
+                        pb.onReady();
+                        continue;
+                    }
+                    const loaded = self.assets.getTex(pb.texKey);
+                    if (loaded) {
+                        pb.mat.map = loaded;
+                        pb.mat.opacity = 1.0;
+                        pb.mat.needsUpdate = true;
+                    }
+                }
+            },
+            update(b, timeSec, dtSec) {
                 group.position.set(b.x, -b.y, 0);
                 shadowMesh.position.set(b.x + cx, -(b.y - cy), 0);
                 for (const bd of buddies) {
                     bd.obj.position.y = bd.baseY + Math.abs(Math.sin(timeSec * bd.speed + bd.phase)) * bd.amp;
+                    if (bd.baseTilt !== undefined) {
+                        bd.obj.rotation.z = bd.baseTilt + Math.sin(timeSec * 1.9 + bd.phase) * 0.06;
+                    }
+                    if (bd.eyeGrp) {
+                        const cycle = (timeSec + bd.blinkOffset) % 3.8;
+                        const blinkScale = (cycle < 0.14) ? Math.max(0.15, Math.abs(Math.cos((cycle / 0.14) * Math.PI))) : 1.0;
+                        bd.eyeGrp.scale.y = blinkScale;
+                    }
+                }
+                if (haloSprite) {
+                    const pulse = 0.96 + 0.06 * Math.sin(timeSec * 2.1);
+                    haloSprite.scale.set(baseHaloW * pulse, baseHaloH * pulse, 1);
+                }
+                for (const pm of pollenMotes) {
+                    pm.sprite.position.y += pm.speed * (dtSec || 0.016);
+                    pm.sprite.position.x = pm.baseX + Math.sin(timeSec * 1.8 + pm.phase) * 5.0;
+                    if (pm.sprite.position.y > pm.maxY) {
+                        pm.sprite.position.y = pm.minY;
+                    }
                 }
             },
             dispose() {
@@ -1419,83 +2493,119 @@ export default class GameplayThreeSurface {
         const cardGeom = new THREE.PlaneGeometry(logW, logH);
         disposables.push(cardTex, cardMat, cardGeom);
         const card = new THREE.Mesh(cardGeom, cardMat);
-        card.position.set(78, -36, 12);
+        // Keep cards cleanly BEHIND Goober (z=14.5) so player NEVER passes behind tutorial text!
+        card.position.set(78, -36, 8.2);
         group.add(card);
 
-        // Handcrafted wire-and-glass Flower Fairy guide (reads as a handmade flower even without glow!)
+        // Lanternroot Seed-Spirit Fairy (fluttering translucent vellum wings + warm amber seed body!)
         const fairy = new THREE.Group();
+        const seedGeom = new THREE.SphereGeometry(5.2, 16, 12);
+        const seedMat = new THREE.MeshStandardMaterial({
+            color: 0xffe9aa,
+            emissive: 0xffb84d,
+            emissiveIntensity: 0.85,
+            roughness: 0.25,
+        });
+        disposables.push(seedGeom, seedMat);
+        const seedBody = new THREE.Mesh(seedGeom, seedMat);
+        seedBody.scale.set(0.95, 1.15, 0.85);
+        fairy.add(seedBody);
 
-        // S-curved metallic wire stem (length 28u)
-        const stemCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(0, -26, 0),
-            new THREE.Vector3(-2.6, -17, 0.5),
-            new THREE.Vector3(2.2, -8, 0.8),
-            new THREE.Vector3(0, 0, 1.0),
-        ]);
-        const stemGeom = new THREE.TubeGeometry(stemCurve, 16, 0.85, 6, false);
-        disposables.push(stemGeom);
-        fairy.add(new THREE.Mesh(stemGeom, this.wireMat));
-
-        // Two closed looping wire leaves meeting at a small twisted wire joint!
-        for (const side of [-1, 1]) {
-            const leafCurve = new THREE.CatmullRomCurve3([
-                new THREE.Vector3(0, -14, 0.4),
-                new THREE.Vector3(side * 6.8, -10.5, 0.8),
-                new THREE.Vector3(side * 9.5, -13.5, 0.6),
-                new THREE.Vector3(side * 5.2, -16.2, 0.4),
-                new THREE.Vector3(0, -14.8, 0.4),
-            ], true);
-            const leafGeom = new THREE.TubeGeometry(leafCurve, 16, 0.65, 6, true);
-            disposables.push(leafGeom);
-            fairy.add(new THREE.Mesh(leafGeom, this.wireMat));
+        const eyeGeom = new THREE.CircleGeometry(0.9, 8);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x261a10, toneMapped: false });
+        disposables.push(eyeGeom, eyeMat);
+        for (const ex of [-1.8, 1.8]) {
+            const eye = new THREE.Mesh(eyeGeom, eyeMat);
+            eye.position.set(ex, 0.8, 4.6);
+            fairy.add(eye);
         }
-        const jointGeom = new THREE.TorusGeometry(1.5, 0.65, 6, 10);
-        disposables.push(jointGeom);
-        const joint = new THREE.Mesh(jointGeom, this.wireMat);
-        joint.position.set(0, -14.4, 0.5);
-        fairy.add(joint);
 
-        // Luminous cyan glass bead (diameter 11u) + restrained soft cyan glow (diameter 26u)
-        const beadGeom = new THREE.SphereGeometry(5.5, 16, 12);
-        disposables.push(beadGeom);
-        const bead = new THREE.Mesh(beadGeom, this.fairyBeadMat);
-        bead.position.set(0, 2.2, 1.2);
-        fairy.add(bead);
+        const wingShape = new THREE.Shape();
+        wingShape.moveTo(0, 0);
+        wingShape.quadraticCurveTo(6.5, 6.2, 12.0, 2.2);
+        wingShape.quadraticCurveTo(9.0, -3.6, 0, -1.8);
+        wingShape.closePath();
+        const wingGeom = new THREE.ShapeGeometry(wingShape, 12);
+        const wingMat = new THREE.MeshBasicMaterial({
+            color: 0xfff3cf,
+            transparent: true,
+            opacity: 0.84,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            toneMapped: false,
+        });
+        disposables.push(wingGeom, wingMat);
+
+        const wingR = new THREE.Mesh(wingGeom, wingMat);
+        wingR.position.set(2.8, 1.2, -1.2);
+        const wingL = new THREE.Mesh(wingGeom, wingMat);
+        wingL.position.set(-2.8, 1.2, -1.2);
+        wingL.scale.x = -1;
+        fairy.add(wingL, wingR);
 
         const glowMat = new THREE.SpriteMaterial({
-            map: this.textures.cyanGlow,
+            map: this.textures.warmLampGlow,
+            color: 0xffdc7a,
             transparent: true,
-            opacity: 0.72,
+            opacity: 0.62,
             depthWrite: false,
+            blending: THREE.AdditiveBlending,
             toneMapped: false,
         });
         disposables.push(glowMat);
         const glow = new THREE.Sprite(glowMat);
-        glow.position.set(0, 2.2, 0.4);
-        glow.scale.set(26, 26, 1);
+        glow.position.set(0, 0.5, -2.0);
+        glow.scale.set(34, 34, 1);
         fairy.add(glow);
 
         const fx = flipped ? 154 : -6;
         const fy = flipped ? -66 : -54;
-        fairy.position.set(fx, fy, 11);
+        fairy.position.set(fx, fy, 8.8);
         group.add(fairy);
 
-        // Physical cast shadow proxy for the ivory folded-paper speech card onto the forest!
         const shadowMesh = new THREE.Mesh(this._sharedGeoms.unitPlane, this.shadowMaskMat);
         shadowMesh.scale.set(logW - 14, logH - 26, 1);
         this.shadowMaskGroup.add(shadowMesh);
 
         this.worldGroup.add(group);
+        const self = this;
         return {
             mesh: group,
             shadowMesh,
-            update(b, timeSec) {
+            update(b, timeSec, _dtSec, eng) {
+                if (self.hideSpeechCards) {
+                    group.visible = false;
+                    shadowMesh.visible = false;
+                    return;
+                }
+                group.visible = true;
                 group.position.set(b.x, -b.y, 0);
-                const cardAlpha = b.textcontainer ? b.textcontainer.alpha : 1;
+                let cardAlpha = (b.textcontainer ? b.textcontainer.alpha : 1) * 0.86;
+                // Astra P1-5: smoothly fade cards when Goober approaches their bounds OR climbs past them,
+                // so never 3 cards competing mid-climb and the final Goal message clears during the reunion leap!
+                const guy = eng ? eng.testguy : null;
+                if (guy && !guy.exploded) {
+                    const cardCx = b.x + 78;
+                    const cardCy = b.y + 34;
+                    const dist = Math.hypot((guy.x + 13) - cardCx, (guy.y + 12) - cardCy);
+                    if (dist < 115) {
+                        const proxFade = Math.max(0.0, (dist - 54) / 61);
+                        cardAlpha *= proxFade;
+                    }
+                    // Fade out previously-passed cards cleanly near bottom of screen (ZERO ghostly text smear!)
+                    if (b.y > 345) {
+                        const oldFade = Math.max(0.0, 1.0 - (b.y - 345) / 110);
+                        cardAlpha *= oldFade;
+                    }
+                }
+                card.visible = cardAlpha > 0.04;
                 cardMat.opacity = cardAlpha;
-                shadowMesh.visible = cardAlpha > 0.25;
+                shadowMesh.visible = cardAlpha > 0.30;
                 shadowMesh.position.set(b.x + 78, -(b.y + 30), 0);
-                fairy.position.y = fy + Math.sin(timeSec * 3.8 + b.x) * 2.1;
+                fairy.position.y = fy + Math.sin(timeSec * 3.8 + b.x) * 2.4;
+                const flap = 0.22 + 0.48 * Math.sin(timeSec * 14.0 + b.x);
+                wingR.rotation.y = flap;
+                wingL.rotation.y = -flap;
             },
             dispose() {
                 for (const d of disposables) d.dispose();
@@ -1978,7 +3088,7 @@ export default class GameplayThreeSurface {
             entry.mesh.visible = true;
             if (entry.shadowMesh) entry.shadowMesh.visible = true;
             if (typeof entry.update === 'function') {
-                entry.update(block, timeSec, dtSec);
+                entry.update(block, timeSec, dtSec, engine);
             }
         };
 
@@ -2080,6 +3190,12 @@ export default class GameplayThreeSurface {
             this.goober.update(engine, dtSec, this.elapsedSec);
         }
 
+        // Strict macro optical DoF hierarchy (Astra Blueprint #2A: 1.35px near blur cleanly separates
+        // background foliage from razor-crisp playable terrain & Pixar Goober!)
+        const dofProfile = this.activeWorld === 1
+            ? { far: 3.4, mid: 2.1, near: 1.35, extFg: 4.4 }
+            : { far: 0.25, mid: 0.0, near: 0.0, extFg: 0.0 };
+
         this.blurPipeline.render(
             this.farScene,
             this.midScene,
@@ -2087,7 +3203,9 @@ export default class GameplayThreeSurface {
             this.shadowMaskScene,
             this.fgScene,
             this.camera,
-            this.environments.clearColor
+            this.environments.clearColor,
+            this.activeWorld === 1 ? this.extremeFgScene : null,
+            dofProfile
         );
     }
 
@@ -2112,7 +3230,7 @@ export default class GameplayThreeSurface {
             this.goober = null;
         }
         if (this.environments) {
-            this.environments.dispose(this.farScene, this.midScene, this.nearScene);
+            this.environments.dispose(this.farScene, this.midScene, this.nearScene, this.extremeFgScene);
             this.environments = null;
         }
         if (this.blurPipeline) {

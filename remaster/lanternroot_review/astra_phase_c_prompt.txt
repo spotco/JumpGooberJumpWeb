@@ -1,0 +1,32 @@
+# Phase C — Fresh Independent Visual Review: World 1 Lanternroot Cathedral × Moonpetal Vertical Slice
+
+You are a **fresh independent reviewer (Codex GPT-6.3 Astra High)** evaluating the live, in-engine Three.js W1-1 vertical slice on branch `w1-lanternroot-reboot` of `JumpGooberJumpWeb`.
+
+**Do NOT be polite or substitute engineering checklists/color metrics for aesthetic judgment.** Evaluate the actual rendered pixels like an art director deciding whether this is an unforgettable, magical miniature game.
+
+## Attached Live In-Engine Captures
+1. `remaster/lanternroot_review/comparison_reset_vs_new.png` — Side-by-side: (1) Previous Reset vs. (2) Locked Hybrid B North Star vs. (3) New 3D Lanternroot (No HUD) vs. (4) New 3D Lanternroot (Live HUD).
+2. `remaster/lanternroot_review/01_w1_1_intro_1000x1040.png` — Live W1-1 opening frame at `1000×1040`.
+3. `remaster/lanternroot_review/08_w1_1_intro_500x520.png` — Live W1-1 opening frame at **actual `500×520` gameplay scale**.
+4. `remaster/lanternroot_review/climb_progression_500x520_strip.png` — 4 stages across the 1,600-unit vertical ascent (Act I Spawn Hollow → Act II Mid Climb with Bracket Fungi & Origami Stone → Act II Timber Bridge & Wall-Slide → Act III Sunlit Canopy & Goal Shrine).
+5. `remaster/lanternroot_review/06_w1_1_goal_summit_1000x1040.png` — Full `1000×1040` Summit & Opened Lantern-Blossom Goal Shrine.
+6. `remaster/lanternroot_review/playthrough_6frame_sheet.png` — 6 evenly spaced keyframes across the real-time 30fps playthrough video (`0.5s` to `17.3s`) to judge spatial depth, vertical parallax motion, and lighting arc.
+7. `remaster/lanternroot_review/03_w1_1_intro_f8_hitboxes.png` & `remaster/lanternroot_review/07_w1_1_goal_f8_hitboxes.png` — F8 collision & trigger hitbox verification at spawn and Goal.
+
+(You may also read `src/three/DioramaEnvironments.js`, `src/three/DepthBlurPipeline.js`, and `src/three/GameplayThreeSurface.js` read-only if helpful to diagnose any visual artifact.)
+
+## Required Independent Evaluation
+
+1. **Honest Aesthetic Evaluation across all 8 Phase C criteria:**
+   - Magical atmosphere & emotional impact
+   - Palette & composition
+   - Spatial depth & vertical parallax
+   - Optical depth of field & lighting
+   - Terrain design (4-type origami stone, pleated bracket fungi, walnut timber bridges, tall wall-slide columns)
+   - Handcrafted material authenticity
+   - Character integration (Goober, fairies, Goal reunion crowd)
+   - Gameplay readability at `500×520` & hitbox honesty
+2. **Explicitly identify the 4–6 largest remaining visual problems**, with **concrete, high-impact fixes ranked by artistic impact** (P0 / P1 / P2) so Neon can resolve them in a targeted iteration pass!
+3. **Verdict:** Ready for owner sign-off as-is, OR needs one targeted polish pass first (and exactly what would push it from "very good" to "extraordinary")?
+
+Keep your review blunt, sharp, specific to what is actually visible in the frames, and focused on maximum aesthetic impact.

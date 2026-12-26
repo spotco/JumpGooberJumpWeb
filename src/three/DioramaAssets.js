@@ -1,13 +1,21 @@
-// DioramaAssets.js — verified manifest loader for Blender Cycles PBR textures,
-// multi-plane shadowbox backdrops, and sculpted 3D JSON hero models.
+// DioramaAssets.js — verified manifest loader for Lanternroot Cathedral x Moonpetal
+// Hybrid B craft textures & cut-paper 3D kits, Worlds 2/3 backdrops, and sculpted 3D JSON hero models.
 
 const WORLD1_REQUIRED_TEX = [
-    'stone_w1_horiz_albedo', 'stone_w1_horiz_normal',
-    'stone_w1_vert_albedo', 'stone_w1_vert_normal',
-    'stone_w1_mass_albedo', 'stone_w1_mass_normal',
+    'lr_slate_albedo', 'lr_slate_normal',
+    'lr_moss_albedo', 'lr_moss_normal',
+    'lr_bark_albedo', 'lr_bark_normal',
+    'lr_gills_albedo', 'lr_gills_normal',
+    'lr_moss_cap_strip',
+    'lr_sky_ascent',
+    'lr_arch_left', 'lr_arch_right', 'lr_tree_mid_teal', 'lr_branch_arch',
+    'lr_fern_single', 'lr_fern_cluster', 'lr_canopy_a', 'lr_canopy_b',
+    'lr_root_a', 'lr_root_b',
+    'lr_prop_bell_lantern', 'lr_prop_sap_drop', 'lr_prop_post_lantern',
+    'lr_prop_toadstools', 'lr_prop_shelf_fungi', 'lr_prop_lotus_bud',
+    'lr_goal_back', 'lr_goal_front',
+    'lr_floor_hollow_bed', 'lr_fungus_platform_body',
     'coral_albedo', 'coral_normal',
-    'grass_w1_strip',
-    'bg_w1_far', 'bg_w1_mid', 'bg_w1_near',
 ];
 
 const WORLD1_REQUIRED_MODELS = [
@@ -31,14 +39,15 @@ export default class DioramaAssets {
         this._preloadAll();
     }
 
-    _loadTex(key, url, { repeat = true, srgb = true, repeatY = true } = {}) {
+    _loadTex(key, url, { repeat = true, srgb = true, repeatY = true, mirror = false } = {}) {
         const THREE = this.THREE;
         const p = new Promise((resolve) => {
             this.loader.load(
                 url,
                 (tex) => {
-                    tex.wrapS = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-                    tex.wrapT = (repeat && repeatY) ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+                    const wrapMode = mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
+                    tex.wrapS = repeat ? wrapMode : THREE.ClampToEdgeWrapping;
+                    tex.wrapT = (repeat && repeatY) ? wrapMode : THREE.ClampToEdgeWrapping;
                     tex.anisotropy = 4;
                     if (srgb && THREE.SRGBColorSpace && 'colorSpace' in tex) {
                         tex.colorSpace = THREE.SRGBColorSpace;
@@ -95,24 +104,54 @@ export default class DioramaAssets {
     }
 
     _preloadAll() {
-        // World 1 coordinated unlit slate-paper strata variants
-        for (const variant of ['horiz', 'vert', 'mass']) {
-            this._loadTex(`stone_w1_${variant}_albedo`, `assets/diorama/tex/stone_w1_${variant}_albedo.png`, { repeat: true, srgb: true });
-            this._loadTex(`stone_w1_${variant}_normal`, `assets/diorama/tex/stone_w1_${variant}_normal.png`, { repeat: true, srgb: false });
-        }
-        // Worlds 2 & 3 stone textures (fallback compatibility)
+        // ---- World 1: Lanternroot Cathedral x Moonpetal Hybrid B Craft Kit ----
+        const lr = 'assets/diorama/lanternroot';
+        this._loadTex('lr_slate_albedo', `${lr}/origami_slate_albedo.png`, { repeat: true, mirror: true, srgb: true });
+        this._loadTex('lr_slate_normal', `${lr}/origami_slate_normal.png`, { repeat: true, mirror: true, srgb: false });
+        this._loadTex('lr_moss_albedo', `${lr}/velvet_moss_albedo.png`, { repeat: true, srgb: true });
+        this._loadTex('lr_moss_normal', `${lr}/velvet_moss_normal.png`, { repeat: true, srgb: false });
+        this._loadTex('lr_bark_albedo', `${lr}/walnut_bark_albedo.png`, { repeat: true, srgb: true });
+        this._loadTex('lr_bark_normal', `${lr}/walnut_bark_normal.png`, { repeat: true, srgb: false });
+        this._loadTex('lr_gills_albedo', `${lr}/fungus_gills_albedo.png`, { repeat: true, repeatY: false, srgb: true });
+        this._loadTex('lr_gills_normal', `${lr}/fungus_gills_normal.png`, { repeat: true, repeatY: false, srgb: false });
+        this._loadTex('lr_moss_cap_strip', `${lr}/moss_cap_strip.png`, { repeat: true, mirror: true, repeatY: false, srgb: true });
+
+        this._loadTex('lr_sky_ascent', `${lr}/sky_ascent_backdrop.png`, { repeat: false, srgb: true });
+
+        this._loadTex('lr_arch_left', `${lr}/arch_left.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_arch_right', `${lr}/arch_right.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_tree_mid_teal', `${lr}/tree_mid_teal.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_branch_arch', `${lr}/branch_arch.png`, { repeat: false, srgb: true });
+
+        this._loadTex('lr_fern_single', `${lr}/fern_single.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_fern_cluster', `${lr}/fern_cluster.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_canopy_a', `${lr}/canopy_cluster_a.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_canopy_b', `${lr}/canopy_cluster_b.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_root_a', `${lr}/root_cluster_a.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_root_b', `${lr}/root_cluster_b.png`, { repeat: false, srgb: true });
+
+        this._loadTex('lr_prop_bell_lantern', `${lr}/prop_bell_lantern.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_prop_sap_drop', `${lr}/prop_sap_drop.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_prop_post_lantern', `${lr}/prop_post_lantern.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_prop_toadstools', `${lr}/prop_toadstools.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_prop_shelf_fungi', `${lr}/prop_shelf_fungi.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_prop_lotus_bud', `${lr}/prop_lotus_bud.png`, { repeat: false, srgb: true });
+
+        this._loadTex('lr_goal_back', `${lr}/goal_blossom_back.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_goal_front', `${lr}/goal_blossom_front.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_floor_hollow_bed', `${lr}/floor_hollow_bed.png`, { repeat: false, srgb: true });
+        this._loadTex('lr_fungus_platform_body', `${lr}/fungus_platform_body.png`, { repeat: false, srgb: true });
+
+        // ---- Worlds 2 & 3 stone/backdrop compatibility ----
         for (const w of [2, 3]) {
             this._loadTex(`stone_w${w}_albedo`, `assets/diorama/tex/stone_w${w}_albedo.png`, { repeat: true, srgb: true });
             this._loadTex(`stone_w${w}_normal`, `assets/diorama/tex/stone_w${w}_normal.png`, { repeat: true, srgb: false });
-        }
-        for (const w of [1, 2, 3]) {
             this._loadTex(`bg_w${w}_far`, `assets/diorama/bg/w${w}_far.png`, { repeat: false, srgb: true });
             this._loadTex(`bg_w${w}_mid`, `assets/diorama/bg/w${w}_mid.png`, { repeat: false, srgb: true });
             this._loadTex(`bg_w${w}_near`, `assets/diorama/bg/w${w}_near.png`, { repeat: false, srgb: true });
         }
         this._loadTex('coral_albedo', 'assets/diorama/tex/coral_albedo.png', { repeat: true, srgb: true });
         this._loadTex('coral_normal', 'assets/diorama/tex/coral_normal.png', { repeat: true, srgb: false });
-        this._loadTex('grass_w1_strip', 'assets/diorama/tex/grass_w1_strip.png', { repeat: true, repeatY: false, srgb: true });
         this._loadTex('grass_w2_strip', 'assets/diorama/tex/grass_w2_strip.png', { repeat: true, repeatY: false, srgb: true });
         this._loadTex('snow_w3_strip', 'assets/diorama/tex/snow_w3_strip.png', { repeat: true, repeatY: false, srgb: true });
 

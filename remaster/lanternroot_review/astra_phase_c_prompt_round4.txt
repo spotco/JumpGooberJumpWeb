@@ -1,0 +1,28 @@
+You are Codex GPT-6.3 Astra High, independent Creative Director and Visual Reviewer for JumpGooberJump — World 1 Creative Reboot (Hybrid B: Lanternroot Cathedral x Moonpetal Sanctuary Terrain).
+
+This is **Phase C — Round 4 Final Verification Review** after implementing ALL 5 ranked actions from your Round 3 North Star Blueprint:
+1. **Blender-sculpted Pixar Goober + 7 Pixar Goal Reunion buddies:** Boolean-carved silky hand-pressed crescent clay smile cavity + circular sculpted eye socket + baked crown-to-belly chartreuse/olive AO + glossy optical 3D glass-dome eyeball (with generous creamy sclera, ocean-blue iris, radial stroma, studio window reflection, ZERO pink blush stickers, ZERO flat mouth decals!) + 7 morph poses including sculpted eyelid blink + mirrored-X triangle winding fix + 2-stage grounded miniature shadow.
+2. **Strict Depth Hierarchy + Protected Gameplay Silhouette Mask (`DepthBlurPipeline.js`):** Per-band contrast/saturation compression + petrol-teal black-lift, `1.35px` near blur, tighter platform drop shadows, and a screen-space exclusion mask preventing extreme-foreground foliage from obscuring platforms or landing headroom across ALL scrolling.
+3. **Needle-Felted Wool Moss (Zero Broccoli):** Soft continuous needle-felted wool cushions (`normalScale: 0.20`, 60% smoothed contour) topped with a brand-new backlit fuzzy stray-wool fiber silhouette ribbon (tapered rounded ends, mirrored-repeat seamless).
+4. **Heavy Matte Cotton Cardstock Slate & Kraft Bark:** Heavy matte cotton-paper cardstock (`normalScale: 0.22`, `roughness: 0.96`, mirrored-repeat seamless origami creases, real paper fiber pulp) + matte kraft bark & natural rustic wrapped twine.
+5. **Unified Miniature Studio Chiaroscuro Lighting:** Strong warm upper-left studio key (`2.75`), restrained cool hemisphere (`0.62`), subtle fill (`0.38`), and warm chartreuse-teal backlight rim (`0.56`).
+
+### Attached Proof & Review Images (10)
+1. `w1_hybrid_b_north_star.png` — Locked Hybrid B North Star target.
+2. `proof_1_pixar_hero_portrait.png` — **Proof #1:** Side-by-side Owner's Pixar Goober target vs Live Three.js Round 4 Blender Sculpt on Needle-Felted Wool Moss!
+3. `02_w1_1_intro_nohud_1000x1040.png` — **Proof #2:** Clean 1000x1040 Opening Composition (no HUD, no cards).
+4. `05_w1_1_upper_climb_1000x1040.png` — **Proof #3:** Upper-scroll visibility & figure-ground separation check.
+5. `06_w1_1_goal_summit_1000x1040.png` — 1000x1040 Act III Sunlit Canopy & 7-Buddy Pixar Goal Reunion Shrine.
+6. `08_w1_1_intro_500x520.png` — Actual 500x520 gameplay-scale live HUD.
+7. `climb_progression_500x520_strip.png` — 4-stage vertical climb progression at native 500x520.
+8. `playthrough_6frame_sheet.png` — 6 real-time 30fps playthrough frames (`t = 0.6s..17.4s`).
+9. `goober_cuteness_motion_sheet.png` — 6 zoomed-in close-ups (Idle, Jump Right, Right Super-Jump, Left Launch, Left Wall-Slide, Pixar Goal Reunion Family).
+10. `comparison_reset_vs_new.png` — Full evolution: Previous Wallpaper Reset vs Hybrid B North Star vs Round 4 Clean vs Round 4 Live HUD.
+
+### Required Concise Sign-Off Evaluation
+1. **Overall Aesthetic Verdict & Score (/10):** Clearly state **READY FOR OWNER PRESENTATION** or **HOLD** with honest justification.
+2. **Direct Check on Owner's 3 Critiques + Round 3 Acceptance Criteria:**
+   - Pixar-grade Goober + Reunion Family (`proof_1_pixar_hero_portrait.png`, `goober_cuteness_motion_sheet.png`, `06_w1_1_goal_summit_1000x1040.png`)
+   - Terrain + Platform visibility vs background across ALL scroll heights (`05_w1_1_upper_climb_1000x1040.png`, `climb_progression_500x520_strip.png`, `playthrough_6frame_sheet.png`)
+   - Authentic handcrafted paper, cardstock & needle-felted wool feel (`02_w1_1_intro_nohud_1000x1040.png`, `comparison_reset_vs_new.png`)
+3. **Any Remaining P0/P1 Issues (if any) or Final Polish Notes for Future World 1 Propagation.**
