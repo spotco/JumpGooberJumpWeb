@@ -2,7 +2,7 @@
 // Mirrors the swappable 2D/3D seam from Save-the-Princess-Web.
 
 const LOCAL_STORAGE_KEY = 'jgj-render-mode';
-const DEFAULT_MODE = '3d';
+const DEFAULT_MODE = '2d';
 
 export default new class RenderModeManager {
     constructor() {
@@ -91,7 +91,7 @@ export default new class RenderModeManager {
             /* ignore URL parsing errors */
         }
         // Keep headless e2e harness defaulting cleanly unless ?render=3d is passed,
-        // while normal play defaults to 3D Diorama (and respects saved choice).
+        // and default normal play to 2D Classic (respecting ?render=3d and saved choice).
         if (document.getElementById('e2e-results')) {
             return '2d';
         }

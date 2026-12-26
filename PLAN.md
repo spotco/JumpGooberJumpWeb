@@ -497,6 +497,19 @@ Follow the sequential plan in `plans/2026-12-02-in-game-fixes-and-visual-parity.
 
 ---
 
+## World 1 3D Paper Diorama Remaster (Optional 3D Mode — 2D Classic Default)
+
+Reference North Stars, concept arts, and verbatim generation prompts live in `remaster/north_star/README.md` (with `w1_hybrid_b_north_star.png`, `w1_platform_variety_concept.png`, `w1_upper_cathedral_goal_concept.png`, and `goober_pixar_target.png`).
+
+- [x] Build playable W1-1 Lanternroot Cathedral × Moonpetal Sanctuary 3D spatial vertical slice (`8.4/10` Codex Astra High sign-off; `28/28` 2D vs. 3D gameplay parity).
+- [x] Keep Classic 2D as the default render mode (`src/RenderModeManager.js` `DEFAULT_MODE = '2d'`, opt-in via `F7` / `3D` button / `?render=3d`).
+- [ ] Targeted W1-1 adjustments to look even closer to `w1_hybrid_b_north_star.png` and `goober_pixar_target.png`.
+- [ ] Complete Codex Astra High Round 4 P1 polish items (deeper petrol-emerald wool moss & stronger grazing fibers, selective pale cut-paper edges & secondary creases on slate cardstock, softer Goober lower-belly shadow rolloff, trimmed spawn shadow, restored turquoise atmospheric glow in opening clearing).
+- [ ] Perform additional terrain & platform visibility adjustments across scrolling levels and camera heights.
+- [ ] Roll out the polished World 1 3D diorama direction across all World 1 levels (`W1-1` through `W1-11`, including hazards, boosts, moving tracks, launchers, and `FlowerBoss`).
+
+---
+
 ## Notes For Future Runs
 
 - Do not replace XML campaign data with a different format during the faithful
