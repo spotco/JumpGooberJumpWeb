@@ -38,6 +38,9 @@ export default class BoostFruit extends BaseBlock {
         this.rotatepos = true;
         this.fadeTimer = null;
         this.trailAlpha = 1;
+        this.swayAngle = 0;
+        this.simScale = 1;
+        this.trailPoints = [];
     }
 
     type() {
@@ -81,22 +84,22 @@ export default class BoostFruit extends BaseBlock {
         if (!guy || !guy.hitbox) {
             return false;
         }
-        if (this.fruitimg && typeof this.fruitimg.getBounds === 'function') {
-            const b = this.fruitimg.getBounds();
-            if (b && b.width > 0 && b.height > 0) {
-                return Phaser.Geom.Intersects.RectangleToRectangle(
-                    guy.hitbox,
-                    new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height)
-                );
-            }
+        // Pure numeric rotated-AABB calculation mirroring fruitimg.getBounds()
+        // so collision is 100% independent of Phaser container visibility.
+        const sx = Math.abs(this.simScale) * (this.initgrowth > 0 ? (20 - this.initgrowth) / 20 : 1);
+        const w = (this.fruitimg ? this.fruitimg.width : this.w) * sx;
+        const h = (this.fruitimg ? this.fruitimg.height : this.h) * sx;
+        if (w <= 0 || h <= 0) {
+            return false;
         }
-        const sx = this.hitbox ? Math.abs(this.hitbox.scaleX) : 1;
-        const sy = this.hitbox ? Math.abs(this.hitbox.scaleY) : 1;
-        const hw = (this.w * sx) / 2;
-        const hh = (this.h * sy) / 2;
+        const rad = this.swayAngle * (Math.PI / 180);
+        const c = Math.abs(Math.cos(rad));
+        const s = Math.abs(Math.sin(rad));
+        const bw = w * c + h * s;
+        const bh = w * s + h * c;
         return Phaser.Geom.Intersects.RectangleToRectangle(
             guy.hitbox,
-            new Phaser.Geom.Rectangle(this.x - hw, this.y - hh, hw * 2, hh * 2)
+            new Phaser.Geom.Rectangle(this.x - bw / 2, this.y - bh / 2, bw, bh)
         );
     }
 
@@ -113,6 +116,10 @@ export default class BoostFruit extends BaseBlock {
             if (r > 0) {
                 this.trail.fillStyle(0xFFFF00, 1);
                 this.trail.fillCircle(lx, ly, r);
+                this.trailPoints.push({ lx, ly, r });
+                if (this.trailPoints.length > 60) {
+                    this.trailPoints.shift();
+                }
             }
             if ((guy.boost === 0 || guy.jumpCounter >= this.eatAtCounter + 3) && this.fadeTimer == null) {
                 // Mirrors BoostFruit.as: immediately nudge alpha off 1 so
@@ -137,6 +144,7 @@ export default class BoostFruit extends BaseBlock {
                         this.trailAlpha = Math.round(this.trailAlpha * 10) / 10 - 0.1;
                         if (this.trailAlpha <= 0) {
                             this.trail.clear();
+                            this.trailPoints = [];
                             this.trail.setAlpha(1);
                             this.trailAlpha = 1;
                             this.fadeTimer.remove();
@@ -158,19 +166,21 @@ export default class BoostFruit extends BaseBlock {
         // (rotation oscillates between -30 and +30 degrees), scales with the
         // trail fade, and hides while eaten.
         const scale = this.trailAlpha === 1 ? 1 : 1 - this.trailAlpha;
+        this.simScale = scale;
         this.hitbox.setScale(scale, scale);
         this.hitbox.setVisible(this.ready);
         if (this.rotatepos) {
-            this.hitbox.angle++;
-            if (this.hitbox.angle >= 30) {
+            this.swayAngle++;
+            if (this.swayAngle >= 30) {
                 this.rotatepos = false;
             }
         } else {
-            this.hitbox.angle--;
-            if (this.hitbox.angle <= -30) {
+            this.swayAngle--;
+            if (this.swayAngle <= -30) {
                 this.rotatepos = true;
             }
         }
+        this.hitbox.angle = this.swayAngle;
     }
 
     destroy() {

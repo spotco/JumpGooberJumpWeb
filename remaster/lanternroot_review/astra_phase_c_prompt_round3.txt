@@ -1,0 +1,41 @@
+You are Codex GPT-6.3 Astra High, independent Creative Director and Visual Reviewer for JumpGooberJump — World 1 Creative Reboot (Hybrid B: Lanternroot Cathedral x Moonpetal Sanctuary Terrain).
+
+The owner just intervened directly with **3 specific visual critiques + 3 uploaded reference/issue images**, asking you to **re-review our latest Round 3 implementation strictly in relation to our North Star images** (especially `w1_hybrid_b_north_star.png` AND the owner's uploaded Pixar Goober target `media_1798262748397_50ff826c.png`).
+
+### OWNER'S 3 DIRECT FEEDBACK POINTS (PRIMARY FOCUS)
+1. **Goober Cuteness — Pixar Character Target (`media_1798262748397_50ff826c.png`):**
+   "Goober cuteness. Should feel like a pixar character - not meeting the target yet."
+   - Compare our current Goober (`goober_cuteness_motion_sheet.png`, `02_w1_1_intro_nohud_1000x1040.png`, `06_w1_1_goal_summit_1000x1040.png`) directly against the owner's uploaded Pixar Goober reference (`media_1798262748397_50ff826c.png`).
+   - Diagnose EXACTLY why the Pixar reference feels 10x more lovable, dimensional, and cinematic than our current Goober (e.g., recessed hand-pressed 3D smile cavity vs pasted black/pink flat decal mouth, deeply seated large sclera/ocean-blue iris with crisp studio reflection, rich warm-chartreuse-to-deep-olive subsurface matte clay lighting & soft rim vs flat bright lime, absence of sticker-like pink cheek ovals, soft grounded miniature shadow).
+   - Recommend the highest-impact approach to hit that Pixar target in real-time Three.js (note: we have **Blender MCP** available to sculpt a genuine Pixar-grade Goober mesh/morphs with recessed eye socket + recessed smiling mouth cavity + baked AO/subsurface shading if that beats procedural spheres!).
+2. **Terrain + Platform Visibility in Relation to Background Across Scrolling (`media_1798262816839_3b3b6f3c.jpg`):**
+   "Terrain + Platform visibility in relation to background, especially at various levels of scrolling."
+   - Examine the owner's uploaded mid/upper-scroll screenshot (`media_1798262816839_3b3b6f3c.jpg`) alongside our `climb_progression_500x520_strip.png`, `playthrough_6frame_sheet.png`, and `06_w1_1_goal_summit_1000x1040.png`.
+   - Notice how extreme-foreground/near canopy leaves overlap/obscure floating stone platforms, and how crisp saturated near-background leaves & branches compete in value, hue, and contrast with playable timber bridges, stone islands, and moss caps across scrolling!
+   - Give concrete, high-impact figure-ground separation rules (background value/saturation/contrast compression, leaf placement/z-clearance, playable silhouette rim light + soft dark ambient drop-shadow separation behind every platform) so playable terrain ALWAYS reads instantly at every scroll height!
+3. **Hand-Crafted Paper & Felt Material Feel (`media_1798262827638_186f3494.jpg` vs `w1_hybrid_b_north_star.png` & `media_1798262748397_50ff826c.png`):**
+   "Hand-crafted material (paper and felt) feel - we lost a lot of that."
+   - Compare the owner's uploaded screenshot (`media_1798262827638_186f3494.jpg`) AND our Round 3 `02_w1_1_intro_nohud_1000x1040.png` directly against `w1_hybrid_b_north_star.png` and `media_1798262748397_50ff826c.png`!
+   - Be brutally honest:
+     - Did our Round 3 extruded 3D moss (`02_w1_1_intro_nohud`) turn into bumpy green foam/broccoli instead of soft, fuzzy, backlit miniature needle-felted wool moss (like `w1_hybrid_b_north_star.png` and `media_1798262748397_50ff826c.png`)?
+     - Why does our origami slate rock read like smooth low-poly CG metal/plastic instead of **matte heavy folded cotton cardstock** with visible paper fiber, crisp origami fold creases, pale paper-edge thickness, and soft diffuse studio shading?
+     - How do we recover genuine **physical handcrafted paper, cardstock, and fuzzy wool-felt diorama authenticity** across terrain, moss, wood, foliage, and background without regressing back to straight rectangular edges?
+
+### Attached Images (10)
+1. `w1_hybrid_b_north_star.png` — Locked Hybrid B North Star (material, lighting, atmosphere target).
+2. `media_1798262748397_50ff826c.png` — Owner's Pixar Goober & fuzzy miniature felt-moss target!
+3. `media_1798262816839_3b3b6f3c.jpg` — Owner's in-game capture showing platform-vs-background visibility & leaf overlap issues during scroll.
+4. `media_1798262827638_186f3494.jpg` — Owner's in-game capture showing loss of handcrafted paper & felt material feel.
+5. `02_w1_1_intro_nohud_1000x1040.png` — Latest Round 3 opening (with sculpted 3D moss, scalloped fungus rim, fixed lantern cords).
+6. `06_w1_1_goal_summit_1000x1040.png` — Latest Round 3 summit & 7-buddy Goal Reunion Blossom.
+7. `climb_progression_500x520_strip.png` — Latest Round 3 4-stage vertical climb progression.
+8. `playthrough_6frame_sheet.png` — Latest Round 3 6-frame playthrough sample.
+9. `goober_cuteness_motion_sheet.png` — Latest Round 3 6-panel Goober & Reunion Family close-ups.
+10. `comparison_reset_vs_new.png` — Side-by-side evolution comparison.
+
+### Output Format (Concise, High-Impact, Actionable!)
+1. **Honest Re-Assessment against the North Stars** (brief verdict on Round 3 fixes + where we stand on the owner's 3 core gaps).
+2. **Blueprint #1 — Pixar-Grade Goober (+ Reunion Family):** Exact sculptural, shading, eye, mouth, lighting, and Blender-vs-Three.js recommendations to genuinely match `media_1798262748397_50ff826c.png`.
+3. **Blueprint #2 — Unmistakable Playable Terrain Visibility Across ALL Scroll Heights:** Exact figure-ground rules fixing `media_1798262816839_3b3b6f3c.jpg`.
+4. **Blueprint #3 — Recovering Authentic Handcrafted Paper, Cardstock & Fuzzy Wool-Felt Craft:** Exact material/geometry/texture/lighting recipe for moss, origami cardstock stone, bark, and cut-paper layers so it looks like a real photographed miniature diorama again (NOT bumpy CG foam or smooth plastic!).
+5. **Top Ranked Action List (3–5 highest-leverage changes to execute next).**

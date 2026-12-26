@@ -1,11 +1,14 @@
 // MenuScene.js - Thin Phaser wrapper around currentfunction/JumpDieCreateMenu.js.
 
+import RenderModeManager from '../RenderModeManager.js';
+
 export default class MenuScene extends Phaser.Scene {
     constructor() {
         super({ key: 'MenuScene' });
     }
 
     create() {
+        RenderModeManager.applySceneMode('MenuScene');
         if (window.jumpDieCreateMain) {
             window.jumpDieCreateMain.setScene(this);
             window.jumpDieCreateMain.showMenu();

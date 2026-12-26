@@ -1,0 +1,44 @@
+You are Codex GPT-6.3 Astra High, independent Creative Director and Visual Reviewer for JumpGooberJump — World 1 Creative Reboot (Hybrid B: Lanternroot Cathedral x Moonpetal Sanctuary Terrain).
+
+This is **Phase C — Round 2 Independent Visual Review** of our playable W1-1 3D spatial paper-diorama vertical slice after addressing every P0/P1/P2 finding from Round 1 AND incorporating direct mid-progress feedback from the owner.
+
+### CRITICAL — OWNER IN-PROGRESS INTERVENTION (EXTRA ATTENTION REQUIRED)
+The owner intervened during review and explicitly asked us to add the following three priorities to your review with **extra attention**:
+1. **Natural Terrain Edges (Straight Lines Internal Only):**
+   "Terrain needs some sort. still too straight line - straight lines should be internal only, the edges should be natural"
+   - Please scrutinize ALL 4 terrain types (floating origami stone gem-boulders, stepped origami cliffs, tall faceted wall-slide columns, organic hand-hewn timber bridges, sculpted multi-lobe bracket-fungus platforms, and rolling wool-felt moss caps) both visually (`02`, `06`, `climb_progression_500x520_strip.png`, `playthrough_6frame_sheet.png`) AND against the exact F8 internal hitboxes (`03`, `07`).
+   - Do the edges now read as natural, handcrafted shapes with straight collision planes staying internal, or are any specific edges still too straight/boxy?
+2. **Character Extra Review — Cuteness (ZERO Creepiness), Constant Squish/Pull & Directional Facing:**
+   "Character needs some work. Character should be constantly squishing and pulling. character should face in direction it is moving, not just eye movement. Tell astra review to extra review character for cuteness (no creepyness)"
+   - Please perform an **extra-deep audit** of `goober_cuteness_motion_sheet.png` (showing Grounded Idle, Jump Right, Left Super-Jump, Right Wall-Slide, Left Wall-Slide, AND the Goal Reunion Family close-up) as well as Goober's motion poses across `playthrough_6frame_sheet.png` and `06_w1_1_goal_summit_1000x1040.png`.
+   - Note: We also just fixed a 3D winding-order bug where Goober turned dark when squished on a left wall or super-jumping left (Panels 3 & 5 verify the fix!).
+   - Critically evaluate: Is Goober genuinely cute, warm, appealing, and 100% FREE of any creepiness (check his single eye, smile, cheeks, super-jump shape, wall-slide pose, AND the 7 Goal Reunion buddies in the blossom)? Does his entire 3D body + face convincingly face his movement direction (not just eye movement)? Does his squash-and-pull feel lively and appealing without weird deformation?
+3. **Background Consistency:**
+   "Background looking better but has some inconsistencies."
+   - Audit `02_w1_1_intro_nohud_1000x1040.png`, `climb_progression_500x520_strip.png`, `playthrough_6frame_sheet.png`, and `06_w1_1_goal_summit_1000x1040.png` across the full 1,600-unit vertical climb for ANY remaining background inconsistencies: lantern cord anchoring, scale/perspective consistency of background vs foreground props, lighting/color-grade continuity between Act I (dark hollow), Act II (mid-climb trunks & foliage), and Act III (sunlit summit canopy), depth-of-field blur quality, or visual seams/artifacts.
+
+### Attached Evidence (10 images)
+1. `comparison_reset_vs_new.png` — Side-by-side: Previous Wallpaper Reset vs Locked Hybrid B North Star vs New 3D Lanternroot (No HUD) vs New 3D Lanternroot (Live HUD).
+2. `02_w1_1_intro_nohud_1000x1040.png` — Clean 1000x1040 opening hollow (no HUD, no speech cards).
+3. `08b_w1_1_intro_clean_500x520.png` — Actual 500x520 gameplay-scale clean opening.
+4. `08_w1_1_intro_500x520.png` — Actual 500x520 gameplay-scale live HUD + tutorials.
+5. `climb_progression_500x520_strip.png` — 4-stage vertical climb progression (Spawn -> Mid Fungi/Stone -> Timber/Wall-Slide -> Sunlit Summit).
+6. `06_w1_1_goal_summit_1000x1040.png` — 1000x1040 Act III Sunlit Canopy & Opened Lantern-Blossom Reunion Shrine.
+7. `playthrough_6frame_sheet.png` — 6 frames sampled from the real-time 30fps playthrough video (`t = 0.6s, 3.8s, 7.2s, 10.8s, 14.2s, 17.4s`, synced HUD timer).
+8. `goober_cuteness_motion_sheet.png` — 6 zoomed-in close-ups of Goober (Idle, Jump Right, Left Super-Jump, Right Wall-Slide, Left Wall-Slide, Goal Reunion Family).
+9. `03_w1_1_intro_f8_hitboxes.png` — Opening F8 hitbox verification.
+10. `07_w1_1_goal_f8_hitboxes.png` — Summit & Goal F8 hitbox verification.
+
+### Required Evaluation Structure
+1. **Overall Aesthetic Verdict & Score (/10):** Honest, uncompromising artistic judgment (do NOT inflate scores for engineering checklists). Clearly state **READY FOR OWNER PRESENTATION** or **NEEDS ONE MORE TARGETED POLISH PASS**.
+2. **8-Pillar Assessment (concise):**
+   - Magical atmosphere & emotional impact
+   - Palette & composition
+   - Spatial depth & perspective parallax
+   - Optical depth of field & lighting
+   - Terrain design & natural organic edges (Owner Intervention #1)
+   - Handcrafted material authenticity
+   - Character cuteness, zero creepiness, directional facing & squish/pull (Owner Intervention #2 — EXTRA ATTENTION)
+   - Background consistency across the full climb (Owner Intervention #3) + Gameplay readability
+3. **Largest Remaining Visual Problems (Ranked by Artistic Impact, P0 / P1 / P2):**
+   - Explicitly identify the biggest remaining visual flaws (if any) with crisp, concrete, high-impact recommendations. Be brutally honest about anything that still feels creepy, unnatural, straight-edged, inconsistent, or short of "a beautiful, magical handcrafted miniature world."

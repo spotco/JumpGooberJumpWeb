@@ -6,13 +6,17 @@ import MenuScene from './scenes/MenuScene.js';
 import GameScene from './scenes/GameScene.js';
 import { GAME_WIDTH, GAME_HEIGHT } from './Constants.js';
 import JumpDieCreateMain from './JumpDieCreateMain.js';
+import RenderModeManager from './RenderModeManager.js';
+
+RenderModeManager.install();
+window.renderModeManager = RenderModeManager;
 
 const config = {
     type: Phaser.AUTO,
     parent: 'game-container',
     width: GAME_WIDTH,
     height: GAME_HEIGHT,
-    backgroundColor: '#000000',
+    transparent: true,
     pixelArt: false,
     scale: {
         mode: Phaser.Scale.FIT,

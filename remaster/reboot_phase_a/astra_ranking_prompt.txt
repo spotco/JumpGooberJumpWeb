@@ -1,0 +1,29 @@
+# JumpGooberJump — World 1 Creative Reboot (Phase A: Independent Concept Ranking & Refinement Review)
+
+You are **Astra (Designer & Independent Reviewer)** evaluating four newly generated Nano Banana W1-1 concept renders for the World 1 Creative Reboot of `JumpGooberJumpWeb`.
+
+All four concepts were generated against the exact same HUD-free W1-1 spatial layout guide (`w1_1_layout_guide.png`), preserving every platform position, jump gap, and Goober's tiny matte lime-green one-eyed clay scale.
+
+## The Four Concepts (Attached)
+1. `remaster/reboot_phase_a/concept1_lanternroot_cathedral.png` — **The Lanternroot Cathedral** (Bioluminescent twilight hollow tree interior; petrol/peacock teal + warm honey-amber glowing sap & vellum lanterns; folded bracket-fungus platforms & layered bark walls)
+2. `remaster/reboot_phase_a/concept2_sunfruit_orchard.png` — **The Sunfruit Orchard** (Golden sunlit afternoon botanical diorama; tangerine/apricot/buttercream/aubergine; sliced-fruit platforms with corrugated cardboard & folded bark cliffs; backlit tissue-paper blossoms)
+3. `remaster/reboot_phase_a/concept3_dandelion_post.png` — **The Dandelion Post** (High-key breezy morning sky papercraft; cerulean sky/cloud cream/straw gold/ink navy/poppy red; woven paper seed baskets & twine-lashed rolled reed walls; winged origami letters & bokeh dandelion wisps)
+4. `remaster/reboot_phase_a/concept4_moonpetal_sanctuary.png` — **Moonpetal Sanctuary** (Rich jewel-toned nocturnal amethyst & midnight-indigo fairy forest; faceted dark origami cliffs draped in plush emerald-teal wool felt moss; glowing translucent vellum moon-lotuses, miniature wire glass lanterns & crystal dewdrop chains)
+5. `remaster/reboot_phase_a/concepts_500x520_strip.png` — All four concepts side-by-side at **actual 500×520 gameplay scale** for real readability evaluation.
+
+## Your Independent Evaluation Task
+
+Evaluate all four concepts strictly on what is actually visible in the generated images (at both full 1000×1040 craft scale AND true 500×520 gameplay scale):
+
+1. **Rank all four concepts (#1 to #4)** with clear, blunt reasoning across:
+   - Magical atmosphere & emotional pull ("do you desperately want to explore this miniature world?")
+   - Color harmony, lighting & composition
+   - Terrain design & silhouette originality (including whether rectangular hitboxes + wall-slides + narrow shelves + tall climb sections will translate cleanly into playable 3D game geometry!)
+   - True 3D spatial depth, parallax potential across a 1,600-unit vertical climb, and optical DoF
+   - Handcrafted paper/craft material authenticity
+   - Goober's visibility & integration at 500×520 gameplay scale
+   - Real-world buildability in Three.js ("3D game constructed substantially from 2D paper assets")
+2. **Concrete, high-impact refinements** for the top 2–3 contenders — what specific adjustments would elevate each from "great concept" to an unforgettable playable World 1 vertical slice (including how the vertical climb, speech-card fairies, and Goal reunion should work in each).
+3. **Final Recommendation** to the owner (which concept to select for Phase B, and which strong runner-up is worth considering if the owner prefers a different mood).
+
+Keep your critique concise, incisive, and aesthetic-first.

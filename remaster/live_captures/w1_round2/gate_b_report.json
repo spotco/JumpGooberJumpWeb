@@ -1,0 +1,137 @@
+{
+  "w1_floating_stone": {
+    "value": 133.8,
+    "target": [
+      95,
+      120
+    ],
+    "ok": false,
+    "stats": {
+      "n": 10880,
+      "med": 133.8,
+      "p10": 101.5,
+      "p90": 153.2,
+      "spread": 51.7
+    }
+  },
+  "tall_stone_wall": {
+    "value": 113.5,
+    "target": [
+      80,
+      105
+    ],
+    "ok": false,
+    "stats": {
+      "n": 16240,
+      "med": 113.5,
+      "p10": 63.0,
+      "p90": 150.1,
+      "spread": 87.1
+    }
+  },
+  "top_fringe": {
+    "value": 167.4,
+    "target": [
+      155,
+      190
+    ],
+    "ok": true,
+    "stats": {
+      "n": 2731,
+      "med": 167.4,
+      "p10": 124.1,
+      "p90": 176.7,
+      "spread": 52.6
+    }
+  },
+  "open_lavender_backing": {
+    "value": 150.3,
+    "target": [
+      170,
+      200
+    ],
+    "ok": false,
+    "stats": {
+      "n": 6772,
+      "med": 150.3,
+      "p10": 132.5,
+      "p90": 173.5,
+      "spread": 41.0
+    }
+  },
+  "central_forest_p90_p10": {
+    "value": 190.7,
+    "target": [
+      75,
+      115
+    ],
+    "ok": false,
+    "stats": {
+      "n": 494100,
+      "med": 88.4,
+      "p10": 42.0,
+      "p90": 232.8,
+      "spread": 190.7
+    }
+  },
+  "pink_felt": {
+    "value": 97.9,
+    "target": [
+      165,
+      200
+    ],
+    "ok": false,
+    "stats": {
+      "n": 44747,
+      "med": 97.9,
+      "p10": 67.5,
+      "p90": 121.5,
+      "spread": 54.0
+    }
+  },
+  "goober_green_body": {
+    "value": 170.3,
+    "target": [
+      135,
+      155
+    ],
+    "ok": false,
+    "stats": {
+      "n": 1694,
+      "med": 170.3,
+      "p10": 113.9,
+      "p90": 191.0,
+      "spread": 77.1
+    }
+  },
+  "speech_paper": {
+    "value": 236.8,
+    "target": [
+      220,
+      235
+    ],
+    "ok": false,
+    "stats": {
+      "n": 26070,
+      "med": 236.8,
+      "p10": 233.6,
+      "p90": 242.4,
+      "spread": 8.9
+    }
+  },
+  "coral_resin_floor": {
+    "value": 72.6,
+    "target": [
+      65,
+      90
+    ],
+    "ok": true,
+    "stats": {
+      "n": 111426,
+      "med": 72.6,
+      "p10": 25.3,
+      "p90": 113.4,
+      "spread": 88.2
+    }
+  }
+}

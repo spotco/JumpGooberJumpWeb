@@ -255,15 +255,16 @@ export default class Guy {
 
     hitTestObject(obj) {
         // Mirrors Flash DisplayObject.hitTestObject: bounding-box intersection
-        // of DISPLAY bounds (not just logical rect). The Goal's edge decorations
-        // extend its display bounds (16px top/left, 14px bottom, 17px right),
-        // which is what makes the W1L1 goal reachable in the original.
-        // Used by Goal, Boost, BoostFruit for touch detection.
+        // of DISPLAY bounds (not just logical rect). Decoupled blocks expose
+        // getCollisionRect() so physics remain identical even when 2D display
+        // containers are hidden in 3D diorama mode.
         if (!obj || obj.memRemoved) {
             return false;
         }
         let objRect;
-        if (obj.container && typeof obj.container.getBounds === 'function') {
+        if (typeof obj.getCollisionRect === 'function') {
+            objRect = obj.getCollisionRect();
+        } else if (obj.container && typeof obj.container.getBounds === 'function') {
             const b = obj.container.getBounds();
             if (b && b.width > 0 && b.height > 0) {
                 objRect = new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height);

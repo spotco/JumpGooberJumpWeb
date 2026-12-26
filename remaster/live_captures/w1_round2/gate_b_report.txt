@@ -1,0 +1,11 @@
+=== CODEX GATE B LUMINANCE REPORT (Display-Space Y') ===
+  [TUNE] w1_floating_stone       : med=133.8  (target 95-120)  [n=10880, p10=101.5, p90=153.2]
+  [TUNE] tall_stone_wall         : med=113.5  (target 80-105)  [n=16240, p10=63.0, p90=150.1]
+  [PASS] top_fringe              : med=167.4  (target 155-190)  [n=2731, p10=124.1, p90=176.7]
+  [TUNE] open_lavender_backing   : med=150.3  (target 170-200)  [n=6772, p10=132.5, p90=173.5]
+  [TUNE] central_forest_p90_p10  : spread=190.7  (target 75-115)  [n=494100, p10=42.0, p90=232.8]
+  [TUNE] pink_felt               : med= 97.9  (target 165-200)  [n=44747, p10=67.5, p90=121.5]
+  [TUNE] goober_green_body       : med=170.3  (target 135-155)  [n=1694, p10=113.9, p90=191.0]
+  [TUNE] speech_paper            : med=236.8  (target 220-235)  [n=26070, p10=233.6, p90=242.4]
+  [PASS] coral_resin_floor       : med= 72.6  (target 65-90)  [n=111426, p10=25.3, p90=113.4]
+Gate B score: 2/9
