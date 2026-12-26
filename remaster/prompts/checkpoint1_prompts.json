@@ -1,0 +1,116 @@
+{
+  "project": "JumpGooberJumpWeb Visual Remaster — Checkpoint 1",
+  "flow_project_url": "https://flow.google.com/project/261e231b-f150-490d-979f-2407ac840b60",
+  "base_commit": "a61b1de72b216ba8a23e3fbbd75b5996aaff900d",
+  "notes": "All generated concept sheets, mockups, and motion clips are ILLUSTRATIVE exploration targets, not in-engine screenshots.",
+  "directions": {
+    "A": {
+      "id": "dirA_painted_storybook",
+      "name": "Painted Botanical Storybook",
+      "tagline": "Rayman Origins-ambition hand-painted gouache, rich parallax, expressive jelly weirdo"
+    },
+    "B": {
+      "id": "dirB_cutpaper_diorama",
+      "name": "Tactile Cut-Paper & Clay Diorama",
+      "tagline": "Shadowbox watercolor cardstock, sculpted clay Goober, riveted tin & stop-motion charm"
+    },
+    "C": {
+      "id": "dirC_graphic_ink_watercolor",
+      "name": "Kinetic Graphic-Ink & Watercolor",
+      "tagline": "Bold calligraphic Ligne Claire ink outlines, luminous watercolor washes, hyper-expressive cel smears"
+    }
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "aspect_ratio": "16:9",
+      "purpose": "Goober character exploration sheets (3 candidates + 6 gameplay poses/expressions per direction)",
+      "jobs": [
+        {
+          "id": "dirA_goober_sheet",
+          "direction": "A",
+          "reference": "goober_grounding_ref.png",
+          "match": "Painted Botanical Storybook character sheet",
+          "prompt": "Painted Botanical Storybook character sheet for an extravagant 2D hand-painted platformer remaster inspired by Rayman Origins ambition, grounded on the goofy green cyclops blob from the reference image. Keep Goober an unmistakable armless, legless lime-green weirdo with ONE large glossy sky-blue cyclops eye in an olive-green ring and a wide silly open grin with a tiny green drool tongue (not a generic cute mascot). Layout on a clean warm cream illustration board: TOP ROW shows 3 distinct candidate redesigns side-by-side (1: glossy translucent botanical jelly blob with painterly dewdrop sheen and mossy freckles; 2: plump velvety woodland-slime weirdo with subtle leaf-vein dappling and expressive brow ridge; 3: lively squishy lime gourd-blob with bright bioluminescent flecks). BOTTOM ROW shows 6 dynamic 2D game poses of Candidate 1: goofy drooling idle, exuberant upward jump stretch, eyes-squeezed-shut wall-slide squish, panicked flailing fall, radiant golden boost-fruit charge, and pancaked squash landing. Rich hand-painted gouache brushwork, soft warm rim lighting, high silhouette readability."
+        },
+        {
+          "id": "dirB_goober_sheet",
+          "direction": "B",
+          "reference": "goober_grounding_ref.png",
+          "match": "Tactile Cut-Paper and Clay Diorama character sheet",
+          "prompt": "Tactile Cut-Paper and Clay Diorama character sheet for a handcrafted 2D shadowbox platformer remaster, grounded on the goofy green cyclops blob from the reference image. Keep Goober an unmistakable armless, legless lime-green weirdo with ONE big glossy glass-marble sky-blue cyclops eye set in a dark olive socket and a goofy open mouth with a little drool bead (never generic mascot). Arranged neatly on a warm textured kraft-paper craft board with soft physical drop shadows: TOP ROW shows 3 handcrafted material candidates side-by-side (1: hand-sculpted matte lime polymer clay with subtle fingerprint craft marks and glossy marble eye; 2: translucent gummy-resin green blob with embedded tiny air bubbles and painted freckles; 3: stitched felt-and-lacquered-wood puppet blob with button-gloss blue eye). BOTTOM ROW shows 6 stop-motion-style gameplay poses of Candidate 1: cheerful drooling idle, elastic jump stretch, tightly pinched wall-slide squish against a cardboard edge, startled tumbling fall, glowing amber boost-fruit aura, and flat clay squash landing. Warm miniature studio photography lighting, crisp edges, charming tactile indie craft."
+        },
+        {
+          "id": "dirC_goober_sheet",
+          "direction": "C",
+          "reference": "goober_grounding_ref.png",
+          "match": "Kinetic Graphic-Ink and Watercolor character sheet",
+          "prompt": "Kinetic Graphic-Ink and Watercolor character sheet for an indie hand-inked 2D action platformer remaster in lively Franco-Belgian Bande Dessinee and modern hand-drawn cel animation style, grounded on the goofy green cyclops blob from the reference image. Keep Goober an unmistakable armless, legless lime-green weirdo with ONE oversized sky-blue cyclops eye in an olive ring and a wild goofy open mouth with flying green drool (never anime, never generic cute mascot). Clean white watercolor sketchbook layout with expressive dark-plum calligraphic ink outlines, vibrant acid-lime watercolor washes, crisp cel highlights, and subtle risograph halftone accents: TOP ROW shows 3 distinct ink-style candidates side-by-side (1: rubbery bold-ink cartoon gremlin with expressive variable line weight; 2: crisp Ligne Claire graphic storybook blob with clean architectural linework and freckle dots; 3: scrappy ink-wash indie weirdo with energetic dry-brush edges). BOTTOM ROW shows 6 hyper-expressive cel-animation poses with motion smears: goofy drooling idle, stretched smear-frame rocket jump, gritted-teeth wall-slide friction sparks, bug-eyed freefall panic, blazing golden boost streak, and comic starburst landing squash."
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "aspect_ratio": "16:9",
+      "purpose": "Multi-world environment concepts (Worlds 1, 2, and 3 panoramic triptych per direction)",
+      "jobs": [
+        {
+          "id": "dirA_env_worlds",
+          "direction": "A",
+          "reference": "01_w1_l1_intro.png",
+          "match": "Painted Botanical Storybook 3-world environment",
+          "prompt": "Painted Botanical Storybook 3-world environment concept art triptych (three side-by-side vertical panels on a 16:9 widescreen canvas) for a lavish hand-painted 2D platformer remaster with Rayman Origins visual ambition, grounded on the twilight lavender forest, slate stone platforms, and glowing cyan flora of the reference screenshot. LEFT PANEL (World 1 - Twilight Botanical Canopy): deep layered parallax of curling periwinkle-violet giant tree branches, fluffy dusty-rose moss mounds, glowing cyan-tipped dandelion tufts, sculpted slate-blue mossy ledges, fiery coral-red fleshy hazard brambles, and warm golden updraft beams. CENTER PANEL (World 2 - Alpenglow Cloud Peaks): towering misty lavender-and-gold mountain spires above a sea of clouds, riveted blue-steel moving platforms riding glowing dashed sky-tracks, spinning crimson sawblades, and a looming violet-rose thundercloud storm. RIGHT PANEL (World 3 - Snowy Clockwork Conservatory): cold twilight violet snow-covered stone ruin towers, ornate wrought-iron streetlamps, giant overgrown gears, mechanical blue-steel sliding blocks, crimson rocket turrets, and glowing vermilion laser beams. Lavish painterly gouache brushwork, soft receding atmospheric parallax so foreground platforms stay crisp and readable. No text, no UI."
+        },
+        {
+          "id": "dirB_env_worlds",
+          "direction": "B",
+          "reference": "05_w2_l1_trackwall.png",
+          "match": "Tactile Cut-Paper and Clay Diorama 3-world",
+          "prompt": "Tactile Cut-Paper and Clay Diorama 3-world environment concept triptych (three side-by-side vertical shadowbox panels on a 16:9 widescreen canvas) for a handcrafted 2D platformer remaster, grounded on the lavender mountains, dashed blue sky-track, and riveted steel block in the reference screenshot. LEFT PANEL (World 1 - Paper Forest): layered deckle-edged lavender-and-plum watercolor cardstock curling trees, fluffy pink felt moss hills, miniature wire-and-bead glowing cyan dandelion stalks, matte blue stone-paper platforms, and glossy sculpted coral-red resin hazards. CENTER PANEL (World 2 - Folded Cloud Peaks): layered origami-folded misty violet mountain ridges with soft physical shadowbox drop shadows, painted riveted tin platforms gliding along stitched twine dashed tracks with glass-bead trackballs, and lacquered red sawblades. RIGHT PANEL (World 3 - Cardboard Clockwork Factory): snow-flocked paperboard factory towers, brass-foil gears, miniature frosted lamp posts, sliding tin mechanical blocks, and glowing red fiber-optic laser threads. Warm theatrical diorama lighting, crisp orthographic 2D depth planes, no text, no UI."
+        },
+        {
+          "id": "dirC_env_worlds",
+          "direction": "C",
+          "reference": "11_w3_l11_rocketboss.png",
+          "match": "Kinetic Graphic-Ink and Watercolor 3-world",
+          "prompt": "Kinetic Graphic-Ink and Watercolor 3-world environment concept triptych (three side-by-side vertical panels on a 16:9 widescreen canvas) in vibrant Franco-Belgian Bande Dessinee and modern hand-inked indie cartoon style, grounded on the snowy violet factory towers, stone pillars, and crimson mechanical enemies of the reference screenshot. LEFT PANEL (World 1 - Inked Botanical Wilds): expressive dark-plum calligraphic ink linework over airy lavender-and-periwinkle watercolor washes, swirling inked tree boughs, graphic cyan starburst flora, crisp blue-slate inked platforms, and punchy coral-vermilion hazard tendrils. CENTER PANEL (World 2 - Alpine Track Spires): bold Ligne Claire inked cloud-wrapped peaks, crisp steel-plate moving platforms with graphic rivets on dashed sky-tracks, comic speed-line sawblades, and a stylized brooding storm cloud. RIGHT PANEL (World 3 - Winter Clockwork Towers): dramatic snowy industrial towers with crisp architectural inkwork, glowing vermilion laser beams with halftone spark trails, cranking gear-etched metal blocks, and crimson rocket turrets. High-contrast graphic silhouette clarity, airy receding watercolor skies, no text, no UI."
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "aspect_ratio": "1:1",
+      "purpose": "Grounded gameplay mockups preserving real screenshot platform layout, scale, and framing",
+      "jobs": [
+        {
+          "id": "dirA_mockup_w1_l1",
+          "direction": "A",
+          "reference": "01_w1_l1_intro.png",
+          "match": "Painted Botanical Storybook gameplay mockup W1L1",
+          "prompt": "Painted Botanical Storybook gameplay mockup W1L1: lavish 2D hand-painted platformer remaster directly reimagining the exact level layout, camera framing, platform positions, and character scale of the reference screenshot (Rayman Origins visual richness). Keep every single platform in the EXACT same position and rectangular silhouette: bottom slate ledge with small Goober (recognizable green cyclops blob with one sky-blue eye and happy goofy grin) standing at center-bottom, tall stepped blue-slate cliff blocks climbing up the right wall, small left lower ledge, two floating mid-air slate platforms in the middle-right and upper-left, and upper-left corner ledge. Upgrade all platforms into richly hand-painted sculpted blue-slate stone with lush painterly pale-cyan grass tufts, tiny bioluminescent spores, and warm rim-lighting while keeping razor-sharp rectangular collision tops and sides. Replace the two tiny tutorial sprites with charming painted glowing-orb flower fairies beside clean, airy parchment speech bubbles. Deep multi-layered twilight lavender-periwinkle botanical forest parallax with curling painted branches, fluffy dusty-rose moss hills, and floating glowing motes. Keep classic compact HUD feel or omit HUD clutter. Strictly 2D orthographic side-view, crystal-clear gameplay readability."
+        },
+        {
+          "id": "dirA_mockup_w1_l11",
+          "direction": "A",
+          "reference": "04_w1_l11_flowerboss.png",
+          "match": "Painted Botanical Storybook gameplay mockup W1L11",
+          "prompt": "Painted Botanical Storybook gameplay mockup W1L11: lavish 2D hand-painted platformer boss-fight remaster directly preserving the exact layout, scale, and framing of the reference screenshot (Rayman Origins ambition). Keep the EXACT spatial layout: small bright lime-green cyclops Goober standing alert on the central horizontal blue-slate platform, tall vertical slate wall pillar on the upper-right, upper-center ledge edge at top, glowing flower-sprite guide with speech bubble on the mid-left, and the massive rising crimson carnivorous Flower Boss erupting from a wall-to-wall glowing coral-red fleshy spore-coral floor at the bottom with swirling crimson pollen particles around it. Rich painterly gouache brushwork, dramatic warm crimson underlighting from the boss contrasting with cool twilight lavender-violet curling forest parallax, crisp clear platform edges and readable projectile space. Strictly 2D orthographic side-view."
+        },
+        {
+          "id": "dirB_mockup_w2_l1",
+          "direction": "B",
+          "reference": "05_w2_l1_trackwall.png",
+          "match": "Tactile Cut-Paper and Clay Diorama gameplay mockup W2L1",
+          "prompt": "Tactile Cut-Paper and Clay Diorama gameplay mockup W2L1: handcrafted 2D shadowbox platformer remaster directly preserving the exact layout, proportions, and framing of the reference screenshot. Keep every element in its EXACT position: small sculpted polymer-clay lime-green cyclops Goober with glossy blue marble eye on the bottom mossy slate-paper platform, vertical dashed twine-and-bead track on the left with two glossy sky-blue glass-marble trackballs and a riveted painted blue-tin rectangular moving platform riding it, upper-center mossy stone-paper ledge at top, and a tiny wire-and-paper glowing flower guide with a folded paper speech bubble on the right. Deep layered deckle-edged lavender-and-mist folded watercolor-paper mountain peaks with soft physical shadowbox drop shadows and gentle warm top-left rim light. Crisp rectangular edges so every platform boundary reads unmistakably at gameplay scale. Strictly 2D orthographic side-view."
+        },
+        {
+          "id": "dirC_mockup_w3_l11",
+          "direction": "C",
+          "reference": "11_w3_l11_rocketboss.png",
+          "match": "Kinetic Graphic-Ink and Watercolor gameplay mockup W3L11",
+          "prompt": "Kinetic Graphic-Ink and Watercolor gameplay mockup W3L11: vibrant hand-inked Franco-Belgian Bande Dessinee and indie cel-animated 2D boss-fight remaster directly preserving the exact layout, character scale, and framing of the reference screenshot. Keep the EXACT spatial layout: small acid-lime hand-inked cyclops Goober with wide panicked sky-blue eye standing on the wide central blue-slate stone pillar, the goofy angry boxy-crimson Propeller Rocket Boss lunging diagonally down-left toward Goober with spinning propeller blur and inked vermilion smoke puffs, the rotating crimson rocket turret in the top-right corner, the glowing flower-sprite guide with crisp comic speech bubble at upper-left, and a sleek graphic crimson boss HP bar across the top. Expressive dark-plum calligraphic outlines, luminous snow-and-violet watercolor factory tower parallax with gothic iron streetlamps and rusted gears receding softly behind crisp high-contrast foreground silhouettes. Strictly 2D orthographic side-view."
+        }
+      ]
+    }
+  ]
+}

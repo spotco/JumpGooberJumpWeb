@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jump Goober Jump — Visual Remaster Gallery (3D Paper Pop-Up Diorama)</title>
+  <style>
+    :root {
+      --bg: #11131a;
+      --surface: #181c26;
+      --surface-2: #202636;
+      --border: #2c3448;
+      --text: #eef1f7;
+      --muted: #9aa4b8;
+      --accent: #7be05b;
+      --accent-2: #76d4f0;
+      --warn: #f5b942;
+      --danger: #f06565;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(17, 19, 26, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .pill-star { background: rgba(123, 224, 91, 0.16); color: var(--accent); border: 1px solid rgba(123, 224, 91, 0.45); }
+    .pill-illus { background: rgba(245, 185, 66, 0.15); color: var(--warn); border: 1px solid rgba(245, 185, 66, 0.45); }
+    .pill-info { background: rgba(118, 212, 240, 0.14); color: var(--accent-2); border: 1px solid rgba(118, 212, 240, 0.35); }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+    }
+    nav a { color: var(--muted); font-weight: 500; }
+    nav a:hover { color: var(--text); }
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+    .banner {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.12), rgba(118, 212, 240, 0.08));
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner p { margin: 4px 0 0; color: #dbe2f0; font-size: 14px; }
+    .doc-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #293145; text-decoration: none; }
+    .btn-accent {
+      background: rgba(123, 224, 91, 0.16);
+      border-color: rgba(123, 224, 91, 0.5);
+      color: var(--accent);
+    }
+    .btn-accent.active {
+      background: var(--accent);
+      color: #0e140c;
+    }
+    section {
+      margin-bottom: 52px;
+      scroll-margin-top: 76px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    h3 { margin: 0 0 8px; font-size: 16px; }
+    .lead { color: var(--muted); max-width: 900px; margin: 0 0 20px; font-size: 15px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-body { padding: 18px; }
+    .media-frame {
+      position: relative;
+      background: #0b0d12;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .media-frame img, .media-frame video {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+    }
+    .media-frame video { cursor: default; }
+    .tag-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 14, 20, 0.82);
+      border: 1px solid rgba(245, 185, 66, 0.5);
+      color: var(--warn);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .tag-orig {
+      border-color: rgba(118, 212, 240, 0.55);
+      color: var(--accent-2);
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    body.scale-1to1 .compare-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+    body.scale-1to1 .compare-grid .media-frame {
+      width: 500px;
+      flex: 0 0 500px;
+    }
+    body.scale-1to1 .compare-grid .media-frame img {
+      width: 500px;
+      height: 520px;
+      object-fit: cover;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .baseline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .baseline-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .baseline-item img { width: 100%; display: block; cursor: zoom-in; }
+    .baseline-item .cap { padding: 7px 9px; color: var(--muted); }
+    .note-box {
+      background: rgba(123, 224, 91, 0.08);
+      border: 1px solid rgba(123, 224, 91, 0.28);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    .warn-box {
+      background: rgba(245, 185, 66, 0.08);
+      border: 1px solid rgba(245, 185, 66, 0.3);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #f3dfb0;
+    }
+    .swatches { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+    .swatch {
+      width: 24px; height: 24px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    details {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent-2); }
+    details p { margin: 8px 0 0; color: var(--muted); }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 10, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    }
+    .lightbox-caption {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 22, 32, 0.9);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    @media (max-width: 860px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Jump Goober Jump — Visual Remaster Gallery</span>
+      <span class="pill pill-star">Leading: 3D Paper Pop-Up Diorama</span>
+      <span class="pill pill-illus">Illustrative Concepts</span>
+    </div>
+    <nav>
+      <a href="#north-star">North Star</a>
+      <a href="#mockups">All-World Mockups</a>
+      <a href="#goober-superjump">Goober &amp; Super-Jump</a>
+      <a href="#sub-styles">Craft Variations</a>
+      <a href="#motion">Motion Tests</a>
+      <a href="#archive">Earlier Directions (A &amp; C)</a>
+      <a href="#baseline">Baseline &amp; Docs</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="banner">
+      <div>
+        <strong>Illustrative Visual Exploration — Not Yet In-Engine</strong>
+        <p>
+          Branch <code>remaster-exploration</code> (base commit <code>a61b1de</code> on <code>origin/main</code>).
+          All concept sheets, painted-over gameplay mockups, and Flow motion videos below are <strong>illustrative targets</strong>
+          for creative selection — existing gameplay, collision, physics, and XML levels remain 100% untouched.
+        </p>
+      </div>
+      <div class="doc-links">
+        <a class="btn" href="../BASELINE.md" target="_blank">BASELINE.md ↗</a>
+        <a class="btn" href="../IMPLEMENTATION_PLAN.md" target="_blank">IMPLEMENTATION_PLAN.md ↗</a>
+        <a class="btn" href="../prompts/checkpoint2_dirB_prompts.json" target="_blank">Dir B Prompts JSON ↗</a>
+        <a class="btn" href="../tools/FLOW_WORKFLOW.md" target="_blank">Flow Workflow ↗</a>
+      </div>
+    </div>
+
+    <!-- NORTH STAR -->
+    <section id="north-star">
+      <h2>★ Locked Visual North Star: 3D Paper Pop-Up Book &amp; Handmade Miniature Diorama</h2>
+      <p class="lead">
+        Selected as the leading direction: layered deckle-edged paper and felt, tactile surfaces, soft physical shadowbox lighting,
+        distinct World 1 (Twilight Forest), World 2 (Folded Cloud Mountains), and World 3 (Cardboard Clockwork Factory) identities,
+        and a tiny, simple, source-accurate round lime-green Goober.
+      </p>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>North Star 3-World Triptych</strong> — World 1 Paper Forest · World 2 Folded Cloud Peaks · World 3 Cardboard Clockwork Factory
+          </div>
+          <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_env_worlds.png" target="_blank">Open Full-Res (2720×1530) ↗</a>
+        </div>
+        <div class="card-body">
+          <div class="media-frame">
+            <span class="tag-overlay">Illustrative North Star</span>
+            <img src="../directions/dirB_cutpaper_diorama/dirB_env_worlds.png" alt="3D Paper Pop-Up Diorama North Star Triptych" />
+          </div>
+          <div class="swatches">
+            <span style="font-size:12px;color:var(--muted);margin-right:4px;">Core Palette:</span>
+            <span class="swatch" style="background:#b99ec9" title="Lavender Paper"></span>
+            <span class="swatch" style="background:#6f577e" title="Plum Canopy"></span>
+            <span class="swatch" style="background:#d99aa8" title="Pink Felt Moss"></span>
+            <span class="swatch" style="background:#567691" title="Slate Stone-Paper"></span>
+            <span class="swatch" style="background:#65c93a" title="Goober Lime Clay"></span>
+            <span class="swatch" style="background:#66d9f2" title="Glowing Cyan Bead"></span>
+            <span class="swatch" style="background:#d9392b" title="Glossy Red Resin Hazard"></span>
+            <span class="swatch" style="background:#c49a47" title="Clockwork Brass Foil"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUNDED BEFORE / AFTER GAMEPLAY MOCKUPS -->
+    <section id="mockups">
+      <h2>
+        Gameplay-Scale Mockups Painted Over Actual Screenshots (All 3 Worlds)
+        <button id="scaleToggle" class="btn btn-accent" type="button">Toggle True 500×520 Gameplay Scale</button>
+      </h2>
+      <p class="lead">
+        Every mockup below was painted directly over a real baseline screenshot from <code>JumpGooberJumpWeb</code>, preserving exact
+        rectangular platform coordinates, wall gaps, boss framing, and tiny Goober scale so you can verify readability at real game scale.
+        Click the green button above to lock every pair to exact <strong>500×520 CSS pixels</strong>.
+      </p>
+
+      <!-- W1-1 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>World 1 — Level 1-1 (Intro Platforms &amp; Stepped Cliff)</strong>
+            <span class="pill pill-info">Forest Identity</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn" href="../baseline/screenshots/01_w1_l1_intro.png" target="_blank">Original ↗</a>
+            <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_v2_mockup_w1_l1.png" target="_blank">Full-Res Mockup (2048×2048) ↗</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="compare-grid">
+            <div class="media-frame">
+              <span class="tag-overlay tag-orig">Baseline In-Engine (500×520)</span>
+              <img src="../baseline/screenshots/01_w1_l1_intro.png" alt="Original W1-1 Screenshot" />
+            </div>
+            <div class="media-frame">
+              <span class="tag-overlay">Illustrative Remaster Mockup</span>
+              <img src="../directions/dirB_cutpaper_diorama/dirB_v2_mockup_w1_l1.png" alt="Remastered W1-1 Paper Diorama Mockup" />
+            </div>
+          </div>
+          <div class="meta-row">
+            <span>Readability check: Exact stepped blue stone-paper collision corners, crisp top grass tufts, tiny simple clay Goober pops instantly against felt moss &amp; lavender paper trees.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- W1-11 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>World 1 — Level 1-11 (FlowerBoss &amp; Coral Hazard Floor)</strong>
+            <span class="pill pill-info">Hazard &amp; Boss Readability</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn" href="../baseline/screenshots/04_w1_l11_flowerboss.png" target="_blank">Original ↗</a>
+            <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_v2_mockup_w1_l11.png" target="_blank">Full-Res Mockup (2048×2048) ↗</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="compare-grid">
+            <div class="media-frame">
+              <span class="tag-overlay tag-orig">Baseline In-Engine (500×520)</span>
+              <img src="../baseline/screenshots/04_w1_l11_flowerboss.png" alt="Original W1-11 FlowerBoss Screenshot" />
+            </div>
+            <div class="media-frame">
+              <span class="tag-overlay">Illustrative Remaster Mockup</span>
+              <img src="../directions/dirB_cutpaper_diorama/dirB_v2_mockup_w1_l11.png" alt="Remastered W1-11 FlowerBoss Paper Diorama Mockup" />
+            </div>
+          </div>
+          <div class="meta-row">
+            <span>Readability check: Glossy red resin deathwall + layered red paper FlowerBoss + shiny red bead bullets separate cleanly from cool lavender background and slate stone-paper platforms.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- W2-1 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>World 2 — Level 2-1 (Folded Mountain Peaks &amp; Moving Tin TrackWall)</strong>
+            <span class="pill pill-info">Mountain Identity</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn" href="../baseline/screenshots/05_w2_l1_trackwall.png" target="_blank">Original ↗</a>
+            <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_mockup_w2_l1.png" target="_blank">Full-Res Mockup (2048×2048) ↗</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="compare-grid">
+            <div class="media-frame">
+              <span class="tag-overlay tag-orig">Baseline In-Engine (500×520)</span>
+              <img src="../baseline/screenshots/05_w2_l1_trackwall.png" alt="Original W2-1 TrackWall Screenshot" />
+            </div>
+            <div class="media-frame">
+              <span class="tag-overlay">Illustrative Remaster Mockup</span>
+              <img src="../directions/dirB_cutpaper_diorama/dirB_mockup_w2_l1.png" alt="Remastered W2-1 Paper Diorama Mockup" />
+            </div>
+          </div>
+          <div class="meta-row">
+            <span>Readability check: Riveted weathered blue-tin TrackWall on stitched twine dashed track with glass-marble endpoints pops against pale deckle-edged mountain ridges.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- W3-11 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>World 3 — Level 3-11 (Clockwork Factory &amp; Propeller RocketBoss)</strong>
+            <span class="pill pill-info">Clockwork-Factory Identity</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn" href="../baseline/screenshots/11_w3_l11_rocketboss.png" target="_blank">Original ↗</a>
+            <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_v2_mockup_w3_l11.png" target="_blank">Full-Res Mockup (2048×2048) ↗</a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="compare-grid">
+            <div class="media-frame">
+              <span class="tag-overlay tag-orig">Baseline In-Engine (500×520)</span>
+              <img src="../baseline/screenshots/11_w3_l11_rocketboss.png" alt="Original W3-11 RocketBoss Screenshot" />
+            </div>
+            <div class="media-frame">
+              <span class="tag-overlay">Illustrative Remaster Mockup</span>
+              <img src="../directions/dirB_cutpaper_diorama/dirB_v2_mockup_w3_l11.png" alt="Remastered W3-11 Clockwork Factory Mockup" />
+            </div>
+          </div>
+          <div class="meta-row">
+            <span>Readability check: Snow-flocked cardboard smokestacks, warm miniature streetlamps, brass-foil gears, crimson painted-tin RocketBoss &amp; turret, brass-framed HP bar.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GOOBER FINISHES & WALL-SLIDE SUPER JUMP -->
+    <section id="goober-superjump">
+      <h2>Goober Material Finishes &amp; Wall-Slide "Super Jump" Visual Clarity</h2>
+      <p class="lead">
+        Keeping Goober faithful to the simple, unmistakable round lime-green cyclops blob (zero arms, zero legs, one blue eye in an olive ring, goofy smile),
+        while making the emergent <strong>wall-slide super jump</strong> (releasing horizontal input as you jump off a wall-slide) unmistakable in animation
+        without changing a single physics constant.
+      </p>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>3 Simple Goober Finishes + 5-Frame Wall-Slide Super-Jump Sequence</strong>
+          </div>
+          <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_v2_goober_superjump_sheet.png" target="_blank">Open Full-Res (2720×1530) ↗</a>
+        </div>
+        <div class="card-body">
+          <div class="media-frame">
+            <span class="tag-overlay">Illustrative Character &amp; Super-Jump Spec</span>
+            <img src="../directions/dirB_cutpaper_diorama/dirB_v2_goober_superjump_sheet.png" alt="Goober Material Finishes and Wall-Slide Super-Jump Sequence" />
+          </div>
+          <div class="note-box">
+            <strong>How Super-Jump Detection Works With Zero Physics Changes (Verified in <code>src/GameEngine.js</code> &amp; <code>src/core/Guy.js</code>):</strong>
+            <ul style="margin:8px 0 0;padding-left:20px;">
+              <li><strong>Exact Flash Physics:</strong> In <code>GameEngine.inputStackMove()</code>, jumping while <code>guy.isslide === true</code> sets <code>vy = -15</code> and hard-codes <code>vx = 10</code> (2× normal run speed <code>5</code>; right-wall bounce reflects it via <code>-vx / 1.1 ≈ -9.09</code>). Letting go of direction leaves <code>storekey</code> empty so air friction (<code>0.99</code>) preserves that huge horizontal burst!</li>
+              <li><strong>Frame 1 (Wall-Slide Coil):</strong> While <code>guy.isslide === true</code>, Goober squishes visibly flat against the paper-stone wall edge with tiny white paper-chalk friction puffs.</li>
+              <li><strong>Frames 2–4 (Super-Jump Burst &amp; Streamer):</strong> On a wall-jump tick, if <code>Math.abs(guy.vx) &gt; 5.8</code> persists after push-off, the view triggers a die-cut <strong>golden-cream folded-paper starburst ring</strong> at the wall seam, diagonal elastic stretch, thrilled wide eye, and a luminous <strong>lime-gold scalloped paper-streamer trail</strong> that stays lit until landing or braking below <code>5.5</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-STYLE CRAFT VARIATIONS -->
+    <section id="sub-styles">
+      <h2>Variations Within the Paper Pop-Up Diorama Direction (B1 / B2 / B3)</h2>
+      <p class="lead">
+        Three subtle craft and lighting calibrations within your locked North Star so you can pick the exact tactile balance before Phase 1 prototyping.
+      </p>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>B1 Soft Shadowbox Paper &amp; Felt · B2 Crisp Flat-Cut Pop-Up Gameplay · B3 Warm Miniature Spotlight Theatre</strong>
+          </div>
+          <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_v2_style_variations.png" target="_blank">Open Full-Res (2720×1530) ↗</a>
+        </div>
+        <div class="card-body">
+          <div class="media-frame">
+            <span class="tag-overlay">Illustrative Craft Calibration</span>
+            <img src="../directions/dirB_cutpaper_diorama/dirB_v2_style_variations.png" alt="Direction B Sub-Style Variations B1 B2 B3" />
+          </div>
+          <div class="grid-3" style="margin-top:16px;">
+            <div style="background:var(--surface-2);padding:12px 14px;border-radius:10px;border:1px solid var(--border);">
+              <h3>B1 — Soft Shadowbox Paper &amp; Felt</h3>
+              <p style="margin:0;font-size:13px;color:var(--muted);">Closest to the North Star triptych: even museum-box daylight, plush pink felt moss, soft natural paper drop shadows.</p>
+            </div>
+            <div style="background:var(--surface-2);padding:12px 14px;border-radius:10px;border:1px solid var(--border);">
+              <h3>B2 — Crisp Pop-Up Gameplay Cut</h3>
+              <p style="margin:0;font-size:13px;color:var(--muted);">Highest rectangular collision clarity: flat-cut stone-paper blocks aligned flush with real level geometry, clean paper edges.</p>
+            </div>
+            <div style="background:var(--surface-2);padding:12px 14px;border-radius:10px;border:1px solid var(--border);">
+              <h3>B3 — Warm Miniature Theatre</h3>
+              <p style="margin:0;font-size:13px;color:var(--muted);">Richer warm tungsten overhead spotlight, deeper shadowbox atmosphere, glossier red resin hazard pop.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOTION TESTS -->
+    <section id="motion">
+      <h2>Short Flow Motion Tests (Illustrative Atmosphere &amp; Feel Exploration)</h2>
+      <p class="lead">
+        Generated with Google Flow (<code>Veo 3.1 - Lite</code>) anchored directly on our gameplay mockups. These validate lighting, tactile texture feel,
+        and atmosphere in motion — while also demonstrating why real production sprites &amp; platforms will be authored as crisp 2D assets driven by Phaser physics rather than extracted from AI video.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <strong>Motion Test 1 — World 1 Forest (W1-1 Gameplay Scale)</strong>
+            <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_motion_w1_l1.mp4" target="_blank">Open MP4 ↗</a>
+          </div>
+          <div class="card-body">
+            <div class="media-frame">
+              <span class="tag-overlay">Illustrative Flow Video — Not In-Engine</span>
+              <video controls loop muted playsinline preload="metadata" poster="../directions/dirB_cutpaper_diorama/dirB_v2_mockup_w1_l1.png">
+                <source src="../directions/dirB_cutpaper_diorama/dirB_motion_w1_l1.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <p style="margin:10px 0 0;font-size:13px;color:var(--muted);">
+              Anchored on <code>dirB_v2_mockup_w1_l1.png</code>: validates rigid stone-paper platform readability, glowing cyan wire-and-bead dandelions, layered paper forest parallax feel, and the golden die-cut paper-starburst super-jump pop in motion.
+            </p>
+            <div class="warn-box">
+              <strong>Honest Video-QA Observation:</strong> Platform edges, shadowbox lighting, and the golden paper-starburst burst read super cleanly at gameplay scale,
+              though Veo still hallucinated little limbs onto Goober mid-jump and shifted a ledge — confirming we keep Goober strictly armless/legless via clean 2D Phaser sprites rather than extracting raw video frames.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <strong>Motion Test 2 — World 2 Moving Platform (W2-1)</strong>
+            <a class="btn" href="../directions/dirB_cutpaper_diorama/dirB_motion_w2_l1.mp4" target="_blank">Open MP4 ↗</a>
+          </div>
+          <div class="card-body">
+            <div class="media-frame">
+              <span class="tag-overlay">Illustrative Flow Video — Not In-Engine</span>
+              <video controls loop muted playsinline preload="metadata" poster="../directions/dirB_cutpaper_diorama/dirB_mockup_w2_l1.png">
+                <source src="../directions/dirB_cutpaper_diorama/dirB_motion_w2_l1.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="warn-box">
+              <strong>Honest Video-QA Observation:</strong> The paper shadowbox lighting, tactile twine, glowing wire flowers, and paper-starburst effect look great in motion,
+              but Veo bent the moving tin platform and morphed Goober into a caterpillar/legged blob mid-clip — confirming our architecture rule: use Flow video for look-dev only, never for raw gameplay sprites or physics!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EARLIER CHECKPOINT 1 ARCHIVE -->
+    <section id="archive">
+      <h2>Earlier Checkpoint 1 Exploration Archive (Directions A, B-early &amp; C)</h2>
+      <p class="lead">
+        Kept organized for reference or cherry-picking (for example, borrowing Direction A's expressive fluid FX or Direction C's crisp silhouette outlines).
+      </p>
+      <details>
+        <summary>Expand Earlier Checkpoint 1 Concepts (Direction A Painted Storybook · Direction B Original Sheet · Direction C Graphic-Ink)</summary>
+        <div class="grid-3" style="margin-top:16px;">
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir A — Goober Sheet</strong><a href="../directions/dirA_painted_storybook/dirA_goober_sheet.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body"><div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirA_painted_storybook/dirA_goober_sheet.png" alt="Dir A Goober Sheet" /></div></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir A — 3-World Triptych</strong><a href="../directions/dirA_painted_storybook/dirA_env_worlds.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body"><div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirA_painted_storybook/dirA_env_worlds.png" alt="Dir A Worlds" /></div></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir A — W1-1 Mockup</strong><a href="../directions/dirA_painted_storybook/dirA_mockup_w1_l1.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body"><div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirA_painted_storybook/dirA_mockup_w1_l1.png" alt="Dir A W1-1" /></div></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir A — W1-11 Boss</strong><a href="../directions/dirA_painted_storybook/dirA_mockup_w1_l11.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body">
+              <div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirA_painted_storybook/dirA_mockup_w1_l11.png" alt="Dir A W1-11" /></div>
+              <p style="font-size:12px;">Note: Flow added tiny stubby legs/antennae to Goober in this single frame; Goober stays strictly armless/legless.</p>
+            </div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir B — Early Goober Sheet</strong><a href="../directions/dirB_cutpaper_diorama/dirB_goober_sheet.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body"><div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirB_cutpaper_diorama/dirB_goober_sheet.png" alt="Dir B Early Goober" /></div></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir C — Goober Ink Sheet</strong><a href="../directions/dirC_graphic_ink/dirC_goober_sheet.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body"><div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirC_graphic_ink/dirC_goober_sheet.png" alt="Dir C Goober" /></div></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir C — 3-World Ink Triptych</strong><a href="../directions/dirC_graphic_ink/dirC_env_worlds.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body">
+              <div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirC_graphic_ink/dirC_env_worlds.png" alt="Dir C Worlds" /></div>
+              <p style="font-size:12px;">Note: Tiny background Goober has stray limbs in this triptych; Goober stays strictly armless/legless.</p>
+            </div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-header"><strong>Dir C — W3-11 RocketBoss</strong><a href="../directions/dirC_graphic_ink/dirC_mockup_w3_l11.png" target="_blank">Full-Res ↗</a></div>
+            <div class="card-body"><div class="media-frame"><span class="tag-overlay">Illustrative</span><img src="../directions/dirC_graphic_ink/dirC_mockup_w3_l11.png" alt="Dir C W3-11" /></div></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- BASELINE STRIP -->
+    <section id="baseline">
+      <h2>Baseline Game Captures (14 In-Engine Reference Screenshots)</h2>
+      <p class="lead">
+        Captured deterministically from commit <code>a61b1de</code> via <code>remaster/tools/capture_baseline.py</code>.
+        See <a href="../BASELINE.md" target="_blank">BASELINE.md</a> for the 11-point Sim↔View coupling audit and full asset inventory,
+        and <a href="../IMPLEMENTATION_PLAN.md" target="_blank">IMPLEMENTATION_PLAN.md</a> for the phased architecture &amp; parity harness plan.
+      </p>
+      <div class="baseline-strip">
+        <div class="baseline-item"><img src="../baseline/screenshots/00_menu_main.png" alt="Main Menu" /><div class="cap">00 · Main Menu</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/01_w1_l1_intro.png" alt="W1-1 Intro" /><div class="cap">01 · W1-1 Intro</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/01b_w1_l1_goal.png" alt="W1-1 Goal" /><div class="cap">01b · W1-1 Goal</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/02_w1_l3_boost.png" alt="W1-3 Boost" /><div class="cap">02 · W1-3 Boost</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/03_w1_l6_boostfruit.png" alt="W1-6 BoostFruit" /><div class="cap">03 · W1-6 BoostFruit</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/04_w1_l11_flowerboss.png" alt="W1-11 FlowerBoss" /><div class="cap">04 · W1-11 FlowerBoss</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/05_w2_l1_trackwall.png" alt="W2-1 TrackWall" /><div class="cap">05 · W2-1 TrackWall</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/06_w2_l4_trackblade.png" alt="W2-4 TrackBlade" /><div class="cap">06 · W2-4 TrackBlade</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/07_w2_l11_cloudboss.png" alt="W2-11 CloudBoss" /><div class="cap">07 · W2-11 CloudBoss</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/08_w3_l1_rocketlauncher.png" alt="W3-1 RocketLauncher" /><div class="cap">08 · W3-1 RocketLauncher</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/09_w3_l2_laserlauncher.png" alt="W3-2 LaserLauncher" /><div class="cap">09 · W3-2 LaserLauncher</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/10_w3_l3_activatetrackwall.png" alt="W3-3 ActivateTrackWall" /><div class="cap">10 · W3-3 ActivateTrackWall</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/11_w3_l11_rocketboss.png" alt="W3-11 RocketBoss" /><div class="cap">11 · W3-11 RocketBoss</div></div>
+        <div class="baseline-item"><img src="../baseline/screenshots/12_level_editor.png" alt="Level Editor" /><div class="cap">12 · Level Editor</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <img id="lightboxImg" src="" alt="" />
+    <div id="lightboxCap" class="lightbox-caption"></div>
+  </div>
+
+  <script>
+    const scaleBtn = document.getElementById('scaleToggle');
+    scaleBtn.addEventListener('click', () => {
+      const active = document.body.classList.toggle('scale-1to1');
+      scaleBtn.classList.toggle('active', active);
+      scaleBtn.textContent = active
+        ? 'Showing True 500×520 Scale (Click for Full Width)'
+        : 'Toggle True 500×520 Gameplay Scale';
+    });
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbCap = document.getElementById('lightboxCap');
+    document.querySelectorAll('img').forEach((img) => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = img.alt || img.src.split('/').pop();
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lb.classList.remove('open');
+    });
+  </script>
+</body>
+</html>

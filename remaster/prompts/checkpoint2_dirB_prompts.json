@@ -1,0 +1,63 @@
+{
+  "project": "JumpGooberJumpWeb Visual Remaster — Checkpoint 2 (Direction B Deep Dive)",
+  "selected_direction": "Direction B — 3D Paper Pop-Up Book & Handmade Miniature Diorama",
+  "visual_north_star": "remaster/directions/dirB_cutpaper_diorama/dirB_env_worlds.png",
+  "flow_project_url": "https://flow.google.com/project/261e231b-f150-490d-979f-2407ac840b60",
+  "base_commit": "a61b1de72b216ba8a23e3fbbd75b5996aaff900d",
+  "notes": "All generated concept sheets, grounded mockups, and Flow motion clips are ILLUSTRATIVE exploration targets, not in-engine screenshots.",
+  "image_jobs": [
+    {
+      "id": "dirB_v2_style_variations",
+      "aspect_ratio": "16:9",
+      "references": ["01_w1_l1_intro.png", "dirB_env_worlds.png"],
+      "purpose": "Explore 3 craft sub-variations WITHIN the selected 3D Paper-Popup Diorama North Star (B1 Soft Shadowbox Paper & Felt, B2 Crisp Pop-Up Book Engineering, B3 Warm Miniature Theatre)",
+      "prompt": "3D paper popup book diorama sub-style comparison triptych (three side-by-side vertical panels on a 16:9 canvas) exploring three subtle craft variations WITHIN the exact handmade miniature paper-and-felt shadowbox North Star of the diorama reference, all depicting the World 1 twilight forest platformer layout and tiny simple round lime-green cyclops Goober (one blue eye in olive ring, happy grin, zero arms or legs) from the references. LEFT PANEL (Variation B1 - Soft Shadowbox Paper & Felt): faithful match to the North Star — soft deckle-edged lavender-plum watercolor cardstock curling trees, fluffy dusty-rose felt moss hills, wire-and-bead glowing cyan dandelions, matte folded blue stone-paper platforms, soft museum-box physical drop shadows. CENTER PANEL (Variation B2 - Crisp Pop-Up Book Engineering): visible folded paper-engineering V-creases, little accordion support tabs behind platforms, crisp die-cut white paper bevels on every rectangular ledge for razor-sharp collision readability, brighter storybook daylight paper lighting. RIGHT PANEL (Variation B3 - Warm Miniature Theatre): deeper theatrical warm-tungsten spotlighting from above, richer velvet-shadowbox contrast between receding lavender paper trees and glowing crisp foreground stone-paper platforms, slightly glossier lacquered-resin coral-red hazards and dewdrop shine on Goober. Clean neat wooden divider strips between the 3 panels, strictly 2D orthographic side-view, no text labels, no UI."
+    },
+    {
+      "id": "dirB_v2_goober_superjump_sheet",
+      "aspect_ratio": "16:9",
+      "references": ["dirB_env_worlds.png", "goober_grounding_ref.png"],
+      "purpose": "3 subtle material finishes of the exact simple faithful round Goober from the North Star + 5-frame Wall-Slide Super-Jump visual readability sequence",
+      "prompt": "Handmade 3D paper-popup diorama character and animation sheet (16:9 warm textured cream-paper craft board with soft miniature studio shadows) for Goober, matching the EXACT simple, charming, source-accurate little round lime-green cyclops slime seen in the diorama reference (simple smooth round green blob, ONE centered glossy sky-blue eye inside a clean olive-green ring, simple goofy happy open mouth, strictly NO arms, NO legs, NO antennae, NO clutter). TOP ROW shows 3 subtle craft-material finishes of that exact simple Goober side-by-side: (1) Matte hand-sculpted lime polymer clay with tiny soft gloss highlight; (2) Satin translucent gummy lime jelly-resin with soft inner glow; (3) Soft velvety clay-slime with glossy glass-marble blue eye. BOTTOM ROW shows a super clear 5-frame horizontal animation sequence illustrating the game's signature WALL-SLIDE SUPER JUMP mechanic against a miniature folded blue stone-paper wall: Frame 1 (Wall-Slide Coil): Goober squished tightly flat against the vertical paper-stone wall edge with coiled elastic tension and tiny white paper-chalk friction puffs; Frame 2 (Let-Go Push-Off Burst): Goober snapping off the wall as a crisp die-cut golden-cream folded-paper starburst ring and bright lime-gold paper confetti flecks pop from the contact seam; Frame 3 (Super-Jump Launch): Goober stretched diagonally at high speed with thrilled wide cyclops eye and big excited grin, trailing a vivid scalloped lime-and-gold cut-paper streamer ribbon; Frame 4 (High-Speed Soar): Goober zipping horizontally mid-air with the glowing paper-streamer arc trailing behind so the player unmistakably reads super-jump momentum; Frame 5 (Landing Squash): bouncy flat clay pancake landing on a paper-stone ledge with tiny paper dust puffs. Crisp miniature photography lighting, ultra-clear 2D game readability."
+    },
+    {
+      "id": "dirB_v2_mockup_w1_l1",
+      "aspect_ratio": "1:1",
+      "references": ["01_w1_l1_intro.png", "dirB_env_worlds.png"],
+      "purpose": "World 1 Level 1 painted directly over actual game screenshot preserving exact platform layout, camera framing, and tiny Goober scale",
+      "prompt": "3D paper popup book shadowbox diorama gameplay mockup W1L1 painted directly over the EXACT level geometry, camera framing, platform positions, and tiny character scale of the game screenshot reference, matching the exact handmade layered paper, felt, wire-and-bead, and soft physical lighting style of the World 1 (left panel) diorama reference. Keep EVERY rectangular platform in its EXACT original position and proportion: bottom slate platform with tiny simple round lime-green clay cyclops Goober (exact simple design from the diorama reference: smooth green blob, ONE blue eye in olive ring, happy grin, zero arms/legs) standing center-bottom, tall stepped rectangular blue stone-paper cliff blocks climbing the right edge, small lower-left stone-paper ledge, two floating mid-air rectangular stone-paper ledges in middle-right and upper-left, and upper-left corner ledge. Craft every platform from tactile folded blue-slate cardstock with razor-sharp rectangular collision edges and miniature pale-cyan paper grass tufts along the top rim (no overhang blurring the hitbox). Replace the two tutorial flower sprites with delicate glowing wire-and-bead cyan flower fairies beside crisp folded-paper speech bubbles. Deep multi-layered cut-paper twilight lavender-and-plum curling tree canopy, fluffy pink felt moss mounds at bottom, and glowing wire-stem cyan dandelions receding softly behind the crisp gameplay plane. Strictly flat 2D orthographic side-view (no wooden picture frame border around edges), crystal-clear gameplay readability at real game scale."
+    },
+    {
+      "id": "dirB_v2_mockup_w1_l11",
+      "aspect_ratio": "1:1",
+      "references": ["04_w1_l11_flowerboss.png", "dirB_env_worlds.png"],
+      "purpose": "World 1 Level 11 FlowerBoss painted directly over actual game screenshot preserving exact platform layout, hazard boundaries, and Goober scale",
+      "prompt": "3D paper popup book shadowbox diorama gameplay mockup W1L11 boss fight painted directly over the EXACT level geometry, camera framing, platform positions, and tiny character scale of the game screenshot reference, matching the exact handmade layered paper, felt, glossy red resin hazard, and soft physical lighting style of the World 1 (left panel) diorama reference. Keep EVERY element in its EXACT original position: tiny simple round lime-green clay cyclops Goober (exact simple design from diorama reference: smooth green blob, ONE blue eye in olive ring, happy grin, zero arms/legs) standing alert on the horizontal central folded blue stone-paper platform, tall vertical blue stone-paper wall pillar on the upper-right, upper-center ledge edge at top, tiny glowing wire-and-bead flower guide beside a folded paper speech bubble on mid-left, and the massive rising crimson carnivorous Flower Boss crafted from layered folded red cardstock petals and sculpted clay erupting from a wall-to-wall glossy coral-red sculpted resin hazard floor across the bottom, surrounded by tiny glowing red bead spore bullets. Deep layered twilight lavender-plum cut-paper forest trees receding softly behind the crisp gameplay plane. Strictly flat 2D orthographic side-view (no wooden picture frame border around edges), crystal-clear hazard and platform readability at real game scale."
+    },
+    {
+      "id": "dirB_v2_mockup_w3_l11",
+      "aspect_ratio": "1:1",
+      "references": ["11_w3_l11_rocketboss.png", "dirB_env_worlds.png"],
+      "purpose": "World 3 Level 11 Clockwork-Factory RocketBoss painted directly over actual game screenshot preserving exact geometry and framing",
+      "prompt": "3D paper popup book shadowbox diorama gameplay mockup W3L11 clockwork factory boss fight painted directly over the EXACT level geometry, camera framing, platform positions, and tiny character scale of the game screenshot reference, matching the exact handmade corrugated cardboard, snow-flocked paperboard, brass-foil gears, warm glowing miniature streetlamps, and riveted tin style of the World 3 (right panel) diorama reference. Keep EVERY element in its EXACT original position: tiny simple round lime-green clay cyclops Goober (exact simple design from diorama reference: smooth green blob, ONE blue eye in olive ring, wide alert grin, zero arms/legs) standing on the wide central folded blue stone-paper pillar topped with crisp white flocked paper snow, the angry boxy crimson painted-tin and paperboard Propeller Rocket Boss lunging diagonally down-left toward Goober with spinning brass-foil propeller and puffy cotton smoke tufts, the crimson riveted-tin rocket turret mounted in the top-right corner, the glowing wire-and-bead flower guide beside a folded paper speech bubble at upper-left, and a clean tactile crimson-and-brass boss HP gauge strip across the top. Layered twilight violet cardboard factory towers, smokestacks, glowing warm miniature streetlamps, and brass-foil gears receding softly behind the crisp gameplay plane. Strictly flat 2D orthographic side-view (no wooden picture frame border around edges), crystal-clear gameplay readability at real game scale."
+    }
+  ],
+  "video_jobs": [
+    {
+      "id": "dirB_motion_w2_l1",
+      "model": "Veo 3.1 - Lite [Lower Priority]",
+      "duration": "8s",
+      "start_frame": "dirB_mockup_w2_l1.png",
+      "purpose": "Locked 2D orthographic motion test of World 2 TrackWall moving on twine track + Goober wall-slide & super-jump burst at real gameplay scale",
+      "prompt": "Locked static 2D orthographic side-view camera (no camera pan, no zoom, no 3D rotation). Charming handcrafted 3D paper-popup diorama platformer gameplay motion test: the riveted blue-tin moving platform glides smoothly up and down along the vertical stitched twine track between the two blue glass beads. The tiny simple lime-green clay cyclops Goober squashes softly on the bottom platform, leaps up in a bouncy arc to press flat against the right side of the moving blue-tin platform in a coiled wall-slide with tiny paper dust puffs, then pops off with a crisp cut-paper starburst ring and bright lime-gold paper-streamer super-jump trail across to the upper stone-paper ledge, landing with a cute clay squash. Gently bobbing paper grass tufts, softly swaying glowing wire-flower guide, subtle warm miniature shadowbox lighting. Strictly faithful 2D game readability."
+    },
+    {
+      "id": "dirB_motion_w1_l1",
+      "model": "Veo 3.1 - Lite [Lower Priority]",
+      "duration": "6s",
+      "start_frame": "dirB_v2_mockup_w1_l1.png",
+      "purpose": "Locked 2D orthographic World 1 Level 1 motion test keeping stone-paper platforms 100% rigid while tiny clay Goober performs a bouncy hop, wall-slide, and paper-starburst super-jump",
+      "prompt": "Locked static 2D orthographic side-view camera (no camera pan, no zoom, no 3D tilt). Every rectangular stone-paper platform stays 100% rigid and completely stationary in its exact position. Only the tiny simple round armless legless lime-green clay cyclops Goober moves: Goober does a quick bouncy clay squash-and-stretch hop right onto the vertical blue stone-paper cliff face, squishes briefly against the wall with tiny white paper-chalk dust puffs, then snaps off leftward in a crisp fast wall-slide super-jump arc with a small golden cut-paper starburst pop and short lime-gold sparkle trail, landing cleanly on the floating mid-right stone-paper platform with a cute bouncy clay squash. Meanwhile, the glowing cyan wire-and-bead dandelion flowers gently sway, soft miniature spores drift lazily across the layered lavender cut-paper forest background, and soft physical shadowbox lighting shimmers subtly. Clean stop-motion 2D platformer readability."
+    }
+  ]
+}
