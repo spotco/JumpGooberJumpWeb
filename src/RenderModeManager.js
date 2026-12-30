@@ -1,7 +1,8 @@
 // RenderModeManager.js — shared 2D/3D render mode preference and scene rules.
 // Mirrors the swappable 2D/3D seam from Save-the-Princess-Web.
 
-const LOCAL_STORAGE_KEY = 'jgj-render-mode';
+const LEGACY_LOCAL_STORAGE_KEY = 'jgj-render-mode';
+const LOCAL_STORAGE_KEY = 'jgj-render-mode-v2';
 const DEFAULT_MODE = '2d';
 
 export default new class RenderModeManager {
@@ -96,6 +97,8 @@ export default new class RenderModeManager {
             return '2d';
         }
         try {
+            // Clear stale pre-2D-default preference so returning players default to 2D Classic.
+            localStorage.removeItem(LEGACY_LOCAL_STORAGE_KEY);
             const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
             return this._normalizeMode(stored, DEFAULT_MODE);
         } catch (e) {
