@@ -1,6 +1,6 @@
 {
-  "commit": "8c2ab491d7d58e16dde9b4e7a0e540b154d3384d",
-  "short": "8c2ab49",
-  "message": "Merge w1-lanternroot-reboot: W1-1 Lanternroot Cathedral x Moonpetal 3D vertical slice (2D default)",
-  "date": "2026-12-26 01:19:06 -0500"
+  "commit": "7b593c434e8f453ca046f1ab91f80d833d94f9d7",
+  "short": "7b593c4",
+  "message": "Enforce 2D Classic default and clear stale legacy 3D storage key",
+  "date": "2026-12-30 17:24:35 -0500"
 }
