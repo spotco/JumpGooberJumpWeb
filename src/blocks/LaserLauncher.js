@@ -23,6 +23,21 @@ export default class LaserLauncher extends RocketLauncher {
         this.laserDist = 0;
     }
 
+    // Mirrors LevelEditor.as CW (-90 deg) / CCW (+90 deg) visual orientation.
+    setDirection(dir) {
+        this.rotspd = Number(dir) || 0;
+        if (this.launcherContainer) {
+            if (this.rotspd > 0) {
+                this.launcherContainer.angle = -90;
+            } else if (this.rotspd < 0) {
+                this.launcherContainer.angle = 90;
+            } else {
+                this.launcherContainer.angle = 0;
+            }
+        }
+        return this;
+    }
+
     pointInRect(px, py, rx, ry, rw, rh) {
         return px >= rx && px <= rx + rw && py >= ry && py <= ry + rh;
     }
@@ -103,6 +118,11 @@ export default class LaserLauncher extends RocketLauncher {
 
     simpleupdate(g) {
         this.launcherContainer.angle += this.rotspd;
+    }
+
+    removeFromMemory() {
+        this.particletrail = [];
+        super.removeFromMemory();
     }
 
     type() {

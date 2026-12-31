@@ -53,8 +53,10 @@ export default class RocketLauncher extends FalldownBlock {
     }
 
     syncPosition() {
-        this.container.x = this.x;
-        this.container.y = this.y;
+        if (this.container) {
+            this.container.x = this.x;
+            this.container.y = this.y;
+        }
     }
 
     // The AS3 hitbox is a 30px-radius circle at the launcher position.

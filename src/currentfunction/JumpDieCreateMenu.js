@@ -7,6 +7,7 @@
 // unchanged from the source-mapped port.
 
 import { FLAGS, MODES, MUSIC } from '../Constants.js';
+import OnlineBackend from '../backend/OnlineBackend.js';
 import CurrentFunction from './CurrentFunction.js';
 
 // UI palette (Astra spec section 1).
@@ -145,6 +146,12 @@ export default class JumpDieCreateMenu extends CurrentFunction {
         this.titlelogo = null;
         this.logo = null;
         this.sponsorlogo = null;
+        this.destroyed = false;
+        this.onlineStatus = 'connecting';
+        this.onlineLevelCount = null;
+        this._lastCursorMenu = null;
+        this._lastCursorPos = -1;
+        this._lastBeepTime = 0;
         this.keyPressed = this.keyPressed.bind(this);
 
         this.initdesc();
@@ -188,7 +195,46 @@ export default class JumpDieCreateMenu extends CurrentFunction {
     }
 
     checkonline() {
+        this.onlineStatus = 'connecting';
+        this.onlineLevelCount = null;
         this.updateFooter();
+
+        const hasConfigCheck = typeof OnlineBackend.isConfigured === 'function';
+        const configured = hasConfigCheck ? Boolean(OnlineBackend.isConfigured()) : null;
+
+        let request;
+        try {
+            request = Promise.resolve(OnlineBackend.getNumLevels());
+        } catch (err) {
+            request = Promise.reject(err);
+        }
+
+        request
+            .then((count) => {
+                if (this.destroyed) {
+                    return;
+                }
+                const validCount = typeof count === 'number' && Number.isFinite(count);
+                const isOnline = hasConfigCheck
+                    ? (configured && validCount)
+                    : (validCount && count > 0);
+                if (isOnline) {
+                    this.onlineLevelCount = count;
+                    this.onlineStatus = 'online';
+                } else {
+                    this.onlineLevelCount = null;
+                    this.onlineStatus = 'offline';
+                }
+                this.updateFooter();
+            })
+            .catch(() => {
+                if (this.destroyed) {
+                    return;
+                }
+                this.onlineLevelCount = null;
+                this.onlineStatus = 'offline';
+                this.updateFooter();
+            });
     }
 
     updateFooter() {
@@ -196,8 +242,16 @@ export default class JumpDieCreateMenu extends CurrentFunction {
             return;
         }
         if (this.use_menu === this.online_menu) {
-            this.statusdisplay.setText('Local web port');
-            this.statusdisplay2.setText('Online services are stubbed.');
+            if (this.onlineStatus === 'online' && typeof this.onlineLevelCount === 'number') {
+                this.statusdisplay.setText('SERVER STATUS: ONLINE');
+                this.statusdisplay2.setText(`${this.onlineLevelCount} levels available!`);
+            } else if (this.onlineStatus === 'connecting') {
+                this.statusdisplay.setText('SERVER STATUS: Connecting...');
+                this.statusdisplay2.setText('Checking online levels...');
+            } else {
+                this.statusdisplay.setText('Local web port');
+                this.statusdisplay2.setText('Online server unavailable');
+            }
         } else {
             this.statusdisplay.setText('Game by SPOTCO (www.spotcos.com)');
             this.statusdisplay2.setText('Music by www.openheartsound.com');
@@ -336,7 +390,10 @@ export default class JumpDieCreateMenu extends CurrentFunction {
         if (!this.use_menu || !this.use_menu[this.menupos]) {
             return;
         }
+        const sameMenu = this._lastCursorMenu === this.use_menu;
+        const oldpos = sameMenu ? this._lastCursorPos : -1;
         for (let i = 0; i < this.use_menu.length; i += 1) {
+            this.use_menu[i].guycursor = null;
             this.use_menu[i].drawRow(i === this.menupos);
         }
         const selected = this.use_menu[this.menupos];
@@ -346,7 +403,15 @@ export default class JumpDieCreateMenu extends CurrentFunction {
             this.descText.setText(this.desc[this.getopt()] || '');
         }
         this.updateFooter();
-        this.main.playsfx('beep', 0.35);
+        // Mirrors JumpDieCreateMenu.as:255-277 — only play beep when selection
+        // actually changes within the active menu, with a 50ms debounce.
+        const now = Date.now();
+        if (oldpos !== -1 && oldpos !== this.menupos && (now - this._lastBeepTime) > 50) {
+            this.main.playsfx('beep', 0.35);
+            this._lastBeepTime = now;
+        }
+        this._lastCursorMenu = this.use_menu;
+        this._lastCursorPos = this.menupos;
     }
 
     getopt() {
@@ -436,6 +501,7 @@ export default class JumpDieCreateMenu extends CurrentFunction {
     }
 
     destroy() {
+        this.destroyed = true;
         if (this.scene && this.scene.input && this.scene.input.keyboard) {
             this.scene.input.keyboard.off('keyup', this.keyPressed);
         }
@@ -446,7 +512,7 @@ export default class JumpDieCreateMenu extends CurrentFunction {
     }
 
     static getTextBubble(scene) {
-        return scene.add.image(250, 260, 'menububble').setAlpha(0.7);
+        return scene.add.image(100, 118, 'menububble').setOrigin(0, 0);
     }
 }
 

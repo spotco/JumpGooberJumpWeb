@@ -1,5 +1,11 @@
 // LevelSelectButton.js - Campaign level select entry.
 // Mirrors misc/LevelSelectButton.as.
+//
+// PORT NOTE: This module is the standalone source-mapped port of
+// misc/LevelSelectButton.as (providing LevelSelectButton with a Particle click
+// area and the static makeLevelSelectText helper). TutorialGame.js uses its own
+// Astra-styled createLevelButton() cards for the redesigned campaign world
+// select screen.
 
 import Particle from './Particle.js';
 import { TEXT_FORMAT_TYPES } from '../Constants.js';

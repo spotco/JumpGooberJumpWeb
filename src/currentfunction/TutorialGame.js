@@ -1,6 +1,7 @@
 // TutorialGame.js - Campaign world select/progression port.
 
 import { MUSIC } from '../Constants.js';
+import RenderModeManager from '../RenderModeManager.js';
 import WinAnimation from '../misc/WinAnimation.js';
 import Fireworks from '../misc/Fireworks.js';
 import GameEngine from '../GameEngine.js';
@@ -23,10 +24,35 @@ export default class TutorialGame extends CurrentFunction {
         this.selector = null;
         this.besttimebubble = null;
         this.besttimeText = null;
+        this.scrollTween = null;
+        this.worldCompleteBanner = null;
+        this._completeCleanup = null;
+        this._worldCompleteCleanup = null;
+        this._creditsCleanup = null;
 
         this.makeLevelArray();
         this.getsave();
         this.levelSelect();
+    }
+
+    clearObjects() {
+        if (this.scrollTween) {
+            this.scrollTween.stop();
+            this.scrollTween = null;
+        }
+        super.clearObjects();
+    }
+
+    _cleanupAsyncScreens() {
+        if (this._completeCleanup) {
+            this._completeCleanup();
+        }
+        if (this._worldCompleteCleanup) {
+            this._worldCompleteCleanup();
+        }
+        if (this._creditsCleanup) {
+            this._creditsCleanup();
+        }
     }
 
     getsave() {
@@ -126,8 +152,17 @@ export default class TutorialGame extends CurrentFunction {
 
     levelSelect() {
         const bg = this.add(this.scene.add.tileSprite(250, 260, 500, 520, this.getScrollingBg()));
-        this.scene.tweens.add({ targets: bg, tilePositionY: -1050, duration: 42000, repeat: -1 });
+        this.scrollTween = this.scene.tweens.add({ targets: bg, tilePositionY: -1050, duration: 42000, repeat: -1 });
         this.add(this.scene.add.image(250, 260, 'transparentmenu').setAlpha(0.85));
+
+        if (this.maxlvl >= 12) {
+            // Mirrors TutorialGame.as:82-87 — placed cleanly in the top band
+            // above the level-select panel so it never overlaps the header or grid.
+            this.worldCompleteBanner = this.add(
+                this.scene.add.text(250, 20, 'World Complete!', this.main.getTextFormat(32, 2))
+                    .setOrigin(0.5, 0.5)
+            );
+        }
 
         // Centered cream panel (48,40,404,440) replacing the oversized
         // speech-bubble panel. All twelve controls live inside it.
@@ -291,6 +326,7 @@ export default class TutorialGame extends CurrentFunction {
             this.switchsong = false;
         }
         const hasskip = this.clvl < this.maxlvl;
+        this.clearObjects();
         this.scene.scene.start('GameScene', {
             mode: this.main.currentMode,
             world: this.thisworld,
@@ -301,16 +337,29 @@ export default class TutorialGame extends CurrentFunction {
     }
 
     worldcompleteart() {
+        this._cleanupAsyncScreens();
+        RenderModeManager.applySceneMode('MenuScene');
         this.main.stop();
         this.clearObjects();
         this.main.playsfx('wow');
         this.add(this.scene.add.image(250, 260, `complete${this.thisworld}`));
-        this.add(this.scene.add.rectangle(250, 491, 500, 58, 0xffffff, 0.5));
-        this.add(this.scene.add.text(60, 470, `World ${this.thisworld} complete!`, this.main.getTextFormat(45, 2)));
-        this.add(this.scene.add.text(260, 500, '(Press space to continue)', this.main.getTextFormat(10)));
+        const textbg = this.add(this.scene.add.graphics());
+        const wc = this.add(this.scene.add.text(60, 470, `World ${this.thisworld} complete!`, this.main.getTextFormat(45, 2)));
+        const wcd = this.add(this.scene.add.text(0, 0, '(Press space to continue)', this.main.getTextFormat(10)));
+        // Keep both lines cleanly inside the 520px canvas with zero overlap,
+        // matching TutorialGame.as:300-309 right-alignment and backing rect.
+        const maxWcY = 520 - wc.height - wcd.height - 4;
+        if (wc.y > maxWcY) {
+            wc.setY(Math.max(0, maxWcY));
+        }
+        wcd.setPosition(wc.x + wc.width - wcd.width, wc.y + wc.height + 2);
+        textbg.fillStyle(0xffffff, 0.5);
+        textbg.fillRect(wc.x - 4, wc.y, Math.max(wc.width, wcd.width) + 8, (wcd.y + wcd.height) - wc.y + 2);
+
+        let waitTimer = null;
         const handler = (e) => {
             if (e.code === 'Space') {
-                this.scene.input.keyboard.off('keyup', handler);
+                cleanup();
                 if (this.thisworld === 3) {
                     this.credits();
                 } else {
@@ -318,39 +367,128 @@ export default class TutorialGame extends CurrentFunction {
                 }
             }
         };
+        const cleanup = () => {
+            this._worldCompleteCleanup = null;
+            if (waitTimer) {
+                waitTimer.remove(false);
+                waitTimer = null;
+            }
+            if (this.scene && this.scene.input && this.scene.input.keyboard) {
+                this.scene.input.keyboard.off('keyup', handler);
+            }
+        };
+        this._worldCompleteCleanup = cleanup;
         // Mirrors TutorialGame.as: wait 400ms before attaching Space-to-continue
         // so releasing Space from the boss level cannot accidentally skip it.
-        this.scene.time.delayedCall(400, () => {
-            if (this.scene && this.scene.input && this.scene.input.keyboard) {
+        waitTimer = this.scene.time.delayedCall(400, () => {
+            waitTimer = null;
+            if (this._worldCompleteCleanup && this.scene && this.scene.input && this.scene.input.keyboard) {
                 this.scene.input.keyboard.on('keyup', handler);
             }
         });
     }
 
     credits() {
+        this._cleanupAsyncScreens();
+        RenderModeManager.applySceneMode('MenuScene');
         this.clearObjects();
         this.add(this.scene.add.image(250, 260, 'menu_bg'));
         const creditslist = this.add(this.scene.add.image(250, 0, 'creditslist').setOrigin(0.5, 0).setAlpha(0));
         this.add(this.scene.add.image(250, 260, 'transparentmenu'));
-        this.add(this.scene.add.text(365, 502, '(Press space to skip)', this.main.getTextFormat(10)));
+        const skipText = this.add(this.scene.add.text(0, 0, '(Press space to skip)', this.main.getTextFormat(10)));
+        skipText.setPosition(500 - skipText.width, 520 - skipText.height);
         this.main.playSpecific(MUSIC.ONLINE);
-        this.scene.tweens.add({
-            targets: creditslist,
-            y: -1950,
-            alpha: 1,
-            duration: 34000,
-            onComplete: () => this.destroy(),
-        });
-        const handler = (e) => {
-            if (e.code === 'Space') {
-                this.scene.input.keyboard.off('keyup', handler);
-                this.destroy();
+
+        // Mirrors TutorialGame.as:317-345 3-phase sequence:
+        // Phase 1: fade in (0 -> 1 over ~2000ms) while stationary at y = 0.
+        // Phase 2: scroll at full opacity (y: 0 -> -1950 over ~32500ms).
+        // Phase 3: fade out (alpha -> 0 over ~5000ms), then destroy().
+        let phase = 1;
+        let activeTween = null;
+        let enableTimer = null;
+
+        const stopActiveTween = () => {
+            if (activeTween) {
+                activeTween.stop();
+                activeTween = null;
             }
         };
-        // Mirrors TutorialGame.as: wait 400ms before attaching Space-to-continue
-        // so releasing Space from the boss level cannot accidentally skip it.
-        this.scene.time.delayedCall(400, () => {
+
+        const cleanup = () => {
+            this._creditsCleanup = null;
+            stopActiveTween();
+            if (enableTimer) {
+                enableTimer.remove(false);
+                enableTimer = null;
+            }
             if (this.scene && this.scene.input && this.scene.input.keyboard) {
+                this.scene.input.keyboard.off('keyup', handler);
+            }
+        };
+
+        const startPhase3 = () => {
+            if (!this._creditsCleanup || !creditslist || !creditslist.scene) {
+                return;
+            }
+            phase = 3;
+            stopActiveTween();
+            if (this.scene && this.scene.input && this.scene.input.keyboard) {
+                this.scene.input.keyboard.off('keyup', handler);
+            }
+            const fadeDuration = Math.max(50, Math.round(creditslist.alpha * 5000));
+            activeTween = this.scene.tweens.add({
+                targets: creditslist,
+                alpha: 0,
+                duration: fadeDuration,
+                onComplete: () => {
+                    activeTween = null;
+                    cleanup();
+                    this.destroy();
+                },
+            });
+        };
+
+        const startPhase2 = () => {
+            if (!this._creditsCleanup || !creditslist || !creditslist.scene) {
+                return;
+            }
+            phase = 2;
+            activeTween = this.scene.tweens.add({
+                targets: creditslist,
+                y: -1950,
+                duration: 32500,
+                onComplete: () => {
+                    activeTween = null;
+                    startPhase3();
+                },
+            });
+        };
+
+        const handler = (e) => {
+            if (e.code === 'Space' && phase < 3) {
+                stopActiveTween();
+                creditslist.y = -1950;
+                startPhase3();
+            }
+        };
+
+        this._creditsCleanup = cleanup;
+
+        activeTween = this.scene.tweens.add({
+            targets: creditslist,
+            alpha: 1,
+            duration: 2000,
+            onComplete: () => {
+                activeTween = null;
+                startPhase2();
+            },
+        });
+
+        // Wait 400ms before attaching Space-to-skip so releasing Space from
+        // worldcompleteart() cannot immediately jump into fade-out.
+        enableTimer = this.scene.time.delayedCall(400, () => {
+            enableTimer = null;
+            if (this._creditsCleanup && phase < 3 && this.scene && this.scene.input && this.scene.input.keyboard) {
                 this.scene.input.keyboard.on('keyup', handler);
             }
         });
@@ -413,6 +551,8 @@ export default class TutorialGame extends CurrentFunction {
     }
 
     levelcompletescreen() {
+        this._cleanupAsyncScreens();
+        RenderModeManager.applySceneMode('MenuScene');
         const gameTime = this.lastGameTime != null ? this.lastGameTime
             : (this.currentGame ? this.currentGame.game_time : 0);
         const displaytime = GameEngine.gettimet(gameTime);
@@ -462,6 +602,7 @@ export default class TutorialGame extends CurrentFunction {
 
         let showPrompt = false;
         let freshPressSeen = false;
+        let enableTimer = null;
         const downHandler = (e) => {
             if (e.code === 'Space') {
                 freshPressSeen = true;
@@ -473,26 +614,43 @@ export default class TutorialGame extends CurrentFunction {
                 this.loadNextLevel();
             }
         };
-        const cleanup = () => {
-            blinkTimer.remove();
-            fireworksTimer.remove();
-            fireworks.destroy();
-            winanim.destroy();
-            this.scene.input.keyboard.off('keydown', downHandler);
-            this.scene.input.keyboard.off('keyup', upHandler);
-        };
         const blinkTimer = this.scene.time.addEvent({
             delay: 1000,
             loop: true,
             callback: () => {
                 showPrompt = !showPrompt;
-                displayText.setText(showPrompt ? promptText : baseText);
+                if (displayText && displayText.scene) {
+                    displayText.setText(showPrompt ? promptText : baseText);
+                }
             },
         });
+        const cleanup = () => {
+            this._completeCleanup = null;
+            if (enableTimer) {
+                enableTimer.remove(false);
+                enableTimer = null;
+            }
+            if (blinkTimer) {
+                blinkTimer.remove(false);
+            }
+            if (fireworksTimer) {
+                fireworksTimer.remove(false);
+            }
+            fireworks.destroy();
+            winanim.destroy();
+            if (this.scene && this.scene.input && this.scene.input.keyboard) {
+                this.scene.input.keyboard.off('keydown', downHandler);
+                this.scene.input.keyboard.off('keyup', upHandler);
+            }
+        };
+        this._completeCleanup = cleanup;
         // AS3 attaches the continue listener at the first timer tick (1s).
-        this.scene.time.delayedCall(1000, () => {
-            this.scene.input.keyboard.on('keydown', downHandler);
-            this.scene.input.keyboard.on('keyup', upHandler);
+        enableTimer = this.scene.time.delayedCall(1000, () => {
+            enableTimer = null;
+            if (this._completeCleanup && this.scene && this.scene.input && this.scene.input.keyboard) {
+                this.scene.input.keyboard.on('keydown', downHandler);
+                this.scene.input.keyboard.on('keyup', upHandler);
+            }
         });
     }
 
@@ -513,17 +671,20 @@ export default class TutorialGame extends CurrentFunction {
     }
 
     destroy() {
+        this._cleanupAsyncScreens();
         if (this.scene && this.scene.input && this.scene.input.keyboard) {
             this.scene.input.keyboard.off('keyup', this.keyHandler);
         }
         this.clearObjects();
-        this.main.curfunction = null;
+        if (this.main.curfunction === this) {
+            this.main.curfunction = null;
+        }
         this.currentGame = null;
         this.levels = null;
         if (this.main.suppressMenuRecreate) {
             return;
         }
-        if (this.scene && this.scene.scene.key !== 'MenuScene') {
+        if (this.scene && this.scene.scene && this.scene.scene.key !== 'MenuScene') {
             this.scene.scene.start('MenuScene');
         } else {
             this.main.curfunction = new JumpDieCreateMenu(this.main);

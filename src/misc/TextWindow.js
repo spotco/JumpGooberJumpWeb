@@ -1,13 +1,11 @@
 // TextWindow.js - Message window with text entry field and OK button.
 // Mirrors misc/TextWindow.as.
 //
-// ASSET NOTE (for BootScene.js preload; BootScene.js is intentionally not
-// modified here):
-//   'btn_yes' <- img/button/yes.png (NOT preloaded yet)
-//   'btn_no'  <- img/button/no.png  (NOT preloaded yet)
-//   'btn_ok'  <- img/button/ok.png  (NOT preloaded yet)
-// 'menu_bg' (img/misc/menubg0.png, the AS3 t1c) and 'menububble' are already
-// preloaded.
+// ASSET NOTE (preloaded in BootScene.js):
+//   'btn_yes' <- img/button/yes.png
+//   'btn_no'  <- img/button/no.png
+//   'btn_ok'  <- img/button/ok.png
+//   'menu_bg' <- img/misc/menubg0.png (the AS3 t1c), 'menububble'
 //
 // PORT NOTE: the AS3 entryfield is a Flash input TextField. The port uses a
 // plain DOM <input> overlay positioned over the canvas (no Phaser DOM plugin
@@ -65,8 +63,13 @@ export default class TextWindow {
         this.ok = scene.add.container(310, 276);
         const okImg = TextWindow.addButtonImage(scene, this.ok, TextWindow.OK_BUTTON_KEY);
         if (okImg) {
-            this.ok.setSize(okImg.width, okImg.height);
-            this.ok.setInteractive({ useHandCursor: true });
+            // Omit setSize so Container displayOrigin stays (0, 0), matching
+            // the origin(0, 0) child image and the top-left [0, 0, w, h] hitArea.
+            this.ok.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, okImg.width, okImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         this.ok.on('pointerdown', () => {
             this.nfunction();
@@ -89,21 +92,67 @@ export default class TextWindow {
     }
 
     // DOM text entry overlay. Positioned over the canvas by mapping game
-    // coordinates through the canvas bounding rect.
+    // coordinates through the canvas bounding rect, and kept aligned on resize.
     static makeEntryInput(scene, x, y, w, h) {
         const input = document.createElement('input');
         input.type = 'text';
-        const rect = scene.game.canvas.getBoundingClientRect();
-        const scaleX = rect.width / GAME_WIDTH;
-        const scaleY = rect.height / GAME_HEIGHT;
         input.style.position = 'absolute';
-        input.style.left = `${rect.left + x * scaleX}px`;
-        input.style.top = `${rect.top + y * scaleY}px`;
-        input.style.width = `${w * scaleX}px`;
-        input.style.height = `${h * scaleY}px`;
         input.style.border = '1px solid #000000';
         input.style.zIndex = '70';
+
+        const updatePosition = () => {
+            if (!scene || !scene.game || !scene.game.canvas) {
+                return;
+            }
+            const rect = scene.game.canvas.getBoundingClientRect();
+            const scaleX = rect.width / GAME_WIDTH;
+            const scaleY = rect.height / GAME_HEIGHT;
+            input.style.left = `${rect.left + x * scaleX}px`;
+            input.style.top = `${rect.top + y * scaleY}px`;
+            input.style.width = `${w * scaleX}px`;
+            input.style.height = `${h * scaleY}px`;
+        };
+
+        const onResize = () => {
+            if (input._attachedToDom && !input.isConnected) {
+                TextWindow.destroyEntry(input);
+                return;
+            }
+            updatePosition();
+        };
+
+        updatePosition();
+        window.addEventListener('resize', onResize);
+        if (scene && scene.scale) {
+            scene.scale.on('resize', onResize);
+        }
+        input._updatePosition = updatePosition;
+        input._onResize = onResize;
+        input._scale = scene ? scene.scale : null;
+        queueMicrotask(() => {
+            if (input.isConnected) {
+                input._attachedToDom = true;
+            }
+        });
         return input;
+    }
+
+    static destroyEntry(el) {
+        if (!el) {
+            return;
+        }
+        if (el._onResize) {
+            window.removeEventListener('resize', el._onResize);
+            if (el._scale) {
+                el._scale.off('resize', el._onResize);
+            }
+            el._onResize = null;
+        }
+        el._scale = null;
+        el._updatePosition = null;
+        if (el.parentNode) {
+            el.parentNode.removeChild(el);
+        }
     }
 
     makewindow(questiontext) {
@@ -123,9 +172,7 @@ export default class TextWindow {
     }
 
     destroy() {
-        if (this.entryInput && this.entryInput.parentNode) {
-            this.entryInput.parentNode.removeChild(this.entryInput);
-        }
+        TextWindow.destroyEntry(this.entryInput);
         this.entryInput = null;
         this.entryfield = null;
         if (this.container) {

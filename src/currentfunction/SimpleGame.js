@@ -1,5 +1,4 @@
 import CurrentFunction from './CurrentFunction.js';
-import JumpDieCreateMenu from './JumpDieCreateMenu.js';
 
 export default class SimpleGame extends CurrentFunction {
     constructor(main, xml, name) {
@@ -10,13 +9,27 @@ export default class SimpleGame extends CurrentFunction {
     }
 
     destroy() {
+        if (this.currentgame && !this.currentgame.cleared && typeof this.currentgame.clear === 'function') {
+            this.currentgame.clear();
+        }
+        this.clearObjects();
         this.currentgame = null;
-        if (!this.main.suppressMenuRecreate) {
-            this.main.curfunction = new JumpDieCreateMenu(this.main);
+        this.currentGame = null;
+        if (this.main.curfunction === this) {
+            this.main.curfunction = null;
+        }
+        if (this.main.suppressMenuRecreate) {
+            return;
+        }
+        if (this.scene && this.scene.scene && this.scene.scene.key !== 'MenuScene') {
+            this.scene.scene.start('MenuScene');
+        } else {
+            this.main.showMenu();
         }
     }
 
     startLevel() {
+        this.clearObjects();
         this.scene.scene.start('GameScene', {
             mode: null,
             world: -1,

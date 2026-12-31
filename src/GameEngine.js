@@ -35,23 +35,21 @@ export default class GameEngine {
     static OFFSCREEN_BOTTOM = 620;
     static DEFAULT_PLAYER_X = 250;
     static DEFAULT_PLAYER_Y = 250;
+    static DEBUG_SCROLL = false;
 
     constructor(scene, options) {
         this.scene = scene;
         this.main = scene;
         this.curfunction = options.curfunction || null;
         this.clvlxml = options.clvlxml;
-        this.displayname = options.name || 'Untitled Level';
+        this.displayname = options.name || '';
         this.usebackbutton = Boolean(options.usebackbutton);
-        this.useBg = options.useBg || 1;
+        this.useBg = options.useBg !== undefined ? options.useBg : -1;
         this.hasskip = options.hasskip !== false;
         this.deathcount = options.deathcount || 0;
         this.sceneData = options.sceneData || null;
 
         this.deathwall = [];
-        this.bulletsreuse = [];
-        this.particlesreuse = [];
-        this.rocketparticlesreuse = [];
         this.bgcounter = 0;
         this.boostlist = [];
         this.textdisplays = [];
@@ -115,7 +113,13 @@ export default class GameEngine {
         };
         this.keyDownHandler = this.onKeyPress.bind(this);
         this.keyUpHandler = this.onKeyUp.bind(this);
+        this.blurHandler = this.onWindowBlur.bind(this);
         this.parser = new LevelXmlParser();
+
+        if (typeof window !== 'undefined' && window.jumpDieCreateMain && window.jumpDieCreateMain.soundManager
+            && typeof window.jumpDieCreateMain.soundManager.resetJumpSound === 'function') {
+            window.jumpDieCreateMain.soundManager.resetJumpSound();
+        }
 
         this.rootContainer = scene.add.container(0, 0);
         // Mirrors GameEngine.as: useBg == N or the level XML's bg attribute
@@ -303,7 +307,11 @@ export default class GameEngine {
     }
 
     _is3dHudActive() {
-        return Boolean(this.gameplayRenderer && this.gameplayRenderer.getMode() === '3d');
+        return Boolean(
+            this.gameplayRenderer
+            && typeof this.gameplayRenderer.getMode === 'function'
+            && this.gameplayRenderer.getMode() === '3d'
+        );
     }
 
     _applyHudTheme(mode) {
@@ -375,7 +383,9 @@ export default class GameEngine {
         const sourceName = this.displayname || 'unknown';
         const parsedLevel = this.parser.parse(clvlxml, sourceName);
         this.levelData = parsedLevel;
-        this.displayname = parsedLevel.name;
+        if (!this.displayname) {
+            this.displayname = parsedLevel.name;
+        }
         // Re-resolve now that the XML bg attribute is known (the
         // constructor's first guess only had useBg).
         if (this.background) {
@@ -715,6 +725,8 @@ export default class GameEngine {
         this.frameDeltaSeconds = frameDelta / 1000;
         this.prev_time = _time;
 
+        this.soundfadein(frameDelta);
+
         if (this.ispaused) {
             this.updateUiText();
             this.drawHitboxOverlay();
@@ -725,7 +737,9 @@ export default class GameEngine {
             return;
         }
 
-        this.game_time += frameDelta;
+        if (!this.kill) {
+            this.game_time += frameDelta;
+        }
         this.updateUiText();
 
         if (this.e2eManualStep) {
@@ -813,7 +827,6 @@ export default class GameEngine {
         }
 
         this.tickCount++;
-        this.soundfadein();
         this.updateRecTimer();
 
         for (const blockArray of this.blocksarrays) {
@@ -908,10 +921,11 @@ export default class GameEngine {
         }
     }
 
-    soundfadein() {
+    soundfadein(frameDelta = GameEngine.LOGIC_TICK_MS) {
         const main = typeof window !== 'undefined' ? window.jumpDieCreateMain : null;
         if (main && main.soundManager && typeof main.soundManager.soundfadein === 'function') {
-            main.soundManager.soundfadein();
+            const step = 0.03 * (frameDelta / GameEngine.LOGIC_TICK_MS);
+            main.soundManager.soundfadein(step);
         }
     }
 
@@ -989,12 +1003,27 @@ export default class GameEngine {
     }
 
     registerInputListeners() {
-        if (!this.scene || !this.scene.input || !this.scene.input.keyboard) {
+        if (this.scene && this.scene.input && this.scene.input.keyboard) {
+            this.scene.input.keyboard.on('keydown', this.keyDownHandler);
+            this.scene.input.keyboard.on('keyup', this.keyUpHandler);
+        }
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            window.addEventListener('blur', this.blurHandler);
+        }
+    }
+
+    onWindowBlur() {
+        if (this.cleared) {
             return;
         }
-
-        this.scene.input.keyboard.on('keydown', this.keyDownHandler);
-        this.scene.input.keyboard.on('keyup', this.keyUpHandler);
+        this.storekey = [];
+        for (const key of Object.keys(this.keyState)) {
+            this.keyState[key] = false;
+        }
+        this.jumpUnpressed = true;
+        this.inputx = 0;
+        this.inputy = 0;
+        this.setDebugScrollSpeed(0);
     }
 
     setDebugScrollSpeed(scrollSpeed) {
@@ -1047,19 +1076,20 @@ export default class GameEngine {
     }
 
     handleMenuButton() {
-        if (this.curfunction && this.usebackbutton && typeof this.curfunction.destroy === 'function') {
-            this.clear();
-            this.curfunction.destroy();
+        const currentFunction = this.curfunction;
+        const scene = this.scene;
+        this.clear();
+        if (currentFunction && typeof currentFunction.destroy === 'function') {
+            currentFunction.destroy();
             return;
         }
-
-        this.clear();
-        this.scene.scene.start('MenuScene');
+        if (scene && scene.scene) {
+            scene.scene.start('MenuScene');
+        }
     }
 
     handleSkipButton() {
-        this.pendingLevelAdvance = true;
-        this.pendingLevelAdvanceHitGoal = false;
+        this.loadnextlevel(false);
     }
 
     handleMuteButton() {
@@ -1073,6 +1103,9 @@ export default class GameEngine {
     }
 
     togglePause(forceState = null) {
+        if (this.kill) {
+            return;
+        }
         const nextState = forceState == null ? !this.ispaused : Boolean(forceState);
         if (this.ispaused === nextState) {
             return;
@@ -1087,7 +1120,7 @@ export default class GameEngine {
             this.pausebutton.setTexture(this.ispaused ? 'btn_unpause' : 'btn_pause');
         }
         if (window.jumpDieCreateMain) {
-            window.jumpDieCreateMain.playsfx(this.ispaused ? 'pause' : 'unpause');
+            window.jumpDieCreateMain.playsfx(this.ispaused ? 'pause' : 'unpause', 0.1);
         }
     }
 
@@ -1158,9 +1191,9 @@ export default class GameEngine {
         const guy = this.testguy;
         this.inputRecording = {
             name: 'recording-' + new Date().toISOString().slice(0, 19).replace(/:/g, '-'),
-            level: levelName || (this.sceneData && this.sceneData.name) || 'unknown',
-            world: this.world || 1,
-            levelNum: this.level || 1,
+            level: levelName || (this.sceneData && this.sceneData.name) || this.displayname || 'unknown',
+            world: (this.sceneData && this.sceneData.world) || (this.scene && this.scene.world) || this.world || 1,
+            levelNum: (this.sceneData && this.sceneData.level) || (this.scene && this.scene.level) || this.level || 1,
             startTick: this.tickCount,
             startX: guy ? guy.x : 0,
             startY: guy ? guy.y : 0,
@@ -1236,6 +1269,24 @@ export default class GameEngine {
             return;
         }
 
+        const target = event.target;
+        const tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
+        const isTextEntry = tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(target && target.isContentEditable);
+        if (
+            !isTextEntry
+            && typeof event.preventDefault === 'function'
+            && (
+                event.code === 'F1'
+                || event.code === 'Space'
+                || event.code === 'ArrowUp'
+                || event.code === 'ArrowDown'
+                || event.code === 'ArrowLeft'
+                || event.code === 'ArrowRight'
+            )
+        ) {
+            event.preventDefault();
+        }
+
         this._recordInput(event.code, 'down');
 
         switch (event.code) {
@@ -1259,10 +1310,16 @@ export default class GameEngine {
             }
             return;
         case 'PageUp':
-            this.setDebugScrollSpeed(8);
+            if (GameEngine.DEBUG_SCROLL) {
+                this.keyState.PageUp = true;
+                this.setDebugScrollSpeed(8);
+            }
             return;
         case 'PageDown':
-            this.setDebugScrollSpeed(-8);
+            if (GameEngine.DEBUG_SCROLL) {
+                this.keyState.PageDown = true;
+                this.setDebugScrollSpeed(-8);
+            }
             return;
         case 'ArrowLeft':
         case 'KeyA':
@@ -1300,10 +1357,16 @@ export default class GameEngine {
             this.handleMuteButton();
             return;
         case 'PageUp':
-            this.setDebugScrollSpeed(this.keyState.PageDown ? -8 : 0);
+            if (GameEngine.DEBUG_SCROLL) {
+                this.keyState.PageUp = false;
+                this.setDebugScrollSpeed(this.keyState.PageDown ? -8 : 0);
+            }
             return;
         case 'PageDown':
-            this.setDebugScrollSpeed(this.keyState.PageUp ? 8 : 0);
+            if (GameEngine.DEBUG_SCROLL) {
+                this.keyState.PageDown = false;
+                this.setDebugScrollSpeed(this.keyState.PageUp ? 8 : 0);
+            }
             return;
         case 'ArrowLeft':
         case 'KeyA':
@@ -1587,6 +1650,8 @@ export default class GameEngine {
 
         if (restartData) {
             this.scene.scene.restart(restartData);
+        } else if (currentFunction && typeof currentFunction.startLevel === 'function') {
+            currentFunction.startLevel();
         }
     }
 
@@ -1638,6 +1703,9 @@ export default class GameEngine {
         if (this.scene && this.scene.input && this.scene.input.keyboard) {
             this.scene.input.keyboard.off('keydown', this.keyDownHandler);
             this.scene.input.keyboard.off('keyup', this.keyUpHandler);
+        }
+        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+            window.removeEventListener('blur', this.blurHandler);
         }
 
         this.cleared = true;

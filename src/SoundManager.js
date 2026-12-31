@@ -54,10 +54,16 @@ export default class SoundManager {
     }
 
     setMute(muted) {
-        this.muted = muted;
+        const nextMuted = Boolean(muted);
+        const changed = this.muted !== nextMuted;
+        this.muted = nextMuted;
         if (this.currentMusic) {
-            this.currentMusic.setMute(muted);
-            this.currentMusic.setVolume(muted ? 0 : 1);
+            this.currentMusic.setMute(nextMuted);
+            if (nextMuted) {
+                this.currentMusic.setVolume(0);
+            } else if (changed) {
+                this.currentMusic.setVolume(1);
+            }
         }
     }
 
@@ -100,6 +106,11 @@ export default class SoundManager {
         return this.scene.sound.play(key, { volume });
     }
 
+    resetJumpSound() {
+        this.soundcount = 1;
+        this.prevJumpTime = 0;
+    }
+
     playJumpSound() {
         const now = Date.now();
         const diftime = now - this.prevJumpTime;
@@ -113,12 +124,17 @@ export default class SoundManager {
         return this.playsfx(key, { volume: 0.5 });
     }
 
-    soundfadein() {
+    soundfadein(step = 0.03) {
         if (!this.currentMusic || this.muted) {
             return;
         }
-        const nextVolume = Math.min(1, this.currentMusic.volume + 0.03);
-        this.currentMusic.setVolume(nextVolume);
+        const curVolume = this.currentMusic.currentConfig && typeof this.currentMusic.currentConfig.volume === 'number'
+            ? this.currentMusic.currentConfig.volume
+            : this.currentMusic.volume;
+        if (curVolume < 1) {
+            const nextVolume = Math.min(1, curVolume + step);
+            this.currentMusic.setVolume(nextVolume);
+        }
     }
 
     _canPlay(key) {

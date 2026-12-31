@@ -7,15 +7,21 @@ export default class SaveManager {
     }
 
     verifysave(levelsUnlocked = false) {
-        const defaultLevel = levelsUnlocked ? 12 : 1;
-        if (this.data.world1 == null) {
-            this.data.world1 = defaultLevel;
+        if (levelsUnlocked) {
+            this.data.world1 = 12;
+            this.data.world2 = 12;
+            this.data.world3 = 12;
         }
-        if (this.data.world2 == null) {
-            this.data.world2 = defaultLevel;
-        }
-        if (this.data.world3 == null) {
-            this.data.world3 = defaultLevel;
+        if (!this.data.world1 || !this.data.world2 || !this.data.world3) {
+            if (!this.data.world1) {
+                this.data.world1 = 1;
+            }
+            if (!this.data.world2) {
+                this.data.world2 = 1;
+            }
+            if (!this.data.world3) {
+                this.data.world3 = 1;
+            }
         }
         this.flush();
     }

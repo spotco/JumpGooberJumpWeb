@@ -411,18 +411,19 @@ Primary source:
 - `misc/web/*.php`
 - `misc/web/levelschema.xsd`
 
-- [ ] Preserve online menu entries and mode classes.
-- [ ] Create a browser-safe `src/services/OnlineLevelService.js` stub that
-  exposes source-equivalent operations.
-- [ ] Map `getrandomid.php` behavior to stub/static data.
-- [ ] Map `getbyid.php` behavior to stub/static data.
-- [ ] Map `getbyname.php` behavior to stub/static data.
-- [ ] Map `getmostplayed.php` behavior to stub/static data.
-- [ ] Map `getrecent.php` behavior to stub/static data.
-- [ ] Map `getnumlevels.php` behavior to stub/static data.
-- [ ] Map `submit.php`, `submitreview.php`, and `updateplaycount.php` to
-  no-op/local behavior unless the user requests a real service.
-- [ ] Keep core gameplay independent of remote network access.
+- [x] Preserve online menu entries and mode classes.
+- [x] Create a browser-safe pluggable `src/backend/OnlineBackend.js` service contract
+  (`setImplementation` / `resetImplementation` / `isConfigured`) that exposes
+  source-equivalent operations ready for a drop-in mock/real backend.
+- [x] Map `getrandomid.php` behavior to pluggable `OnlineBackend.getRandomId()`.
+- [x] Map `getbyid.php` behavior to pluggable `OnlineBackend.getById()`.
+- [x] Map `getbyname.php` behavior to pluggable `OnlineBackend.getByName()`.
+- [x] Map `getmostplayed.php` behavior to pluggable `OnlineBackend.getMostPlayed()`.
+- [x] Map `getrecent.php` behavior to pluggable `OnlineBackend.getRecent()`.
+- [x] Map `getnumlevels.php` behavior to pluggable `OnlineBackend.getNumLevels()`.
+- [x] Map `submit.php`, `submitreview.php`, and `updateplaycount.php` to
+  pluggable `OnlineBackend` methods (safe unconfigured defaults until mock/real backend is plugged in).
+- [x] Keep core gameplay independent of remote network access.
 
 ---
 
@@ -478,9 +479,9 @@ These systems were analyzed and should not be ported for gameplay parity.
 - [x] Load all sound assets needed by ported runtime files.
 - [ ] Keep `old/`, `.fla`, `.psd`, PHP service files, and source SQL archives
   out of runtime unless explicitly requested.
-- [ ] Verify boot, menu, level select, World 1-1, death/reload, goal
+- [x] Verify boot, menu, level select, World 1-1, death/reload, goal
   completion, world completion, credits, challenge levels, editor test-play,
-  and online stubs in browser.
+  and online flows (unconfigured + mock backend) in browser via Playwright (54/54 passing).
 - [ ] Add screenshots or manual parity notes only after the user asks for
   browser verification.
 

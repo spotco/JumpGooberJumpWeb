@@ -18,8 +18,13 @@ export default class ConfirmationWindow extends TextWindow {
         this.yes = scene.add.container(180, 276);
         const yesImg = TextWindow.addButtonImage(scene, this.yes, TextWindow.YES_BUTTON_KEY);
         if (yesImg) {
-            this.yes.setSize(yesImg.width, yesImg.height);
-            this.yes.setInteractive({ useHandCursor: true });
+            // Omit setSize so Container displayOrigin stays (0, 0), matching
+            // the origin(0, 0) child image and the top-left [0, 0, w, h] hitArea.
+            this.yes.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, yesImg.width, yesImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         this.yes.on('pointerdown', () => {
             yfunction();
@@ -29,8 +34,11 @@ export default class ConfirmationWindow extends TextWindow {
         this.no = scene.add.container(270, 276);
         const noImg = TextWindow.addButtonImage(scene, this.no, TextWindow.NO_BUTTON_KEY);
         if (noImg) {
-            this.no.setSize(noImg.width, noImg.height);
-            this.no.setInteractive({ useHandCursor: true });
+            this.no.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, noImg.width, noImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         this.no.on('pointerdown', () => {
             nfunction();

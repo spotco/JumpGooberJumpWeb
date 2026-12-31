@@ -40,8 +40,10 @@ export default class Rocket extends FalldownBlock {
     }
 
     syncPosition() {
-        this.container.x = this.x;
-        this.container.y = this.y;
+        if (this.container) {
+            this.container.x = this.x;
+            this.container.y = this.y;
+        }
     }
 
     playSound(key) {
@@ -51,25 +53,35 @@ export default class Rocket extends FalldownBlock {
         }
     }
 
-    circleHitsRect(rect) {
-        // Accepts either a {x, y, w, h} block or a Phaser.Geom.Rectangle
-        // (the player's innerhitbox uses width/height).
-        const rw = rect.w !== undefined ? rect.w : rect.width;
-        const rh = rect.h !== undefined ? rect.h : rect.height;
-        const nearestX = Math.max(rect.x, Math.min(this.x, rect.x + rw));
-        const nearestY = Math.max(rect.y, Math.min(this.y, rect.y + rh));
-        const dx = this.x - nearestX;
-        const dy = this.y - nearestY;
-        return dx * dx + dy * dy <= this.hitRadius * this.hitRadius;
+    rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
     }
 
-    circleHitsBoss(boss) {
-        // Derived from RocketBoss.die()'s manual two-circle calculation, which
-        // uses a 50px boss radius.
-        const dx = this.x - boss.x;
-        const dy = this.y - boss.y;
-        const r = 50 + this.hitRadius;
-        return dx * dx + dy * dy <= r * r;
+    // Mirrors Rocket.as: hitbox draws a circle of radius 25/2 and uses Flash
+    // DisplayObject.hitTestObject(), which tests the 25x25 AABB [x-12.5, y-12.5, 25, 25].
+    hitboxHitsRect(rect) {
+        const rw = rect.w !== undefined ? rect.w : rect.width;
+        const rh = rect.h !== undefined ? rect.h : rect.height;
+        return this.rectsOverlap(
+            this.x - 12.5, this.y - 12.5, 25, 25,
+            rect.x, rect.y, rw, rh
+        );
+    }
+
+    // Mirrors Rocket.as: this.hitbox.hitTestObject(b) against RocketBoss's
+    // 0.75-scaled rotated display bounds (105x144 * 0.75 = 78.75x108).
+    hitboxHitsBoss(boss) {
+        const rad = (boss.bossbody ? boss.bossbody.angle : 0) * (Math.PI / 180);
+        const c = Math.abs(Math.cos(rad));
+        const s = Math.abs(Math.sin(rad));
+        const baseW = 78.75;
+        const baseH = 108;
+        const bw = baseW * c + baseH * s;
+        const bh = baseW * s + baseH * c;
+        return this.rectsOverlap(
+            this.x - 12.5, this.y - 12.5, 25, 25,
+            boss.x - bw / 2, boss.y - bh / 2, bw, bh
+        );
     }
 
     removeFromDeathwall(g) {
@@ -110,19 +122,23 @@ export default class Rocket extends FalldownBlock {
         // never fire and missiles flew through the player. Test the
         // 25px-diameter hitbox circle against the player's inner hitbox
         // directly, mirroring the AS3 hitbox.
-        if (g.testguy && !g.testguy.exploded && this.circleHitsRect(g.testguy.innerhitbox)) {
+        if (g.testguy && !g.testguy.exploded && g.testguy.innerhitbox &&
+            this.hitboxHitsRect(g.testguy.innerhitbox)) {
             return FalldownBlock.guyhit(g);
         }
 
         for (const w of g.walls) {
-            if (this.circleHitsRect(w)) {
+            if (!w || w.memRemoved) {
+                continue;
+            }
+            if (this.hitboxHitsRect(w)) {
                 this.playSound('rocketexplode');
                 return this.explode(g);
             }
         }
 
         for (const b of g.deathwall) {
-            if (b instanceof RocketBoss && b.deathanimcounter <= 0 && this.circleHitsBoss(b)) {
+            if (b instanceof RocketBoss && b.deathanimcounter <= 0 && this.hitboxHitsBoss(b)) {
                 b.hitByRocket();
                 this.playSound('rocketexplode');
                 return this.explode(g);

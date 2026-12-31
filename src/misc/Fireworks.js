@@ -8,6 +8,8 @@
 
 import Particle from './Particle.js';
 
+const DEG_TO_RAD = Math.PI / 180;
+
 export default class Fireworks {
     constructor(scene, parentContainer) {
         this.scene = scene;
@@ -35,6 +37,11 @@ export default class Fireworks {
             p.rotationX += p.rx;
             p.rotationY += p.ry;
             p.rotationZ += p.rz;
+            p.setAngle(p.rotationZ);
+            p.setScale(
+                Math.cos(p.rotationY * DEG_TO_RAD),
+                Math.cos(p.rotationX * DEG_TO_RAD)
+            );
             p.setAlpha(p.alpha - 0.01);
             if (p.alpha <= 0) {
                 this.container.remove(p);
@@ -51,8 +58,7 @@ export default class Fireworks {
             this.firecounter--;
         } else if (this.particles.length === 0) {
             this.finished = true;
-            this.particles = null;
-            this.recycle = null;
+            this._destroyParticles();
         }
     }
 
@@ -78,11 +84,13 @@ export default class Fireworks {
         newp.rotationX = Math.random() * 360 - 180;
         newp.rotationY = Math.random() * 360 - 180;
         newp.rotationZ = Math.random() * 360 - 180;
+        newp.setAngle(newp.rotationZ);
+        newp.setScale(
+            Math.cos(newp.rotationY * DEG_TO_RAD),
+            Math.cos(newp.rotationX * DEG_TO_RAD)
+        );
 
         const size = Math.random() * 5 + 3;
-        newp.lineStyle(0.5, 0x222222);
-        newp.strokeRect(0, 0, size, size);
-
         const color = Math.floor(Math.random() * 3);
         if (color === 1) {
             newp.fillStyle(0xffff00, 0.8);
@@ -91,19 +99,40 @@ export default class Fireworks {
         } else {
             newp.fillStyle(0x00ff00, 0.8);
         }
+        // Fill before stroke so the border sits cleanly on top like Flash.
         newp.fillRect(0, 0, size, size);
+        newp.lineStyle(0.5, 0x222222);
+        newp.strokeRect(0, 0, size, size);
 
         this.container.add(newp);
         this.particles.push(newp);
     }
 
+    _destroyParticles() {
+        if (this.particles) {
+            for (const p of this.particles) {
+                if (p && p.scene) {
+                    p.destroy();
+                }
+            }
+            this.particles = null;
+        }
+        if (this.recycle) {
+            for (const p of this.recycle) {
+                if (p && p.scene) {
+                    p.destroy();
+                }
+            }
+            this.recycle = null;
+        }
+    }
+
     destroy() {
         this.finished = true;
+        this._destroyParticles();
         if (this.container) {
             this.container.destroy();
             this.container = null;
         }
-        this.particles = null;
-        this.recycle = null;
     }
 }

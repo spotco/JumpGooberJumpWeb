@@ -46,17 +46,21 @@ export default class TrackBlade extends FalldownBlock {
     }
 
     syncPosition() {
-        this.container.x = this.x;
-        this.container.y = this.y;
+        if (this.container) {
+            this.container.x = this.x;
+            this.container.y = this.y;
+        }
     }
 
-    // The AS3 hitbox is a 22px-radius circle. Test it against a rect.
-    circleHitsRect(rect) {
-        const nearestX = Math.max(rect.x, Math.min(this.x, rect.x + rect.width));
-        const nearestY = Math.max(rect.y, Math.min(this.y, rect.y + rect.height));
-        const dx = this.x - nearestX;
-        const dy = this.y - nearestY;
-        return dx * dx + dy * dy <= 22 * 22;
+    // Mirrors TrackBlade.as: hitbox draws a 22px-radius circle and uses Flash
+    // DisplayObject.hitTestObject(), which tests its 44x44 AABB [x-22, y-22, 44, 44].
+    hitboxHitsRect(rect) {
+        const rw = rect.w !== undefined ? rect.w : rect.width;
+        const rh = rect.h !== undefined ? rect.h : rect.height;
+        return this.rectsOverlap(
+            this.x - 22, this.y - 22, 44, 44,
+            rect.x, rect.y, rw, rh
+        );
     }
 
     rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
@@ -110,7 +114,7 @@ export default class TrackBlade extends FalldownBlock {
         this.syncPosition();
 
         if (!simple && g.testguy && g.testguy.innerhitbox &&
-            this.circleHitsRect(g.testguy.innerhitbox)) {
+            this.hitboxHitsRect(g.testguy.innerhitbox)) {
             return FalldownBlock.guyhit(g);
         }
         return false;
@@ -124,15 +128,25 @@ export default class TrackBlade extends FalldownBlock {
         if (!g.tracks) {
             return;
         }
-        // Blade is centered at (this.x, this.y); test its centered display bounds
-        // against all tracks (including tracks hidden above y=-500 by clearAbove).
-        const bx = this.x - this.w / 2;
-        const by = this.y - this.h / 2;
+        // Mirrors TrackBlade.as: this.hitTestObject(t) tests TrackBlade's
+        // display AABB (50x55 blade rotated by wrapper.angle, centered at
+        // (this.x, this.y)) against Track's 11px display bounds (including
+        // tracks hidden above y=-500 by clearAbove).
+        const rad = (this.wrapper ? this.wrapper.angle : 0) * (Math.PI / 180);
+        const c = Math.abs(Math.cos(rad));
+        const s = Math.abs(Math.sin(rad));
+        const bw = this.w * c + this.h * s;
+        const bh = this.w * s + this.h * c;
+        const bx = this.x - bw / 2;
+        const by = this.y - bh / 2;
         for (const t of g.tracks) {
             if (!t) {
                 continue;
             }
-            if (this.rectsOverlap(bx, by, this.w, this.h, t.x, t.y, t.w, t.h)) {
+            const tb = typeof t.getDisplayBounds === 'function'
+                ? t.getDisplayBounds()
+                : { x: t.x, y: t.y, w: t.w, h: t.h };
+            if (this.rectsOverlap(bx, by, bw, bh, tb.x, tb.y, tb.w, tb.h)) {
                 if (t.direction !== undefined && t.start !== undefined && t.end !== undefined) {
                     this.direction = t.direction;
                     this.start = t.start;

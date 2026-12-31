@@ -11,19 +11,21 @@ export default class FalldownBlock extends BaseBlock {
         super(scene, parentContainer, x, y, w, h);
         this.noedge = Boolean(noedge);
 
-        // noedge=true: the AS3 drew invisible zero-size red strips here.
-        // Do NOT create the fill at all: Phaser's TileSprite falls back to
-        // the native texture size (84x130 for redblock.png) when w/h are 0,
-        // so a "zero-size" fill rendered as a full red block behind every
-        // noedge block (rocket trail particles, rockets, bosses, ...).
-        if (noedge) {
+        // Mirrors FalldownBlock.as L25-34: draw redblock fill whenever
+        // w > 0 && h > 0, then return early when noedge is true (skipping
+        // only the 4 edge strips). Guard w/h > 0 because Phaser's TileSprite
+        // falls back to native texture size (84x130) when given 0x0.
+        if (this.w > 0 && this.h > 0) {
+            this.fill = scene.add.tileSprite(0, 0, this.w, this.h, 'redblock')
+                .setOrigin(0, 0);
+            this.container.add(this.fill);
+        } else {
             this.fill = null;
-            return;
         }
 
-        this.fill = scene.add.tileSprite(0, 0, this.w, this.h, 'redblock')
-            .setOrigin(0, 0);
-        this.container.add(this.fill);
+        if (noedge) {
+            return;
+        }
 
         // Edge strips mirror the AS3 top/left/bottom/right repeat containers.
         // The AS3 used beginBitmapFill (tiled); tileSprite is the port equivalent.

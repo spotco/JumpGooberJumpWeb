@@ -183,11 +183,15 @@ export default class BoostFruit extends BaseBlock {
         this.hitbox.angle = this.swayAngle;
     }
 
-    destroy() {
+    removeFromMemory() {
         if (this.fadeTimer) {
             this.fadeTimer.remove();
             this.fadeTimer = null;
         }
-        super.destroy();
+        super.removeFromMemory();
+    }
+
+    destroy() {
+        this.removeFromMemory();
     }
 }

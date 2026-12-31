@@ -40,6 +40,14 @@ export default class BootScene extends Phaser.Scene {
         this.load.image('btn_info', 'img/button/info.png');
         this.load.image('btn_help', 'img/button/help.png');
         this.load.image('btn_bg', 'img/button/bg.png');
+        this.load.image('btn_yes', 'img/button/yes.png');
+        this.load.image('btn_no', 'img/button/no.png');
+        this.load.image('btn_ok', 'img/button/ok.png');
+        this.load.image('btn_next', 'img/button/next.png');
+        this.load.image('btn_prev', 'img/button/prev.png');
+        this.load.image('starfill', 'img/misc/starfill.png');
+        this.load.image('starempty', 'img/misc/starempty.png');
+        this.load.image('moveplacesign', 'img/misc/moveplacesign.png');
         // Level editor icons (misc/ButtonMessage.as editoricon/*).
         this.load.image('editor_window_l', 'img/editoricon/editorwindowL.png');
         this.load.image('editor_window_m', 'img/editoricon/editorwindowM.png');
@@ -199,7 +207,34 @@ export default class BootScene extends Phaser.Scene {
         if (window.jumpDieCreateMain) {
             window.jumpDieCreateMain.setScene(this);
         }
-        this.scene.start('MenuScene');
+        this._menuStarted = false;
+        const startMenu = () => {
+            if (this._menuStarted) {
+                return;
+            }
+            this._menuStarted = true;
+            this.scene.start('MenuScene');
+        };
+        if (typeof document !== 'undefined' && document.fonts) {
+            const loads = [
+                document.fonts.load('16px Bienvenu').catch(() => {}),
+                document.fonts.load('16px Game').catch(() => {}),
+                document.fonts.load('16px Menu').catch(() => {}),
+                document.fonts.ready.catch(() => {}),
+            ];
+            let timerId = null;
+            const timeout = new Promise((resolve) => {
+                timerId = setTimeout(resolve, 500);
+            });
+            Promise.race([Promise.all(loads), timeout]).then(() => {
+                if (timerId !== null) {
+                    clearTimeout(timerId);
+                }
+                startMenu();
+            });
+        } else {
+            startMenu();
+        }
     }
 
     _createLoadBar() {

@@ -1,54 +1,70 @@
-// SubmitMenu.js - Level editor submit flow: ask -> info entry -> verify.
+// SubmitMenu.js - Level editor submit flow: ask -> info entry -> verify -> upload.
 // Mirrors misc/SubmitMenu.as.
 //
-// ASSET NOTE (for BootScene.js preload; BootScene.js is intentionally not
-// modified here):
-//   TextWindow.YES_BUTTON_KEY ('btn_yes'), NO ('btn_no'), OK ('btn_ok')
-//   <- img/button/yes.png, no.png, ok.png (NOT preloaded yet)
-//   'btn_back' <- img/button/back.png (already preloaded)
-//
-// PORT NOTE: the AS3 POSTed the level to JumpDieCreateMain.ONLINE_DB_URL +
-// 'submit.php' via URLLoader. The PHP online service surface is Phase 8 (see
-// AGENTS.md); submitdata() keeps the verification flow but does not send the
-// request. Mochi achievement calls are omitted (MochiManager intentionally
-// not ported). Text entry fields use DOM <input> overlays like TextWindow.
+// PORT NOTE: submitdata() delegates to OnlineBackend.submitLevel(...) (mirroring
+// submit.php). Mochi achievement calls are omitted (MochiManager intentionally
+// not ported). Text entry fields use DOM <input> overlays managed by TextWindow.
 
 import TextWindow from './TextWindow.js';
 import JumpDieCreateMenu from '../currentfunction/JumpDieCreateMenu.js';
+import OnlineBackend from '../backend/OnlineBackend.js';
+import RenderModeManager from '../RenderModeManager.js';
 
 export default class SubmitMenu {
     constructor(scene, leveleditor, time) {
         this.scene = scene;
         this.leveleditor = leveleditor;
         this.time = time;
+        this.destroyed = false;
+
+        RenderModeManager.applySceneMode('MenuScene');
 
         this.container = scene.add.container(0, 0);
-        this.displayarea = scene.add.container(0, 0);
-        this.container.add(this.displayarea);
-
         this.errordisplayarea = null;
         this.levelnameentry = null;
         this.nameentry = null;
+        this.yesbutton = null;
+        this.nobutton = null;
         this.okbutton = null;
+        this.completeOkButton = null;
+        this.backbutton = null;
         this.httpstatus = 0;
 
+        // Add background first so displayarea renders on top of it (mirrors SubmitMenu.as).
         this.makebg();
+        this.displayarea = scene.add.container(0, 0);
+        this.container.add(this.displayarea);
+
         this.makeasksubmit();
     }
 
     destroy() {
+        if (this.destroyed) {
+            return;
+        }
+        this.destroyed = true;
         this.destroyEntry(this.levelnameentry);
+        this.levelnameentry = null;
         this.destroyEntry(this.nameentry);
+        this.nameentry = null;
         if (this.container) {
             this.container.destroy();
             this.container = null;
         }
+        this.displayarea = null;
+        this.errordisplayarea = null;
+        this.yesbutton = null;
+        this.nobutton = null;
+        this.okbutton = null;
+        this.completeOkButton = null;
+        this.backbutton = null;
     }
 
     destroyEntry(entry) {
-        if (entry && entry.input && entry.input.parentNode) {
-            entry.input.parentNode.removeChild(entry.input);
+        if (!entry) {
+            return;
         }
+        TextWindow.destroyEntry(entry.input ? entry.input : entry);
     }
 
     makeEntryProxy(input) {
@@ -72,26 +88,40 @@ export default class SubmitMenu {
         const yesImg = TextWindow.addButtonImage(
             this.scene, yesbutton, TextWindow.YES_BUTTON_KEY);
         if (yesImg) {
-            yesbutton.setSize(yesImg.width, yesImg.height);
-            yesbutton.setInteractive({ useHandCursor: true });
+            // Omit setSize so Container displayOrigin stays (0, 0), matching
+            // the origin(0, 0) child image and top-left [0, 0, w, h] hitArea.
+            yesbutton.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, yesImg.width, yesImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         yesbutton.on('pointerdown', () => {
             this.cleardisplayarea();
             this.makeinfoentry();
         });
+        this.yesbutton = yesbutton;
         this.displayarea.add(yesbutton);
 
         const nobutton = this.scene.add.container(288, 300);
         const noImg = TextWindow.addButtonImage(
             this.scene, nobutton, TextWindow.NO_BUTTON_KEY);
         if (noImg) {
-            nobutton.setSize(noImg.width, noImg.height);
-            nobutton.setInteractive({ useHandCursor: true });
+            nobutton.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, noImg.width, noImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         nobutton.on('pointerdown', () => {
-            this.leveleditor.clear();
-            this.leveleditor.remake();
+            const editor = this.leveleditor;
+            this.destroy();
+            if (editor) {
+                editor.clear();
+                editor.remake();
+            }
         });
+        this.nobutton = nobutton;
         this.displayarea.add(nobutton);
     }
 
@@ -118,8 +148,11 @@ export default class SubmitMenu {
         const okImg = TextWindow.addButtonImage(
             this.scene, this.okbutton, TextWindow.OK_BUTTON_KEY);
         if (okImg) {
-            this.okbutton.setSize(okImg.width, okImg.height);
-            this.okbutton.setInteractive({ useHandCursor: true });
+            this.okbutton.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, okImg.width, okImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         this.okbutton.on('pointerdown', () => {
             this.okbutton.setVisible(false);
@@ -130,16 +163,20 @@ export default class SubmitMenu {
     }
 
     verifydata() {
-        let levelname = this.levelnameentry.text;
-        let creatorname = this.nameentry.text;
+        let levelname = this.levelnameentry ? this.levelnameentry.text : '';
+        let creatorname = this.nameentry ? this.nameentry.text : '';
         if (creatorname.length === 0) {
             creatorname = 'Anonymous';
         }
         const verify = /^[a-zA-Z0-9]{3,16}$/;
 
         const reject = (message) => {
-            this.okbutton.setVisible(true);
-            this.errordisplayarea.setText(message);
+            if (this.okbutton) {
+                this.okbutton.setVisible(true);
+            }
+            if (this.errordisplayarea) {
+                this.errordisplayarea.setText(message);
+            }
         };
 
         if (!verify.test(levelname)) {
@@ -164,19 +201,54 @@ export default class SubmitMenu {
             this.leveleditor.outputXML(levelname));
     }
 
-    submitdata(levelname, creatorname, levelcontents) {
-        // Phase 8 stub. The original POSTed urlvars
-        // (level_name, creator_name, level_data, pass='jumpdiecreatesubmit') to
-        // ONLINE_DB_URL + 'submit.php' and handled HTTP 200/406 plus network
-        // errors. The PHP online service is not part of the faithful port yet,
-        // so the request is not sent.
-        this.errordisplayarea.setText(
-            'Online submission is not available in this build.');
-        this.okbutton.setVisible(true);
+    async submitdata(levelname, creatorname, levelcontents) {
+        this.httpstatus = 0;
+        try {
+            const res = await OnlineBackend.submitLevel({
+                level_name: levelname,
+                creator_name: creatorname,
+                level_data: levelcontents,
+            });
+            if (this.destroyed) {
+                return;
+            }
+            if (res && res.success === true) {
+                this.httpstatus = 200;
+                const msg = res.message
+                    || `Your level, ${levelname}, was successfully uploaded! Now go play some levels!`;
+                this.uploadcomplete(msg);
+            } else if (res && res.status === 406) {
+                this.httpstatus = 406;
+                if (this.errordisplayarea) {
+                    this.errordisplayarea.setText('DB error: Name already used or duplicate exists.');
+                }
+                if (this.okbutton) {
+                    this.okbutton.setVisible(true);
+                }
+            } else {
+                this.httpstatus = (res && res.status) || 0;
+                if (this.errordisplayarea) {
+                    this.errordisplayarea.setText(
+                        (res && res.error) || 'Online submission is not available.');
+                }
+                if (this.okbutton) {
+                    this.okbutton.setVisible(true);
+                }
+            }
+        } catch (err) {
+            if (this.destroyed) {
+                return;
+            }
+            this.errorhandle(err);
+        }
     }
 
-    // Kept for Phase 8, when submitdata() performs the real request.
     uploadcomplete(data) {
+        this.destroyEntry(this.levelnameentry);
+        this.levelnameentry = null;
+        this.destroyEntry(this.nameentry);
+        this.nameentry = null;
+
         this.cleardisplayarea();
         this.displayarea.add(
             SubmitMenu.maketextdisplay(this.scene, 140, 150, data, 10));
@@ -184,34 +256,65 @@ export default class SubmitMenu {
         const okImg = TextWindow.addButtonImage(
             this.scene, okbutton, TextWindow.OK_BUTTON_KEY);
         if (okImg) {
-            okbutton.setSize(okImg.width, okImg.height);
-            okbutton.setInteractive({ useHandCursor: true });
+            okbutton.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, okImg.width, okImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         okbutton.on('pointerdown', () => {
-            this.leveleditor.clear();
-            this.leveleditor.main.curfunction =
-                new JumpDieCreateMenu(this.leveleditor.main);
+            const editor = this.leveleditor;
+            const main = editor ? editor.main : null;
+            this.destroy();
+            if (editor) {
+                if (typeof editor._destroyEditorResources === 'function') {
+                    editor._destroyEditorResources();
+                } else {
+                    editor.clear();
+                    if (typeof editor.clearObjects === 'function') {
+                        editor.clearObjects();
+                    }
+                }
+            }
+            if (main) {
+                main.stop();
+                if (!main.suppressMenuRecreate) {
+                    main.curfunction = new JumpDieCreateMenu(main);
+                }
+            }
         });
 
-        const localdata = this.leveleditor.main.localdata;
+        const localdata = this.leveleditor && this.leveleditor.main
+            ? this.leveleditor.main.localdata
+            : null;
         if (localdata && localdata.data) {
             localdata.data['submitted_level'] = true;
+            try {
+                localdata.flush();
+            } catch (e) {
+                console.warn('write error');
+            }
         }
         // AS3 also called mochimanager.update_achievements_submit(); Mochi is
         // intentionally not ported.
 
+        this.completeOkButton = okbutton;
         this.displayarea.add(okbutton);
     }
 
     errorhandle() {
-        if (this.httpstatus !== 406) {
+        if (this.httpstatus !== 406 && this.errordisplayarea) {
             this.errordisplayarea.setText('Network error: ' + this.httpstatus);
         }
-        this.okbutton.setVisible(true);
+        if (this.okbutton) {
+            this.okbutton.setVisible(true);
+        }
     }
 
     cleardisplayarea() {
-        this.displayarea.removeAll(true);
+        if (this.displayarea) {
+            this.displayarea.removeAll(true);
+        }
     }
 
     // Mirrors the static SubmitMenu.maketextdisplay. The AS3 signature has no
@@ -239,13 +342,21 @@ export default class SubmitMenu {
             const backImg = this.scene.add.image(0, 0, 'btn_back')
                 .setOrigin(0, 0);
             backbutton.add(backImg);
-            backbutton.setSize(backImg.width, backImg.height);
-            backbutton.setInteractive({ useHandCursor: true });
+            backbutton.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, backImg.width, backImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         backbutton.on('pointerdown', () => {
-            this.leveleditor.clear();
-            this.leveleditor.remake();
+            const editor = this.leveleditor;
+            this.destroy();
+            if (editor) {
+                editor.clear();
+                editor.remake();
+            }
         });
+        this.backbutton = backbutton;
         bg.add(backbutton);
 
         this.container.add(bg);

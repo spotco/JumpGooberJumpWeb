@@ -46,8 +46,10 @@ export default class FlowerBoss extends FalldownBlock {
     }
 
     syncPosition() {
-        this.container.x = this.x;
-        this.container.y = this.y;
+        if (this.container) {
+            this.container.x = this.x;
+            this.container.y = this.y;
+        }
     }
 
     static getangle(ax, ay, bx, by) {

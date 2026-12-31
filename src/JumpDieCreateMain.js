@@ -65,7 +65,8 @@ export default class JumpDieCreateMain {
             menupos !== MODES.WORLD1
             && menupos !== MODES.WORLD2
             && menupos !== MODES.WORLD3
-            && menupos !== MODES.RANDOMONLINE
+            && menupos !== MODES.MOSTPLAYEDONLINE
+            && menupos !== MODES.NEWESTONLINE
             && menupos !== MODES.SPECIFICONLINE
             && menupos !== MODES.WORLD_SPECIAL
         ) {
@@ -136,7 +137,9 @@ export default class JumpDieCreateMain {
     }
 
     playsfx(s, t = 1) {
-        this.soundManager.setMute(this.mute);
+        if (this.mute) {
+            return null;
+        }
         return this.soundManager.playsfx(s, t);
     }
 

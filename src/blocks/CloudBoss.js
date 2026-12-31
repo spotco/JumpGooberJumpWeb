@@ -8,8 +8,12 @@ import FalldownBlock from './FalldownBlock.js';
 import Particle from '../misc/Particle.js';
 
 export default class CloudBoss extends FalldownBlock {
-    constructor(scene, parentContainer, x, y) {
+    constructor(scene, parentContainer, x = 0, y = 0, backgroundvisible = true) {
         super(scene, parentContainer, 0, 0, 0, 0, true);
+        if (typeof x === 'boolean') {
+            backgroundvisible = x;
+        }
+        const bgVisible = Boolean(backgroundvisible);
 
         this.followtime = 75;
         this.flashtime = 50;
@@ -63,6 +67,8 @@ export default class CloudBoss extends FalldownBlock {
             .setOrigin(0, 0)
             .setAlpha(0.1);
         this.backgroundcontainer.add(this.backgroundfill);
+        this.backgroundfill.setVisible(bgVisible);
+        this.backgroundcontainer.setVisible(bgVisible);
         this.container.add(this.backgroundcontainer);
         this.container.add(this.cloudcontainer);
 
@@ -72,8 +78,10 @@ export default class CloudBoss extends FalldownBlock {
     }
 
     syncPosition() {
-        this.container.x = this.x;
-        this.container.y = this.y;
+        if (this.container) {
+            this.container.x = this.x;
+            this.container.y = this.y;
+        }
     }
 
     playSound(key) {

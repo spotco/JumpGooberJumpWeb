@@ -65,6 +65,15 @@ export default class Track extends BaseBlock {
         this.container.add([this.startBall, this.endBall]);
     }
 
+    // Mirrors Track.as display bounds: strackball (11x11) at (0,0) and
+    // etrackball (11x11) at (w,0) for HORIZ or (0,h) for VERT.
+    getDisplayBounds() {
+        if (this.direction === Track.HORIZ) {
+            return { x: this.x, y: this.y, w: this.w + 11, h: 11 };
+        }
+        return { x: this.x, y: this.y, w: 11, h: this.h + 11 };
+    }
+
     type() {
         return 'track';
     }

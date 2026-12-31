@@ -2,23 +2,11 @@
 // help / background picker).
 // Mirrors misc/ButtonMessage.as.
 //
-// ASSET NOTE (for BootScene.js preload; BootScene.js is intentionally not
-// modified here). Suggested keys map 1:1 to img/editoricon/<name>.png:
-//   editor_window_l, editor_window_m, editor_window_r  <- editorwindowL/M/R.png
-//   editor_nexthelp                                    <- nexthelp.png
-//   editor_blue, editor_red, editor_yellow, editor_green
-//   editor_delete, editor_move, editor_text            <- delete/move/text.png
-//   editor_boostfruit, editor_track, editor_trackwall, editor_trackblade,
-//   editor_bossplant, editor_bosscloud, editor_rocketlauncher,
-//   editor_lasercw, editor_laserccw, editor_activatetrackwall,
-//   editor_rocketboss, editor_bg1sel, editor_bg2sel, editor_bg3sel
-// (none preloaded yet)
-//
 // PORT NOTE: the AS3 passes embedded Bitmaps into
 // leveleditor.makeBitmapWrapper(bitmap). The port passes the asset key string
-// instead; LevelEditor.makeBitmapWrapper(key) is implemented in Phase 7.
-// TextFields become scene.add.text with wordWrap; MouseEvent.CLICK becomes
-// pointerdown and MOUSE_OVER becomes pointerover.
+// instead. TextFields become scene.add.text with wordWrap; MouseEvent.CLICK
+// becomes pointerup (matching Flash click firing after mouse-up) and
+// MOUSE_OVER becomes pointerover.
 
 import Wall from '../blocks/Wall.js';
 import FalldownBlock from '../blocks/FalldownBlock.js';
@@ -67,6 +55,9 @@ export default class ButtonMessage {
             this.addBackgroundImage('help');
             this.help(helpphase);
         } else if (type === 'bg') {
+            // AS3 ButtonMessage.as L38-41 uses x = -48 because LevelEditor.as
+            // L563 attaches the 'bg' ButtonMessage to helpbutton (x = 96),
+            // yielding global x = 48 (tail aligned to bgbutton at x = 144).
             this.container.x = -48;
             this.addBackgroundImage('bg');
             this.bg();
@@ -103,14 +94,46 @@ export default class ButtonMessage {
     addIconButton(key, x, y, onClick, onOver) {
         const holder = this.scene.add.container(x, y);
         const wrapped = this.leveleditor.makeBitmapWrapper(key);
+        let w = 0;
+        let h = 0;
         if (wrapped) {
             holder.add(wrapped);
-            const w = wrapped.width || wrapped.displayWidth || 0;
-            const h = wrapped.height || wrapped.displayHeight || 0;
-            holder.setSize(w, h);
+            w = wrapped.width || wrapped.displayWidth || 0;
+            h = wrapped.height || wrapped.displayHeight || 0;
         }
-        holder.setInteractive({ useHandCursor: true });
-        holder.on('pointerdown', onClick);
+        // Omit setSize so Container displayOrigin stays (0, 0), matching
+        // the origin(0, 0) child image and the top-left [0, 0, w, h] hitArea.
+        holder.setInteractive({
+            hitArea: new Phaser.Geom.Rectangle(0, 0, w, h),
+            hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+            useHandCursor: true,
+        });
+        let pressed = false;
+        holder.on('pointerdown', (pointer, localX, localY, event) => {
+            pressed = true;
+            if (event && typeof event.stopPropagation === 'function') {
+                event.stopPropagation();
+            }
+            if (pointer && pointer.event && typeof pointer.event.stopPropagation === 'function') {
+                pointer.event.stopPropagation();
+            }
+        });
+        holder.on('pointerout', () => {
+            pressed = false;
+        });
+        holder.on('pointerup', (pointer, localX, localY, event) => {
+            if (!pressed) {
+                return;
+            }
+            pressed = false;
+            if (event && typeof event.stopPropagation === 'function') {
+                event.stopPropagation();
+            }
+            if (pointer && pointer.event && typeof pointer.event.stopPropagation === 'function') {
+                pointer.event.stopPropagation();
+            }
+            onClick(pointer, localX, localY, event);
+        });
         if (onOver) {
             holder.on('pointerover', onOver);
         }
@@ -139,9 +162,14 @@ export default class ButtonMessage {
         } else if (this.leveleditor.bg === 3) {
             drawbox = s2;
         }
+        const boxChild = drawbox.list && drawbox.list[0];
+        const boxW = (boxChild && (boxChild.width || boxChild.displayWidth)) ||
+            (drawbox.input && drawbox.input.hitArea ? drawbox.input.hitArea.width : 0);
+        const boxH = (boxChild && (boxChild.height || boxChild.displayHeight)) ||
+            (drawbox.input && drawbox.input.hitArea ? drawbox.input.hitArea.height : 0);
         const graphics = this.scene.add.graphics();
         graphics.lineStyle(4, 0x000000);
-        graphics.strokeRect(0, 0, drawbox.width || 0, drawbox.height || 0);
+        graphics.strokeRect(0, 0, boxW, boxH);
         drawbox.add(graphics);
     }
 
@@ -243,9 +271,11 @@ export default class ButtonMessage {
             setx += incrx;
         }
 
-        // The AS3 scales every Sprite child to 1.5 (text fields are skipped).
+        // AS3 ButtonMessage.as L285-290 checks `getChildAt(i) is Sprite`,
+        // scaling only the icon button containers (not the Bitmap background
+        // Image `editor_window_l` or the TextField).
         for (const child of this.container.list) {
-            if (child.type !== 'Text' && typeof child.setScale === 'function') {
+            if (child.type === 'Container' && typeof child.setScale === 'function') {
                 child.setScale(1.5);
             }
         }

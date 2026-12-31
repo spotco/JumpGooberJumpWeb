@@ -1,14 +1,11 @@
 // MenuOption.js - Clickable main-menu option with guy cursor anchor.
 // Mirrors misc/MenuOption.as.
 //
-// PORT NOTE: JumpDieCreateMenu.js currently defines an equivalent MenuOption
-// class inline and constructs it with (scene, x, y, imageKey, menuoption).
-// This file is the file-for-file home for that class; the two should be
-// consolidated when the menu port is next touched. Behavior here matches the
-// inline version exactly, including its pointerover/pointerdown wiring.
-// (The AS3 centered the bitmap at (-width/2, -height/2); the port places the
-// image at (x, y) and keeps the cursor offsets relative, which is what the
-// live menu was verified against.)
+// PORT NOTE: This module is the standalone source-mapped port of
+// misc/MenuOption.as (bitmap image placed at (x, y) with relative guycursorX /
+// guycursorY offsets and pointerover/pointerdown handlers). JumpDieCreateMenu.js
+// uses its own inline Astra-styled row-card MenuOption class for the redesigned
+// main menu surface, so the two intentionally diverge in visual layout.
 
 export default class MenuOption {
     constructor(scene, x, y, imageKey, menuoption) {

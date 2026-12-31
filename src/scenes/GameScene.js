@@ -7,23 +7,34 @@ export default class GameScene extends Phaser.Scene {
         super({ key: 'GameScene' });
     }
 
-    init(data) {
-        this.sceneData = { ...data };
-        this.mode = data.mode;
-        this.world = data.world || 1;
-        this.level = data.level || 1;
-        this.cacheKey = data.cacheKey || `world${this.world}_level${this.level}`;
-        this.clvlxml = data.clvlxml || null;
-        this.levelName = data.name || `world ${this.world}-${this.level}`;
-        this.usebackbutton = Boolean(data.usebackbutton);
-        this.hasskip = data.hasskip !== false;
-        this.deathcount = data.deathcount || 0;
+    init(data = {}) {
+        const safeData = data && typeof data === 'object' ? data : {};
+        this.sceneData = { ...safeData };
+        this.mode = safeData.mode;
+        this.world = safeData.world || 1;
+        this.level = safeData.level || 1;
+        this.useBg = safeData.useBg !== undefined ? safeData.useBg : (safeData.world ? safeData.world : -1);
+        this.cacheKey = safeData.cacheKey || `world${this.world}_level${this.level}`;
+        this.clvlxml = safeData.clvlxml || null;
+        this.levelName = safeData.name || (safeData.world > 0 ? `world ${this.world}-${this.level}` : '');
+        this.usebackbutton = Boolean(safeData.usebackbutton);
+        this.hasskip = safeData.hasskip !== false;
+        this.deathcount = safeData.deathcount || 0;
     }
 
     create() {
         if (window.jumpDieCreateMain) {
             window.jumpDieCreateMain.setScene(this);
         }
+        const cleanupEngine = () => {
+            this.events.off('shutdown', cleanupEngine);
+            this.events.off('destroy', cleanupEngine);
+            if (this.gameEngine && !this.gameEngine.cleared) {
+                this.gameEngine.clear();
+            }
+        };
+        this.events.once('shutdown', cleanupEngine);
+        this.events.once('destroy', cleanupEngine);
         this._createGameEngine();
     }
 
@@ -34,7 +45,7 @@ export default class GameScene extends Phaser.Scene {
             clvlxml: levelText,
             name: this.levelName,
             usebackbutton: this.usebackbutton,
-            useBg: this.world,
+            useBg: this.useBg,
             hasskip: this.hasskip,
             deathcount: this.deathcount,
             curfunction: window.jumpDieCreateMain ? window.jumpDieCreateMain.curfunction : null,

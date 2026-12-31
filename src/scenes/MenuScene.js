@@ -21,5 +21,8 @@ export default class MenuScene extends Phaser.Scene {
         if (cur && cur.currentgame && !cur.currentgame.cleared && typeof cur.currentgame.update === 'function') {
             cur.currentgame.update(time, delta);
         }
+        if (cur && cur.reviewMenu && typeof cur.reviewMenu.update === 'function') {
+            cur.reviewMenu.update(time, delta);
+        }
     }
 }

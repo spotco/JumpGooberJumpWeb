@@ -16,7 +16,9 @@ export default class Textdisplay extends BaseBlock {
         this.textObject = scene.add.text(5, 3, text, {
             fontFamily: 'Bienvenu, Arial, sans-serif',
             fontSize: '10px',
-            color: '#111111',
+            color: '#000000',
+            fixedWidth: 145,
+            fixedHeight: 45,
             wordWrap: { width: 145 },
         });
         this.textcontainer.add([this.bubble, this.textObject]);
@@ -79,6 +81,10 @@ export default class Textdisplay extends BaseBlock {
 
     type() {
         return 'textfield';
+    }
+
+    get text() {
+        return this.message;
     }
 
     internaltext() {

@@ -68,8 +68,10 @@ export default class TrackWall extends Wall {
     }
 
     syncPosition() {
-        this.container.x = this.x;
-        this.container.y = this.y;
+        if (this.container) {
+            this.container.x = this.x;
+            this.container.y = this.y;
+        }
     }
 
     // Block rect in world coordinates.
@@ -154,8 +156,10 @@ export default class TrackWall extends Wall {
                         g.testguy.changePos(0, -0.1);
                         guard++;
                     }
+                    // Mirrors TrackWall.as L97-101: do not skip `b === this` so
+                    // guy.y === this.y is still pushed cleanly above this wall.
                     for (const b of g.walls) {
-                        if (!b || b.memRemoved || b === this) {
+                        if (!b || b.memRemoved) {
                             continue;
                         }
                         guard = 0;
@@ -304,11 +308,15 @@ export default class TrackWall extends Wall {
             return;
         }
         // Include tracks hidden above y=-500 by clearAbove; their logical bounds remain valid.
+        // Mirrors TrackWall.as: this.hitbox.hitTestObject(t) tests against Track's 11px display bounds.
         for (const t of g.tracks) {
             if (!t) {
                 continue;
             }
-            if (this.rectsOverlap(this.blockRect(), { x: t.x, y: t.y, w: t.w, h: t.h })) {
+            const tb = typeof t.getDisplayBounds === 'function'
+                ? t.getDisplayBounds()
+                : { x: t.x, y: t.y, w: t.w, h: t.h };
+            if (this.rectsOverlap(this.blockRect(), tb)) {
                 if (t.direction !== undefined && t.start !== undefined && t.end !== undefined) {
                     this.direction = t.direction;
                     this.start = t.start;

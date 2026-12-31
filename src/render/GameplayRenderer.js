@@ -2,7 +2,14 @@
 // Simulation (GameEngine, Guy, blocks/*) runs identically underneath in both modes.
 
 class Gameplay2DModeRenderer {
+    constructor(threeSurface) {
+        this.threeSurface = threeSurface;
+    }
+
     activate(engine) {
+        if (this.threeSurface && typeof this.threeSurface.setVisible === 'function') {
+            this.threeSurface.setVisible(false);
+        }
         if (engine.background) {
             engine.background.setVisible(true);
         }
@@ -69,10 +76,14 @@ export default class GameplayRenderer {
     constructor(scene, threeSurface) {
         this.scene = scene;
         this.threeSurface = threeSurface;
-        this.renderer2d = new Gameplay2DModeRenderer();
+        this.renderer2d = new Gameplay2DModeRenderer(threeSurface);
         this.renderer3d = new Gameplay3DModeRenderer(threeSurface);
         this.activeMode = null;
         this.activeRenderer = null;
+    }
+
+    getMode() {
+        return this.activeMode;
     }
 
     setMode(mode, engine) {

@@ -32,10 +32,10 @@ export default class BossActivate extends BaseBlock {
         this.hpbar = null;
         this.hpinnerbar = null;
 
-        // Debug zone visual (the stub's, kept).
-        this.zone = scene.add.rectangle(0, 0, this.w, this.h, 0xffa500, 0.12)
-            .setOrigin(0, 0)
-            .setStrokeStyle(2, 0xffd36a, 0.9);
+        // Editor preview zone matching BossActivate.as L36-37:
+        // graphics.beginFill(0xFF0000, 0.5); graphics.drawRect(0, 0, w, h);
+        this.zone = scene.add.rectangle(0, 0, this.w, this.h, 0xff0000, 0.5)
+            .setOrigin(0, 0);
         this.container.add(this.zone);
     }
 
@@ -58,6 +58,24 @@ export default class BossActivate extends BaseBlock {
         if (!b) {
             return false;
         }
+        const t = typeof b.type === 'function' ? b.type() : '';
+        if (t === 'rocketlauncher' || t === 'laserlauncher') {
+            // Mirrors RocketLauncher.as display bounds: baseimg (-37.5,-34,75x68)
+            // + launcher1img (-19.5,-44,39x88) -> centered 75x88.
+            return this.rectsOverlap(
+                this.x, this.y, this.w, this.h,
+                b.x - 37.5, b.y - 44, 75, 88
+            );
+        }
+        if (t === 'boostfruit') {
+            // Mirrors BoostFruit.as display bounds: fruit.png 24x28 centered at (b.x, b.y).
+            const fw = b.w || 24;
+            const fh = b.h || 28;
+            return this.rectsOverlap(
+                this.x, this.y, this.w, this.h,
+                b.x - fw / 2, b.y - fh / 2, fw, fh
+            );
+        }
         return this.rectsOverlap(
             this.x, this.y, this.w, this.h,
             b.x, b.y, b.w, b.h
@@ -68,6 +86,20 @@ export default class BossActivate extends BaseBlock {
         const main = window.jumpDieCreateMain;
         if (main && typeof main.playsfx === 'function') {
             main.playsfx(key);
+        }
+    }
+
+    simpleupdate(g) {
+        // Because BaseBlock.normalizeBounds shifts negative-height XML zones
+        // upward (so this.y may be <= -500 while the zone's bottom edge is in
+        // view), ensure ingameinit runs cleanly even above y=-500 and step
+        // update() whenever any part of the zone extends below y=-500.
+        if (!this.init) {
+            this.init = true;
+            this.ingameinit(g);
+        }
+        if (this.y + this.h > -500) {
+            this.update(g);
         }
     }
 
@@ -113,16 +145,17 @@ export default class BossActivate extends BaseBlock {
     addShowAfter(g) {
         this.destroyHpBar();
         for (const bf of this.showafter) {
-            if (!bf || bf.memRemoved) {
+            if (!bf || !bf.container) {
                 continue;
             }
+            // Clear memRemoved in case clearAbove hid the fruit before
+            // ingameinit set activated=false (which paused clearAbove recycling).
+            bf.memRemoved = false;
             bf.visible = true;
             bf.activated = true;
             bf.initgrowth = 20;
-            if (bf.container) {
-                bf.container.setScale(0, 0);
-                bf.container.setVisible(true);
-            }
+            bf.container.setScale(0, 0);
+            bf.container.setVisible(true);
         }
         // Remove self from the world and the particle list.
         this.removeFromMemory();
@@ -139,7 +172,7 @@ export default class BossActivate extends BaseBlock {
             this.hpinnerbar.scaleX = 0;
         }
         for (const b of this.battlelaunchers) {
-            if (b && !b.memRemoved) {
+            if (b && b.container) {
                 b.range = 2;
             }
         }
@@ -198,7 +231,7 @@ export default class BossActivate extends BaseBlock {
         g.deathwall.push(this.theboss);
 
         for (const b of this.battlelaunchers) {
-            if (b && !b.memRemoved) {
+            if (b && b.container) {
                 b.range = 450;
             }
         }

@@ -2,26 +2,17 @@
 // level, with celebration fireworks.
 // Mirrors misc/ReviewSubmitMenu.as.
 //
-// ASSET NOTE (for BootScene.js preload; BootScene.js is intentionally not
-// modified here):
-//   'starfill'  <- img/misc/starfill.png  (NOT preloaded yet)
-//   'starempty' <- img/misc/starempty.png (NOT preloaded yet)
-//   'btn_skip'  <- img/button/skip.png    (already preloaded; the AS3
-//                                          GameEngine.mb3)
-//   TextWindow.OK_BUTTON_KEY ('btn_ok')   (NOT preloaded yet)
-//
-// PORT NOTE: submitplaycount() / submitrating() POSTed to the PHP endpoints
-// updateplaycount.php / submitreview.php. The PHP online service surface is
-// Phase 8 (see AGENTS.md); the rating UI flow is fully ported but the network
-// calls are not sent. Mochi achievement calls are omitted (MochiManager
-// intentionally not ported). this.main is the JumpDieCreateMain runtime
-// owner, mirroring the AS3.
+// PORT NOTE: submitplaycount() / submitrating() delegate to OnlineBackend
+// (mirroring updateplaycount.php / submitreview.php). Mochi achievement calls
+// are omitted (MochiManager intentionally not ported).
 
 import Fireworks from './Fireworks.js';
 import ReviewStar from './ReviewStar.js';
 import SubmitMenu from './SubmitMenu.js';
 import TextWindow from './TextWindow.js';
 import JumpDieCreateMenu from '../currentfunction/JumpDieCreateMenu.js';
+import OnlineBackend from '../backend/OnlineBackend.js';
+import RenderModeManager from '../RenderModeManager.js';
 import { MUSIC } from '../Constants.js';
 
 export default class ReviewSubmitMenu {
@@ -30,11 +21,26 @@ export default class ReviewSubmitMenu {
         this.caller = caller;
         this.callback = callback;
         this.main = main;
-        this.currentlevelinfo = currentlevelinfo;
+        this.currentlevelinfo = {
+            id: currentlevelinfo && currentlevelinfo.id,
+            level_name: (currentlevelinfo && currentlevelinfo.level_name) || 'Untitled',
+            creator_name: (currentlevelinfo && currentlevelinfo.creator_name) || 'Anonymous',
+            date_created: (currentlevelinfo && currentlevelinfo.date_created) || '',
+            playcount: (currentlevelinfo && currentlevelinfo.playcount) ?? 0,
+            ratingavg: (currentlevelinfo && currentlevelinfo.ratingavg) ?? 0,
+            ratingcount: (currentlevelinfo && currentlevelinfo.ratingcount) ?? 0,
+        };
 
         this.stararray = [];
         this.ui = null;
         this.fireworks = null;
+        this.loadingmessagedisplay = null;
+        this.skipbutton = null;
+        this.okbutton = null;
+        this.backbutton = null;
+        this.destroyed = false;
+
+        RenderModeManager.applySceneMode('MenuScene');
 
         this.container = scene.add.container(0, 0);
         if (parentContainer) {
@@ -64,23 +70,23 @@ export default class ReviewSubmitMenu {
         }
     }
 
-    // The owner should call this once per game tick to drive the fireworks.
+    // The owner (MenuScene.update) calls this once per game tick to drive fireworks.
     update() {
-        if (this.fireworks && !this.fireworks.finished) {
+        if (!this.destroyed && this.fireworks && !this.fireworks.finished) {
             this.fireworks.update();
         }
     }
 
     submitplaycount() {
-        // Phase 8 stub. The original requested ONLINE_DB_URL +
-        // 'updateplaycount.php' with nocache, level id, and a checksum, and
-        // traced the response.
+        if (!this.currentlevelinfo || this.currentlevelinfo.id === undefined || this.currentlevelinfo.id === null) {
+            return;
+        }
+        OnlineBackend.updatePlayCount(this.currentlevelinfo.id).catch((err) => {
+            console.warn('[ReviewSubmitMenu] updatePlayCount failed:', err);
+        });
     }
 
-    submitrating(r) {
-        // Phase 8 stub. The original requested ONLINE_DB_URL +
-        // 'submitreview.php' with nocache, level id, rating, and a checksum.
-
+    _formatRatedText() {
         let dispinfo = 'Rating submitted!\n\n';
         dispinfo += 'Level Name: ' + this.currentlevelinfo.level_name + '\n';
         dispinfo += 'Creator Name: ' + this.currentlevelinfo.creator_name + '\n';
@@ -88,24 +94,64 @@ export default class ReviewSubmitMenu {
         dispinfo += 'Total plays: ' + this.currentlevelinfo.playcount + '\n';
         dispinfo += 'Avg Rating: ' + this.currentlevelinfo.ratingavg + '\n';
         dispinfo += '(from ' + this.currentlevelinfo.ratingcount + ' ratings)\n';
+        return dispinfo;
+    }
 
-        this.loadingmessagedisplay.setText(dispinfo);
+    submitrating(r) {
+        if (this.currentlevelinfo && this.currentlevelinfo.id !== undefined && this.currentlevelinfo.id !== null) {
+            OnlineBackend.submitReview(this.currentlevelinfo.id, r)
+                .then((res) => {
+                    if (this.destroyed || !res || !res.success) {
+                        return;
+                    }
+                    if (res.playcount !== undefined) {
+                        this.currentlevelinfo.playcount = res.playcount;
+                    }
+                    if (res.ratingavg !== undefined) {
+                        this.currentlevelinfo.ratingavg = res.ratingavg;
+                    }
+                    if (res.ratingcount !== undefined) {
+                        this.currentlevelinfo.ratingcount = res.ratingcount;
+                    }
+                    if (this.loadingmessagedisplay && this.loadingmessagedisplay.active) {
+                        this.loadingmessagedisplay.setText(this._formatRatedText());
+                    }
+                })
+                .catch((err) => {
+                    console.warn('[ReviewSubmitMenu] submitReview failed:', err);
+                });
+        }
+
+        if (this.loadingmessagedisplay && this.loadingmessagedisplay.active) {
+            this.loadingmessagedisplay.setText(this._formatRatedText());
+        }
 
         if (this.ui) {
             this.ui.destroy();
         }
         this.ui = this.scene.add.container(0, 0);
-        const skip = this.scene.add.container(240, 330);
-        const skipImg = TextWindow.addButtonImage(
-            this.scene, skip, TextWindow.OK_BUTTON_KEY);
-        if (skipImg) {
-            skip.setSize(skipImg.width, skipImg.height);
-            skip.setInteractive({ useHandCursor: true });
+        const ok = this.scene.add.container(240, 330);
+        const okImg = TextWindow.addButtonImage(
+            this.scene, ok, TextWindow.OK_BUTTON_KEY);
+        if (okImg) {
+            // Omit setSize so Container displayOrigin stays (0, 0), matching
+            // the origin(0, 0) child image and top-left [0, 0, w, h] hitArea.
+            ok.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, okImg.width, okImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
-        skip.on('pointerdown', () => {
-            this.callback.call(this.caller);
+        ok.on('pointerdown', () => {
+            const caller = this.caller;
+            const callback = this.callback;
+            this.destroy();
+            if (typeof callback === 'function') {
+                callback.call(caller);
+            }
         });
-        this.ui.add(skip);
+        this.okbutton = ok;
+        this.ui.add(ok);
         this.container.add(this.ui);
 
         const localdata = this.main.localdata;
@@ -143,13 +189,23 @@ export default class ReviewSubmitMenu {
             }
             s.x = 90 + i * 32;
             s.y = 250;
-            const w = (s.fill && s.fill.width) || (s.empty && s.empty.width) || 0;
-            const h = (s.fill && s.fill.height) || (s.empty && s.empty.height) || 0;
-            s.setSize(w, h);
-            s.setInteractive({ useHandCursor: true });
+            const w = (s.fill && s.fill.width) || (s.empty && s.empty.width) || 24;
+            const h = (s.fill && s.fill.height) || (s.empty && s.empty.height) || 24;
+            // Omit setSize so Container displayOrigin stays (0, 0), matching
+            // the origin(0, 0) star images and top-left [0, 0, w, h] hitArea.
+            s.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, w, h),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
             s.on('pointerdown', () => {
-                this.ui.destroy();
-                this.ui = null;
+                if (this.destroyed) {
+                    return;
+                }
+                if (this.ui) {
+                    this.ui.destroy();
+                    this.ui = null;
+                }
                 this.submitrating(s.val);
             });
             s.on('pointerover', () => {
@@ -184,13 +240,21 @@ export default class ReviewSubmitMenu {
             const skipImg = this.scene.add.image(0, 0, 'btn_skip')
                 .setOrigin(0, 0);
             skip.add(skipImg);
-            skip.setSize(skipImg.width, skipImg.height);
-            skip.setInteractive({ useHandCursor: true });
+            skip.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, skipImg.width, skipImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         skip.on('pointerdown', () => {
-            this.callback.call(this.caller);
+            const caller = this.caller;
+            const callback = this.callback;
+            this.destroy();
+            if (typeof callback === 'function') {
+                callback.call(caller);
+            }
         });
-        // AS3: JumpDieCreateMain.add_mouse_over(skip); covered by useHandCursor.
+        this.skipbutton = skip;
         this.ui.add(skip);
         this.container.add(this.ui);
     }
@@ -217,18 +281,30 @@ export default class ReviewSubmitMenu {
             const backImg = this.scene.add.image(0, 0, 'btn_back')
                 .setOrigin(0, 0);
             backbutton.add(backImg);
-            backbutton.setSize(backImg.width, backImg.height);
-            backbutton.setInteractive({ useHandCursor: true });
+            backbutton.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(0, 0, backImg.width, backImg.height),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
         }
         backbutton.on('pointerdown', () => {
-            this.caller.destroy();
+            const caller = this.caller;
+            this.destroy();
+            if (caller && typeof caller.destroy === 'function') {
+                caller.destroy();
+            }
         });
+        this.backbutton = backbutton;
         bg.add(backbutton);
 
         this.container.add(bg);
     }
 
     destroy() {
+        if (this.destroyed) {
+            return;
+        }
+        this.destroyed = true;
         if (this.fireworks) {
             this.fireworks.destroy();
             this.fireworks = null;
@@ -237,5 +313,11 @@ export default class ReviewSubmitMenu {
             this.container.destroy();
             this.container = null;
         }
+        this.ui = null;
+        this.stararray = [];
+        this.loadingmessagedisplay = null;
+        this.skipbutton = null;
+        this.okbutton = null;
+        this.backbutton = null;
     }
 }
