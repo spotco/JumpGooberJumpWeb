@@ -53,6 +53,14 @@ class OnlineBackend {
         return Boolean(this._impl);
     }
 
+    static getImplementation() {
+        return this._impl;
+    }
+
+    static isLocalMode() {
+        return Boolean(this._impl && this._impl.isLocalArchive === true);
+    }
+
     static _warn(method) {
         console.warn(`[OnlineBackend] ${method} is stubbed - no backend configured`);
     }

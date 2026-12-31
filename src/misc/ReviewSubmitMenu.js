@@ -81,19 +81,43 @@ export default class ReviewSubmitMenu {
         if (!this.currentlevelinfo || this.currentlevelinfo.id === undefined || this.currentlevelinfo.id === null) {
             return;
         }
-        OnlineBackend.updatePlayCount(this.currentlevelinfo.id).catch((err) => {
-            console.warn('[ReviewSubmitMenu] updatePlayCount failed:', err);
-        });
+        OnlineBackend.updatePlayCount(this.currentlevelinfo.id)
+            .then((res) => {
+                if (this.destroyed || !res || !res.success) {
+                    return;
+                }
+                if (res.playcount !== undefined) {
+                    this.currentlevelinfo.playcount = res.playcount;
+                }
+                if (res.local_playcount !== undefined) {
+                    this.currentlevelinfo.local_playcount = res.local_playcount;
+                }
+            })
+            .catch((err) => {
+                console.warn('[ReviewSubmitMenu] updatePlayCount failed:', err);
+            });
     }
 
     _formatRatedText() {
-        let dispinfo = 'Rating submitted!\n\n';
+        const isLocal =
+            typeof OnlineBackend.isLocalMode === 'function' && OnlineBackend.isLocalMode();
+        let dispinfo = isLocal ? 'Rating saved locally!\n\n' : 'Rating submitted!\n\n';
         dispinfo += 'Level Name: ' + this.currentlevelinfo.level_name + '\n';
         dispinfo += 'Creator Name: ' + this.currentlevelinfo.creator_name + '\n';
         dispinfo += 'Created: ' + this.currentlevelinfo.date_created + '\n\n';
-        dispinfo += 'Total plays: ' + this.currentlevelinfo.playcount + '\n';
-        dispinfo += 'Avg Rating: ' + this.currentlevelinfo.ratingavg + '\n';
-        dispinfo += '(from ' + this.currentlevelinfo.ratingcount + ' ratings)\n';
+        dispinfo += 'Total plays: ' + this.currentlevelinfo.playcount;
+        if (isLocal && this.currentlevelinfo.local_playcount > 0) {
+            dispinfo += ' (' + this.currentlevelinfo.local_playcount + ' local)';
+        }
+        dispinfo += '\nAvg Rating: ' + this.currentlevelinfo.ratingavg + '\n';
+        dispinfo += '(from ' + this.currentlevelinfo.ratingcount + ' ratings';
+        if (isLocal && this.currentlevelinfo.local_ratingcount > 0) {
+            dispinfo += ', ' + this.currentlevelinfo.local_ratingcount + ' local';
+        }
+        dispinfo += ')\n';
+        if (isLocal) {
+            dispinfo += '(Stored in this browser only)\n';
+        }
         return dispinfo;
     }
 
@@ -112,6 +136,12 @@ export default class ReviewSubmitMenu {
                     }
                     if (res.ratingcount !== undefined) {
                         this.currentlevelinfo.ratingcount = res.ratingcount;
+                    }
+                    if (res.local_playcount !== undefined) {
+                        this.currentlevelinfo.local_playcount = res.local_playcount;
+                    }
+                    if (res.local_ratingcount !== undefined) {
+                        this.currentlevelinfo.local_ratingcount = res.local_ratingcount;
                     }
                     if (this.loadingmessagedisplay && this.loadingmessagedisplay.active) {
                         this.loadingmessagedisplay.setText(this._formatRatedText());

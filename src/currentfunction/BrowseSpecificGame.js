@@ -26,7 +26,7 @@ export default class BrowseSpecificGame extends BrowseMostPlayedGame {
                 color: '#000000',
                 wordWrap: { width: 300 },
             });
-            this.loadingdisplay.setText('Please enter a name or partial name to search for.');
+            this.loadingdisplay.setText('Please enter a level name, partial name, or ID to search for.');
             this.loadingdisplay.setVisible(true);
         }
 

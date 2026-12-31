@@ -7,9 +7,12 @@ import GameScene from './scenes/GameScene.js';
 import { GAME_WIDTH, GAME_HEIGHT } from './Constants.js';
 import JumpDieCreateMain from './JumpDieCreateMain.js';
 import RenderModeManager from './RenderModeManager.js';
+import OnlineBackend from './backend/OnlineBackend.js';
+import LocalArchiveBackend from './backend/LocalArchiveBackend.js';
 
 RenderModeManager.install();
 window.renderModeManager = RenderModeManager;
+OnlineBackend.setImplementation(LocalArchiveBackend);
 
 const config = {
     type: Phaser.AUTO,

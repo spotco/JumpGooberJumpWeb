@@ -115,6 +115,69 @@
       margin-top: 3px;
       color: #555;
     }
+
+    #local-archive-controls {
+      position: fixed;
+      top: 60px;
+      left: 12px;
+      z-index: 80;
+      max-width: 196px;
+      padding: 6px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      background: rgba(14, 14, 22, 0.72);
+      backdrop-filter: blur(4px);
+      color: #aaa;
+      font-size: 10px;
+      line-height: 1.3;
+      font-family: monospace;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #local-archive-title {
+      margin-bottom: 3px;
+      color: #888;
+      text-transform: uppercase;
+    }
+
+    #local-archive-summary {
+      margin-bottom: 5px;
+      color: #ccc;
+    }
+
+    #local-archive-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .local-archive-button {
+      padding: 3px 7px;
+      border: 1px solid #555;
+      background: #111;
+      color: #bbb;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .local-archive-button:hover {
+      border-color: #888;
+      color: #fff;
+    }
+
+    #local-archive-status {
+      margin-top: 5px;
+      color: #777;
+      word-break: break-word;
+    }
+
+    #local-archive-status.is-error {
+      color: #f66;
+    }
+
+    #local-archive-status.is-ok {
+      color: #7be05b;
+    }
   </style>
 </head>
 <body>
@@ -146,6 +209,20 @@
             cursor:pointer;" title="Record inputs (F9)">●</button>
     <span id="rec-status" style="color:#888;font-size:12px;font-family:monospace;
           display:none;">● REC <span id="rec-timer">0:00</span></span>
+  </div>
+
+  <!-- Local community archive export/import (browser/device-local data only) -->
+  <div id="local-archive-controls">
+    <div id="local-archive-title">local archive</div>
+    <div id="local-archive-summary">loading archive...</div>
+    <div id="local-archive-buttons">
+      <button id="local-archive-export" class="local-archive-button" type="button"
+              title="Export locally created levels and local plays/ratings as JSON">Export</button>
+      <button id="local-archive-import" class="local-archive-button" type="button"
+              title="Import a local archive backup JSON file (non-destructive merge)">Import</button>
+      <input id="local-archive-import-input" type="file" accept=".json,application/json" style="display:none;" />
+    </div>
+    <div id="local-archive-status">saved in this browser only</div>
   </div>
 
   <div style="position:fixed;bottom:8px;right:12px;z-index:80;">
@@ -249,6 +326,123 @@
           if (status.style.display !== 'none') updateRecUI();
         }
       }, 250);
+
+      // Local archive export/import controls (browser-local levels + activity)
+      const exportBtn = document.getElementById('local-archive-export');
+      const importBtn = document.getElementById('local-archive-import');
+      const importInput = document.getElementById('local-archive-import-input');
+      const summaryEl = document.getElementById('local-archive-summary');
+      const statusEl = document.getElementById('local-archive-status');
+
+      function setArchiveStatus(text, kind) {
+        if (!statusEl) return;
+        statusEl.textContent = text;
+        statusEl.classList.remove('is-error', 'is-ok');
+        if (kind === 'error') statusEl.classList.add('is-error');
+        if (kind === 'ok') statusEl.classList.add('is-ok');
+      }
+
+      function refreshArchiveSummary() {
+        const backend = window.localArchiveBackend;
+        if (!backend || typeof backend.getSummary !== 'function') {
+          return;
+        }
+        backend.getSummary().then((s) => {
+          if (!summaryEl || !s) return;
+          summaryEl.textContent =
+            `${s.archiveCount} archived · ${s.localCount} local` +
+            (s.localPlays || s.localRatings ? ` (${s.localPlays}p/${s.localRatings}r)` : '');
+        }).catch(() => {});
+      }
+
+      function blurToCanvas(el) {
+        if (el && typeof el.blur === 'function') el.blur();
+        const canvas = document.querySelector('#game-container canvas');
+        if (canvas) canvas.focus();
+      }
+
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const backend = window.localArchiveBackend;
+          if (!backend) {
+            setArchiveStatus('Archive not ready yet.', 'error');
+            blurToCanvas(exportBtn);
+            return;
+          }
+          const data = backend.exportLocalData();
+          const json = JSON.stringify(data, null, 2);
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const day = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `jump-goober-jump-local-archive-${day}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          const actCount = Object.keys(data.activity || {}).length;
+          setArchiveStatus(
+            `Exported ${data.localLevels.length} local level(s), ${actCount} activity record(s).`,
+            'ok'
+          );
+          blurToCanvas(exportBtn);
+        });
+        exportBtn.addEventListener('keydown', (e) => {
+          if (e.code === 'Space' || e.code === 'Enter') e.preventDefault();
+        });
+      }
+
+      if (importBtn && importInput) {
+        importBtn.addEventListener('click', () => {
+          importInput.value = '';
+          importInput.click();
+          blurToCanvas(importBtn);
+        });
+        importBtn.addEventListener('keydown', (e) => {
+          if (e.code === 'Space' || e.code === 'Enter') e.preventDefault();
+        });
+        importInput.addEventListener('change', async () => {
+          const file = importInput.files && importInput.files[0];
+          if (!file) return;
+          const backend = window.localArchiveBackend;
+          if (!backend) {
+            setArchiveStatus('Archive not ready yet.', 'error');
+            return;
+          }
+          try {
+            const text = await file.text();
+            const res = await backend.importLocalData(text);
+            if (!res || !res.success) {
+              setArchiveStatus(
+                `Import failed: ${(res && res.error) || 'Invalid file.'} Existing data preserved.`,
+                'error'
+              );
+              return;
+            }
+            const parts = [`+${res.importedLevels} level(s)`];
+            if (res.renamedLevels > 0) parts.push(`${res.renamedLevels} renamed`);
+            if (res.skippedDuplicates > 0) parts.push(`${res.skippedDuplicates} duplicate(s) skipped`);
+            if (res.mergedActivityEntries > 0) parts.push(`${res.mergedActivityEntries} activity merged`);
+            if (res.skippedActivitySnapshot) parts.push('snapshot already applied');
+            setArchiveStatus(`Imported: ${parts.join(', ')}.`, 'ok');
+            refreshArchiveSummary();
+          } catch (err) {
+            setArchiveStatus('Import failed: could not read file. Existing data preserved.', 'error');
+          } finally {
+            importInput.value = '';
+          }
+        });
+      }
+
+      // Subscribe once module loads
+      const bindArchive = setInterval(() => {
+        if (window.localArchiveBackend) {
+          clearInterval(bindArchive);
+          window.localArchiveBackend.subscribe(refreshArchiveSummary);
+          refreshArchiveSummary();
+        }
+      }, 100);
     })();
   </script>
 </body>

@@ -243,8 +243,13 @@ export default class JumpDieCreateMenu extends CurrentFunction {
         }
         if (this.use_menu === this.online_menu) {
             if (this.onlineStatus === 'online' && typeof this.onlineLevelCount === 'number') {
-                this.statusdisplay.setText('SERVER STATUS: ONLINE');
-                this.statusdisplay2.setText(`${this.onlineLevelCount} levels available!`);
+                if (typeof OnlineBackend.isLocalMode === 'function' && OnlineBackend.isLocalMode()) {
+                    this.statusdisplay.setText('LOCAL ARCHIVE (BROWSER ONLY)');
+                    this.statusdisplay2.setText(`${this.onlineLevelCount} levels available (saved locally)`);
+                } else {
+                    this.statusdisplay.setText('SERVER STATUS: ONLINE');
+                    this.statusdisplay2.setText(`${this.onlineLevelCount} levels available!`);
+                }
             } else if (this.onlineStatus === 'connecting') {
                 this.statusdisplay.setText('SERVER STATUS: Connecting...');
                 this.statusdisplay2.setText('Checking online levels...');

@@ -80,9 +80,12 @@ export default class SubmitMenu {
     }
 
     makeasksubmit() {
+        const promptText =
+            typeof OnlineBackend.isLocalMode === 'function' && OnlineBackend.isLocalMode()
+                ? 'Level Complete! Save to this browser\'s local archive?'
+                : 'Level Complete! Submit to online database?';
         this.displayarea.add(
-            SubmitMenu.maketextdisplay(this.scene, 140, 150,
-                'Level Complete! Submit to online database?', 10));
+            SubmitMenu.maketextdisplay(this.scene, 140, 150, promptText, 10));
 
         const yesbutton = this.scene.add.container(188, 300);
         const yesImg = TextWindow.addButtonImage(
