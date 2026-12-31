@@ -1,6 +1,6 @@
 {
-  "commit": "7b593c434e8f453ca046f1ab91f80d833d94f9d7",
-  "short": "7b593c4",
-  "message": "Enforce 2D Classic default and clear stale legacy 3D storage key",
-  "date": "2026-12-30 17:24:35 -0500"
+  "commit": "d16c9dc2af3e9decf01cd2a4ebcd6713c09a152e",
+  "short": "d16c9dc",
+  "message": "Fix live-browser QA issues across LevelEditor, dialogs, browse rows, and HUD layout",
+  "date": "2026-12-30 20:33:07 -0500"
 }
