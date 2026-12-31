@@ -787,4 +787,142 @@ test.describe("LevelEditor parity repro & regression suite", () => {
     });
     expect(errors).toEqual([]);
   });
+
+  test("Bug 7: Live QA fixes — rapid scroll precision, popup click-outside dismiss, Enter submit, commit-display bounds & browse row title", async ({
+    page,
+  }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openEditor(page);
+
+    // 1. Rapid back-to-back scroll keys must NOT replay Phaser queue events or overscroll.
+    await page.keyboard.press("PageUp");
+    await page.keyboard.press("PageUp");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    const yAfterUp = await page.evaluate(() => window.__editor.currenty);
+    expect(yAfterUp).toBe(-60);
+
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("PageDown");
+    await page.keyboard.press("PageDown");
+    const yAfterDown = await page.evaluate(() => window.__editor.currenty);
+    expect(yAfterDown).toBe(0);
+
+    // 2. #commit-display must stay strictly inside the left letterbox and never overlap the game canvas.
+    const commitOverlap = await page.evaluate(() => {
+      const commit = document.getElementById("commit-display");
+      const canvas = document.querySelector("#game-container canvas");
+      if (!commit || !canvas) return null;
+      const cr = commit.getBoundingClientRect();
+      const gr = canvas.getBoundingClientRect();
+      return { commitRight: cr.right, canvasLeft: gr.left };
+    });
+    expect(commitOverlap).not.toBeNull();
+    expect(commitOverlap.commitRight).toBeLessThanOrEqual(commitOverlap.canvasLeft + 1);
+
+    // 3. Clicking empty canvas while BG popup is open dismisses popup without invoking active TEXT tool.
+    await page.evaluate(async () => {
+      const { default: LevelEditor } = await import("/src/currentfunction/LevelEditor.js");
+      window.__editor.currenttype = LevelEditor.TEXT;
+    });
+    const bgBtnPt = await gameToClient(page, 160, 510);
+    await page.mouse.click(bgBtnPt.x, bgBtnPt.y);
+    expect(await page.evaluate(() => window.__editor.hasOpenButtonMessage())).toBe(true);
+
+    const emptyCanvasPt = await gameToClient(page, 350, 200);
+    await page.mouse.click(emptyCanvasPt.x, emptyCanvasPt.y);
+    const afterOutsideDismiss = await page.evaluate(() => ({
+      popupOpen: window.__editor.hasOpenButtonMessage(),
+      textWindowOpen: Boolean(window.__editor.textWindow),
+      rectCount: window.__editor.rectList.length,
+    }));
+    expect(afterOutsideDismiss).toEqual({
+      popupOpen: false,
+      textWindowOpen: false,
+      rectCount: 0,
+    });
+
+    // 4. TextWindow submits on Enter key cleanly without leaking DOM <input>.
+    await page.mouse.click(emptyCanvasPt.x, emptyCanvasPt.y);
+    await expect(page.locator("input:not([type='file'])")).toHaveCount(1);
+    await page.locator("input:not([type='file'])").first().fill("EnterSubmitOK");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("input:not([type='file'])")).toHaveCount(0);
+    const afterTextEnter = await page.evaluate(() => ({
+      textWindowNull: window.__editor.textWindow === null,
+      rectCount: window.__editor.rectList.length,
+      textValue: window.__editor.rectList[0] && window.__editor.rectList[0].internaltext(),
+    }));
+    expect(afterTextEnter).toEqual({
+      textWindowNull: true,
+      rectCount: 1,
+      textValue: "EnterSubmitOK",
+    });
+
+    // 5. SubmitMenu submits on Enter key cleanly.
+    await page.evaluate(async () => {
+      const { default: LevelEditor } = await import("/src/currentfunction/LevelEditor.js");
+      const ed = window.__editor;
+      ed.addBlock(
+        ed.makeBoxBlock(LevelEditor.WALL, 180, 310, 140, 30),
+        '<wall x="180" y="310" width="140" height="30"></wall>'
+      );
+      ed.addBlock(
+        ed.makeBoxBlock(LevelEditor.GOAL, 220, 140, 60, 40),
+        '<goal x="220" y="140" width="60" height="40"></goal>'
+      );
+      ed.clearEditorDisplay();
+      ed.starttime = Date.now() - 6500;
+      ed.nextLevel(true);
+      ed.submitMenu.cleardisplayarea();
+      ed.submitMenu.makeinfoentry();
+    });
+    const submitInputs = page.locator("input:not([type='file'])");
+    await expect(submitInputs).toHaveCount(2);
+    await submitInputs.nth(0).fill("ab"); // invalid short name triggers validation via Enter
+    await submitInputs.nth(0).press("Enter");
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const sm = window.__editor.submitMenu;
+          return sm && sm.errordisplayarea ? sm.errordisplayarea.text : "";
+        })
+      )
+      .toContain("Error with your level name");
+
+    // 6. OnlineBrowseSelection title text sits inside top row border (y >= 0).
+    const rowTitleY = await page.evaluate(async () => {
+      const { default: OnlineBrowseSelection } = await import(
+        "/src/misc/OnlineBrowseSelection.js"
+      );
+      const scene = window.jumpGooberJumpGame.scene.getScene("MenuScene");
+      const sel = new OnlineBrowseSelection(
+        scene,
+        null,
+        0,
+        0,
+        {
+          id: 27,
+          level_name: "firsttestlevel",
+          creator_name: "spotco",
+          date_created: "2011-09-12",
+          playcount: 79,
+          ratingavg: 3.75,
+        },
+        false
+      );
+      const titleText = sel.container.list.find(
+        (c) => c && c.type === "Text" && c.text === "firsttestlevel"
+      );
+      const y = titleText ? titleText.y : null;
+      sel.destroy();
+      return y;
+    });
+    expect(rowTitleY).toBeGreaterThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
 });

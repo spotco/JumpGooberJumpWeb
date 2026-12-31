@@ -47,6 +47,15 @@ export default class TextWindow {
 
         this.entryInput = TextWindow.makeEntryInput(scene, 150, 284, 150, 20);
         document.body.appendChild(this.entryInput);
+        this._onEntryKeyDown = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (typeof this.nfunction === 'function') {
+                    this.nfunction();
+                }
+            }
+        };
+        this.entryInput.addEventListener('keydown', this._onEntryKeyDown);
         // AS3 contract: callers read entryfield.text.
         this.entryfield = {
             get text() {
@@ -172,6 +181,10 @@ export default class TextWindow {
     }
 
     destroy() {
+        if (this.entryInput && this._onEntryKeyDown) {
+            this.entryInput.removeEventListener('keydown', this._onEntryKeyDown);
+            this._onEntryKeyDown = null;
+        }
         TextWindow.destroyEntry(this.entryInput);
         this.entryInput = null;
         this.entryfield = null;

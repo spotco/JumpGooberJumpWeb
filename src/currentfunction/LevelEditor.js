@@ -135,16 +135,40 @@ export default class LevelEditor extends CurrentFunction {
     }
 
     // ---- input -----------------------------------------------------------
+    _isTypingInDomInput(e) {
+        const target = e && e.target;
+        if (!target) return false;
+        const tag = (target.tagName || '').toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(target.isContentEditable);
+    }
+
     editorKeyListeners() {
+        this.clearlisteners();
         const si = this.scene.input;
         si.on('pointerdown', this.onPointerDown, this);
         si.on('pointerup', this.onPointerUp, this);
         si.on('pointermove', this.onPointerMove, this);
-        const kb = si.keyboard;
-        if (kb) {
-            kb.on('keydown', this.onKeyPress, this);
-            kb.on('keyup', this.onKeyUp, this);
-        }
+        // Use native window key listeners directly to avoid Phaser 3's
+        // KeyboardPlugin.update() queue replay bug when multiple keys fire
+        // within a single animation frame (rapid scroll overscroll).
+        this._boundWindowKeyDown = (e) => {
+            if (this._isTypingInDomInput(e)) return;
+            if (
+                e.code === 'ArrowUp' ||
+                e.code === 'ArrowDown' ||
+                e.code === 'PageUp' ||
+                e.code === 'PageDown'
+            ) {
+                e.preventDefault();
+            }
+            this.onKeyPress(e);
+        };
+        this._boundWindowKeyUp = (e) => {
+            if (this._isTypingInDomInput(e)) return;
+            this.onKeyUp(e);
+        };
+        window.addEventListener('keydown', this._boundWindowKeyDown);
+        window.addEventListener('keyup', this._boundWindowKeyUp);
     }
 
     clearlisteners() {
@@ -152,11 +176,27 @@ export default class LevelEditor extends CurrentFunction {
         si.off('pointerdown', this.onPointerDown, this);
         si.off('pointerup', this.onPointerUp, this);
         si.off('pointermove', this.onPointerMove, this);
-        const kb = si.keyboard;
-        if (kb) {
-            kb.off('keydown', this.onKeyPress, this);
-            kb.off('keyup', this.onKeyUp, this);
+        if (this._boundWindowKeyDown) {
+            window.removeEventListener('keydown', this._boundWindowKeyDown);
+            this._boundWindowKeyDown = null;
         }
+        if (this._boundWindowKeyUp) {
+            window.removeEventListener('keyup', this._boundWindowKeyUp);
+            this._boundWindowKeyUp = null;
+        }
+    }
+
+    hasOpenButtonMessage() {
+        for (const k of ['selectorbutton', 'infobutton', 'helpbutton', 'bgbutton']) {
+            const s = this[k];
+            if (s && s.list) {
+                const baseCount = k === 'selectorbutton' ? 2 : 1;
+                if (s.list.length > baseCount) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     onPointerDown(pointer) {
@@ -167,6 +207,13 @@ export default class LevelEditor extends CurrentFunction {
         }
         this._suppressDownTime = null;
         if (pointer.y > CANVAS_H || this.hitButtonMessage(pointer.x, pointer.y)) {
+            this.keydown = false;
+            return;
+        }
+        // Clicking empty canvas while a toolbar popup is open dismisses the
+        // popup instead of accidentally placing/deleting/opening TextWindow.
+        if (this.hasOpenButtonMessage()) {
+            this.clearButtonMessage();
             this.keydown = false;
             return;
         }

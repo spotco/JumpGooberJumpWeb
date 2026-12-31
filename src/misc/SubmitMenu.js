@@ -64,7 +64,11 @@ export default class SubmitMenu {
         if (!entry) {
             return;
         }
-        TextWindow.destroyEntry(entry.input ? entry.input : entry);
+        const el = entry.input ? entry.input : entry;
+        if (el && this._onEntryKeyDown) {
+            el.removeEventListener('keydown', this._onEntryKeyDown);
+        }
+        TextWindow.destroyEntry(el);
     }
 
     makeEntryProxy(input) {
@@ -140,11 +144,27 @@ export default class SubmitMenu {
         this.errordisplayarea.setColor('#ff0000');
         this.displayarea.add(this.errordisplayarea);
 
+        const triggerSubmit = () => {
+            if (!this.okbutton || !this.okbutton.visible || this.destroyed) {
+                return;
+            }
+            this.okbutton.setVisible(false);
+            this.errordisplayarea.setText('Verifying text');
+            this.verifydata();
+        };
+        this._onEntryKeyDown = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                triggerSubmit();
+            }
+        };
         this.levelnameentry = this.makeEntryProxy(
             TextWindow.makeEntryInput(this.scene, 155, 201, 195, 20));
+        this.levelnameentry.input.addEventListener('keydown', this._onEntryKeyDown);
         document.body.appendChild(this.levelnameentry.input);
         this.nameentry = this.makeEntryProxy(
             TextWindow.makeEntryInput(this.scene, 155, 268, 195, 20));
+        this.nameentry.input.addEventListener('keydown', this._onEntryKeyDown);
         document.body.appendChild(this.nameentry.input);
 
         this.okbutton = this.scene.add.container(309, 317);
@@ -157,11 +177,7 @@ export default class SubmitMenu {
                 useHandCursor: true,
             });
         }
-        this.okbutton.on('pointerdown', () => {
-            this.okbutton.setVisible(false);
-            this.errordisplayarea.setText('Verifying text');
-            this.verifydata();
-        });
+        this.okbutton.on('pointerdown', triggerSubmit);
         this.displayarea.add(this.okbutton);
     }
 

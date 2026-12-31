@@ -338,17 +338,38 @@ test.describe("UI primitives repro & regression suite", () => {
     expect(afterOutside.currenttype).toBe(0);
     expect(afterOutside.rectCount).toBe(0);
 
-    // Canvas mousedown -> drag onto selector icon -> mouseup must NOT change
-    // tool and must let LevelEditor.onPointerUp reset editor.keydown = false.
+    // Clicking empty canvas while selector popup is open dismisses the popup
+    // cleanly without placing a block, and dragging onto a popup icon without
+    // pressing on it first must NOT select the icon.
     const canvasStart = await gameToClient(page, 300, 200);
     const icon7BR = await gameToClient(
       page,
       editorSetup.icon7.x + editorSetup.icon7.w * 0.8,
       editorSetup.icon7.y + editorSetup.icon7.h * 0.8
     );
+    await page.mouse.click(canvasStart.x, canvasStart.y);
+    const afterDismissClick = await page.evaluate(() => ({
+      popupOpen: window.__editor.hasOpenButtonMessage(),
+      currenttype: window.__editor.currenttype,
+      rectCount: window.__editor.rectList.length,
+    }));
+    expect(afterDismissClick.popupOpen).toBe(false);
+    expect(afterDismissClick.currenttype).toBe(0);
+    expect(afterDismissClick.rectCount).toBe(0);
+
+    // Re-open selector popup, then start a canvas drag BEFORE opening popup and
+    // release over icon7: ButtonMessage's pressed guard must NOT activate icon7
+    // and must let LevelEditor.onPointerUp reset keydown = false.
     await page.mouse.move(canvasStart.x, canvasStart.y);
     await page.mouse.down();
     expect(await page.evaluate(() => window.__editor.keydown)).toBe(true);
+    await page.evaluate(async () => {
+      const { default: ButtonMessage } = await import("/src/misc/ButtonMessage.js");
+      const editor = window.__editor;
+      const msg = new ButtonMessage(editor.scene, "selector", editor);
+      editor.selectorbutton.add(msg.container);
+      editor.selectorMessage = msg;
+    });
     await page.mouse.move(icon7BR.x, icon7BR.y);
     await page.mouse.up();
     const afterCanvasDragOntoIcon = await page.evaluate(() => ({

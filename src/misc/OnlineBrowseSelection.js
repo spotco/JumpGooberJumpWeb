@@ -47,7 +47,7 @@ export default class OnlineBrowseSelection {
 
     inittext() {
         const namedisplay = SubmitMenu.maketextdisplay(
-            this.scene, 0, -8, this.info.level_name, 23, 355, 60);
+            this.scene, 4, 1, this.info.level_name, 23, 347, 38);
         this.container.add(namedisplay);
 
         const creatordisplay = SubmitMenu.maketextdisplay(

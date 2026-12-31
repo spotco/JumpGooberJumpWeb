@@ -178,6 +178,17 @@
     #local-archive-status.is-ok {
       color: #7be05b;
     }
+
+    @media (max-width: 900px) {
+      #local-archive-controls,
+      #render-mode-controls {
+        padding: 4px 6px;
+        font-size: 9px;
+      }
+      #local-archive-controls {
+        max-width: 140px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -194,8 +205,10 @@
     <div id="render-mode-hitbox-note">hitboxes: F8</div>
   </div>
 
-  <!-- Commit display (bottom-left, tucked neatly out of the game HUD) -->
+  <!-- Commit display (bottom-left, clamped to left letterbox so it never overlaps the 500x520 canvas) -->
   <div id="commit-display" style="position:fixed;bottom:4px;left:12px;z-index:80;
+       max-width:calc(max(0px, 50vw - min(50vw, 50dvh * 500 / 520) - 20px));
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
        color:#666;font-size:10px;font-family:monospace;pointer-events:none;
        text-shadow:0 1px 2px #000;">
     loading commit...
